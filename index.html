@@ -47,6 +47,7 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 #result.show{display:flex}.result-panel{background:#1b2732;border:1px solid #50616d;border-radius:20px;padding:28px 22px;max-width:320px;width:100%}
 #toast{position:absolute;z-index:10;bottom:115px;left:50%;transform:translateX(-50%);background:#101820eF;border:1px solid #60717e;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
+#sellConfirm{position:absolute;inset:0;z-index:30;background:#05090ddf;display:none;align-items:center;justify-content:center;padding:22px}#sellConfirm.show{display:flex}.sell-dialog{width:100%;max-width:330px;background:#202c37;border:1px solid #536575;border-radius:18px;padding:22px;text-align:center;box-shadow:0 18px 55px #000b}.sell-dialog h3{margin:0 0 9px;font-size:21px}.sell-dialog p{color:#b4c0c9;font-size:13px;line-height:1.5}.sell-dialog .sell-price{font-size:25px;font-weight:1000;color:var(--lime);margin:14px 0}.sell-dialog-actions{display:flex;gap:9px}.sell-dialog-actions button{flex:1;padding:13px 8px;border-radius:10px;font-weight:1000}.sell-yes{background:#ff8b38;color:#25170d}.sell-no{background:#334553}
 @media(min-width:650px){.controls{padding:0 50px}.ctrl{width:76px;height:76px}.pedal{width:76px;height:88px}#albumCars{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .case-reel{height:94px;overflow:hidden;border:1px solid #536575;border-radius:12px;background:#111a22;margin:12px auto;max-width:310px;position:relative}
@@ -100,7 +101,7 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
   <div class="cars" id="cars"></div><div class="garage-nav"><button id="garagePrev">◀</button><span class="garage-count" id="garageCount">0 / 0</span><button id="garageNext">▶</button></div><button class="secondary back" id="backHome">← НАЗАД</button>
 </section>
 <section id="cases" class="screen" style="padding:88px 18px 22px;overflow:auto;touch-action:pan-y"><h2 class="section-title">КЕЙСЫ</h2><div class="muted">150 реальных моделей. Открывай кейсы и собирай коллекцию.</div><div id="caseList" style="display:grid;gap:12px;margin:18px 0"></div><div id="caseDrop" style="text-align:center;min-height:32px;font-weight:900;color:var(--lime);margin:10px 0"></div><button class="secondary" id="casesBack">← НАЗАД</button></section><section id="album" class="screen"><h2 class="section-title">АЛЬБОМ МАШИН</h2><div class="muted">Все 150 машин, которые могут выпасть из кейсов. Зелёным отмечены уже полученные.</div><div id="albumCars"></div><button class="secondary" id="albumBack">← НАЗАД</button></section><div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">DRIFT!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
-<div id="toast"></div>
+<div id="toast"></div><div id="sellConfirm" role="dialog" aria-modal="true" aria-labelledby="sellConfirmTitle"><div class="sell-dialog"><h3 id="sellConfirmTitle">Продать машину?</h3><p id="sellConfirmText">Ты точно хочешь продать эту машину государству?</p><div class="sell-price" id="sellConfirmPrice"></div><div class="sell-dialog-actions"><button class="sell-no" id="sellCancel">ОТМЕНА</button><button class="sell-yes" id="sellAccept">ПРОДАТЬ</button></div></div></div>
 </div>
 <script>
 (() => {
@@ -186,7 +187,7 @@ function renderGarage() {
   if(!list.length){$('cars').innerHTML='<div class="muted">У тебя пока нет машин. Открой кейс!</div>';$('garageCount').textContent='0 / 0';$('garagePrev').disabled=true;$('garageNext').disabled=true;return;}
   let pos=list.indexOf(selected);if(pos<0)pos=0;garageIndex=Math.max(0,Math.min(garageIndex,list.length-1));if(!list.includes(selected))garageIndex=pos;
   const i=list[garageIndex],c=cars[i],active=selected===i;
-  $('cars').innerHTML=`<div class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · SPEED ${Math.round(c.speed*100)}% · GRIP ${Math.round(c.grip*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':'НАЖМИ, ЧТОБЫ ВЫБРАТЬ'}</span><span>${garageIndex+1}/${list.length}</span></div><div class="garage-actions"><button data-upgrade-car="${i}">АПГРЕЙД</button><button class="sell-car" data-sell-car="${i}">ПРОДАТЬ</button></div></div>`;
+  $('cars').innerHTML=`<div class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · SPEED ${Math.round(c.speed*100)}% · GRIP ${Math.round(c.grip*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':'НАЖМИ, ЧТОБЫ ВЫБРАТЬ'}</span><span>${garageIndex+1}/${list.length}</span></div><div class="garage-actions"><button data-upgrade-car="${i}">АПГРЕЙД</button><button class="sell-car" data-sell-car="${i}">ПРОДАТЬ · ${carSellValue(i).toLocaleString("ru-RU")} 🪙</button></div></div>`;
   $('garageCount').textContent=(garageIndex+1)+' / '+list.length;$('garagePrev').disabled=list.length<2;$('garageNext').disabled=list.length<2;
 }
 function moveGarage(dir){const list=owned.filter(i=>cars[i]);if(!list.length)return;garageIndex=(garageIndex+dir+list.length)%list.length;renderGarage();}
@@ -227,7 +228,7 @@ $('cars').addEventListener('click', e=>{
  selected=i;save();renderGarage();
 });
 let garageTouchX=0;$('cars').addEventListener('touchstart',e=>{garageTouchX=e.changedTouches[0].clientX;},{passive:true});$('cars').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-garageTouchX;if(Math.abs(dx)>45)moveGarage(dx<0?1:-1);},{passive:true});
-$('cars').addEventListener('click',e=>{const sell=e.target.closest('[data-sell-car]');if(sell){e.stopPropagation();sellCar(Number(sell.dataset.sellCar));return;}const up=e.target.closest('[data-upgrade-car]');if(up){e.stopPropagation();openUpgrader(Number(up.dataset.upgradeCar));}});
+$('cars').addEventListener('click',e=>{const sell=e.target.closest('[data-sell-car]');if(sell){e.stopPropagation();askSellCar(Number(sell.dataset.sellCar));return;}const up=e.target.closest('[data-upgrade-car]');if(up){e.stopPropagation();openUpgrader(Number(up.dataset.upgradeCar));}});
 $('play').addEventListener('click',()=>{showScreen('game');startGame()});
 $('garageBtn').addEventListener('click',()=>{renderGarage();showScreen('garage')});
 $('casesBtn').addEventListener('click',()=>showScreen('cases'));
