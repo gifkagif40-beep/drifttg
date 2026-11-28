@@ -199,7 +199,7 @@ function drawGround(){
  }
  ctx.save();ctx.translate(W/2,H/2-5);ctx.scale(1,.58);
  const rx=Math.min(W*.42,330),ry=Math.min(H*.42,260);
- ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.lineWidth:0;
+ ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);
  ctx.lineWidth=118;ctx.strokeStyle='#59636a';ctx.stroke();
  ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);
  ctx.lineWidth=4;ctx.setLineDash([18,16]);ctx.strokeStyle='#d5d8c8';ctx.stroke();ctx.setLineDash([]);
