@@ -35,7 +35,7 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 .pedals{display:flex;gap:10px;align-items:end}.pedal{width:64px;height:76px;border-radius:17px;background:#c8ff4d2b;border:1px solid #c8ff4d99;font-size:12px;font-weight:1000}.pedal.brake{height:60px;background:#ff8b382b;border-color:#ff8b3899}
 #garage{padding:90px 18px 22px;overflow:auto;touch-action:pan-y}
 .section-title{font-size:25px;font-weight:1000;font-style:italic;margin:0 0 5px}.muted{color:var(--muted);font-size:13px}
-.cars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.cars{display:flex;justify-content:center;gap:12px;margin:18px auto;max-width:430px;touch-action:pan-y}.cars .car-card{width:100%;max-width:430px;flex:0 0 100%;min-height:180px}.garage-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px auto 16px}.garage-nav button{background:#334553;border-radius:10px;padding:12px 20px;font-weight:1000}.garage-nav button:disabled{opacity:.3}.garage-count{font-size:12px;color:var(--muted);font-weight:900;min-width:54px;text-align:center}#album{padding:88px 18px 22px;overflow:auto;touch-action:pan-y}#albumCars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}#albumCars .car-card{min-height:130px}#albumCars .car-art{height:60px}#albumCars .car-card.owned-car{border-color:var(--lime)}
 .car-card{background:#202c37;border:1px solid #3b4a57;border-radius:15px;padding:12px;text-align:left;min-height:145px}
 .car-card.selected{border:2px solid var(--lime);padding:11px}
 .car-art{height:74px;display:grid;place-items:center}
@@ -47,7 +47,7 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 #result.show{display:flex}.result-panel{background:#1b2732;border:1px solid #50616d;border-radius:20px;padding:28px 22px;max-width:320px;width:100%}
 #toast{position:absolute;z-index:10;bottom:115px;left:50%;transform:translateX(-50%);background:#101820eF;border:1px solid #60717e;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
-@media(min-width:650px){.controls{padding:0 50px}.ctrl{width:76px;height:76px}.pedal{width:76px;height:88px}.cars{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:650px){.controls{padding:0 50px}.ctrl{width:76px;height:76px}.pedal{width:76px;height:88px}#albumCars{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 .case-reel{height:94px;overflow:hidden;border:1px solid #536575;border-radius:12px;background:#111a22;margin:12px auto;max-width:310px;position:relative}
 .case-reel:before,.case-reel:after{content:"";position:absolute;left:0;right:0;height:24px;z-index:2;pointer-events:none}.case-reel:before{top:0;background:linear-gradient(#111a22,transparent)}.case-reel:after{bottom:0;background:linear-gradient(transparent,#111a22)}
@@ -80,7 +80,7 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
     <path d="M36 64 48 57 48 77 36 84Z" fill="#111820"/><path d="M160 35 175 43 175 61 160 53Z" fill="#111820"/>
   </svg>
   <div class="sub">Садись за руль, проходи повороты боком и набирай очки за длинные заносы.</div>
-  <div class="home-actions"><button class="primary" id="play">НАЧАТЬ ДРИФТ</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="upgradeBtn">АПГРЕЙДЕР</button></div>
+  <div class="home-actions"><button class="primary" id="play">НАЧАТЬ ДРИФТ</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="albumBtn">АЛЬБОМ</button><button class="secondary" id="upgradeBtn">АПГРЕЙДЕР</button></div>
 </section>
 <section id="game" class="screen">
   <canvas id="world"></canvas>
@@ -97,9 +97,9 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 <section id="upgrader" class="screen"><h2 class="section-title">АПГРЕЙДЕР</h2><div class="muted">Выбери машину и шанс улучшения. При успехе вырастут скорость и сцепление; при неудаче машина останется у тебя.</div><div class="upgrade-wheel-wrap"><div class="wheel-pointer"></div><div id="upgradeWheel"><div class="wheel-center">UPGRADE</div></div></div><div class="upgrade-panel"><label class="muted" for="upgradeCar">МАШИНА</label><select id="upgradeCar"></select><div class="muted">ШАНС УЛУЧШЕНИЯ</div><div class="chance-row"><button data-chance="25">25%</button><button data-chance="50" class="active">50%</button><button data-chance="75">75%</button></div><div class="muted" id="upgradeCost">Цена попытки: 150 🪙</div><button class="primary" id="spinUpgrade" style="width:100%;margin-top:12px">КРУТИТЬ КОЛЕСО</button><div id="upgradeResult"></div></div><button class="secondary back" id="upgradeBack">← НАЗАД</button></section>
 <section id="garage" class="screen">
   <h2 class="section-title">ТВОЙ ГАРАЖ</h2><div class="muted">Выбери машину для следующего заезда.</div>
-  <div class="cars" id="cars"></div><button class="secondary back" id="backHome">← НАЗАД</button>
+  <div class="cars" id="cars"></div><div class="garage-nav"><button id="garagePrev">◀</button><span class="garage-count" id="garageCount">0 / 0</span><button id="garageNext">▶</button></div><button class="secondary back" id="backHome">← НАЗАД</button>
 </section>
-<section id="cases" class="screen" style="padding:88px 18px 22px;overflow:auto;touch-action:pan-y"><h2 class="section-title">КЕЙСЫ</h2><div class="muted">150 реальных моделей. Открывай кейсы и собирай коллекцию.</div><div id="caseList" style="display:grid;gap:12px;margin:18px 0"></div><div id="caseDrop" style="text-align:center;min-height:32px;font-weight:900;color:var(--lime);margin:10px 0"></div><button class="secondary" id="casesBack">← НАЗАД</button></section><div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">DRIFT!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
+<section id="cases" class="screen" style="padding:88px 18px 22px;overflow:auto;touch-action:pan-y"><h2 class="section-title">КЕЙСЫ</h2><div class="muted">150 реальных моделей. Открывай кейсы и собирай коллекцию.</div><div id="caseList" style="display:grid;gap:12px;margin:18px 0"></div><div id="caseDrop" style="text-align:center;min-height:32px;font-weight:900;color:var(--lime);margin:10px 0"></div><button class="secondary" id="casesBack">← НАЗАД</button></section><section id="album" class="screen"><h2 class="section-title">АЛЬБОМ МАШИН</h2><div class="muted">Все 150 машин, которые могут выпасть из кейсов. Зелёным отмечены уже полученные.</div><div id="albumCars"></div><button class="secondary" id="albumBack">← НАЗАД</button></section><div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">DRIFT!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
 <div id="toast"></div>
 </div>
 <script>
@@ -108,11 +108,12 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#10151c'); tg.setBackgroundColor('#10151c'); } catch(e) {} }
 const $ = id => document.getElementById(id);
-const screens = ['home','game','garage','cases','upgrader'];
+const screens = ['home','game','garage','cases','upgrader','album'];
 function showScreen(name) {
   screens.forEach(s => $(s).classList.toggle('active', s === name));
   if (name === 'game') resize();
   if (name === 'cases') renderCases();
+  if (name === 'album') renderAlbum();
 }
 let money = Number(localStorage.getItem('drift_money') || 1200);
 let best = Number(localStorage.getItem('drift_best') || 0);
@@ -143,7 +144,7 @@ function sellCar(i){
  if(!owned.includes(i)){toast('Этой машины нет в гараже');return;}
  if(owned.length<=1){toast('Нельзя продать последнюю машину');return;}
  const price=carSellValue(i);owned=owned.filter(x=>x!==i);money+=price;
- if(selected===i)selected=owned[0];save();renderGarage();toast('Государство купило машину за '+price+' 🪙');
+ if(selected===i)selected=owned[0];garageIndex=Math.min(garageIndex,owned.length-1);save();renderGarage();toast('Государство купило машину за '+price+' 🪙');
 }
 let upgradeChance=50,upgradeBusy=false;
 function openUpgrader(i){
@@ -170,12 +171,19 @@ $('spinUpgrade').addEventListener('click',()=>{
  },3050);
 });
 
+let garageIndex=0;
 function renderGarage() {
-  $('coins').textContent = money;
-  $('cars').innerHTML = cars.map((c,i)=>{
-    const has = owned.includes(i), active = selected === i;
-    return `<div class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · SPEED ${Math.round(c.speed*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':has?'ВЫБРАТЬ':'🔒 ИЗ КЕЙСОВ'}</span><span>↗</span></div>${has?`<div class="garage-actions"><button data-upgrade-car="${i}">АПГРЕЙД</button><button class="sell-car" data-sell-car="${i}">ПРОДАТЬ</button></div>`:''}</div>`;
-  }).join('');
+  $('coins').textContent=money;
+  const list=owned.filter(i=>cars[i]);
+  if(!list.length){$('cars').innerHTML='<div class="muted">У тебя пока нет машин. Открой кейс!</div>';$('garageCount').textContent='0 / 0';$('garagePrev').disabled=true;$('garageNext').disabled=true;return;}
+  let pos=list.indexOf(selected);if(pos<0)pos=0;garageIndex=Math.max(0,Math.min(garageIndex,list.length-1));if(!list.includes(selected))garageIndex=pos;
+  const i=list[garageIndex],c=cars[i],active=selected===i;
+  $('cars').innerHTML=`<div class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · SPEED ${Math.round(c.speed*100)}% · GRIP ${Math.round(c.grip*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':'НАЖМИ, ЧТОБЫ ВЫБРАТЬ'}</span><span>${garageIndex+1}/${list.length}</span></div><div class="garage-actions"><button data-upgrade-car="${i}">АПГРЕЙД</button><button class="sell-car" data-sell-car="${i}">ПРОДАТЬ</button></div></div>`;
+  $('garageCount').textContent=(garageIndex+1)+' / '+list.length;$('garagePrev').disabled=list.length<2;$('garageNext').disabled=list.length<2;
+}
+function moveGarage(dir){const list=owned.filter(i=>cars[i]);if(!list.length)return;garageIndex=(garageIndex+dir+list.length)%list.length;renderGarage();}
+function renderAlbum(){
+ $('albumCars').innerHTML=cars.map((c,i)=>{const has=owned.includes(i);const source=caseTypes.filter(b=>i>=b.from&&i<=b.to).map(b=>b.name.replace(' КЕЙС','')).join(' · ');return `<div class="car-card ${has?'owned-car':''}"><div class="car-art">${carSVG(c.color)}</div><div class="car-name">${has?'✓ ': '🔒 '}${c.name}</div><div class="car-meta">${c.rarity} · ${source}</div></div>`;}).join('');
 }
 
 const caseTypes=[{name:'УЛИЧНЫЙ КЕЙС',price:250,from:0,to:74,desc:'Обычные и редкие машины'},{name:'СПОРТ-КЕЙС',price:700,from:45,to:129,desc:'Редкие и эпические модели'},{name:'ЛЕГЕНДАРНЫЙ КЕЙС',price:1600,from:90,to:149,desc:'Шанс на самые редкие суперкары'}];
@@ -206,15 +214,18 @@ $('caseList').addEventListener('click',e=>{
 });
 $('cars').addEventListener('click', e=>{
  if(e.target.closest('[data-sell-car],[data-upgrade-car]'))return;
- const card=e.target.closest('[data-car]'); if(!card)return;
- const i=Number(card.dataset.car), c=cars[i];
- if(!owned.includes(i)){toast('Эту машину можно получить из кейса!');return;}
- selected=i; save(); renderGarage();
+ const card=e.target.closest('[data-car]');if(!card)return;
+ const i=Number(card.dataset.car);if(!owned.includes(i))return;
+ selected=i;save();renderGarage();
 });
+let garageTouchX=0;$('cars').addEventListener('touchstart',e=>{garageTouchX=e.changedTouches[0].clientX;},{passive:true});$('cars').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-garageTouchX;if(Math.abs(dx)>45)moveGarage(dx<0?1:-1);},{passive:true});
 $('cars').addEventListener('click',e=>{const sell=e.target.closest('[data-sell-car]');if(sell){e.stopPropagation();sellCar(Number(sell.dataset.sellCar));return;}const up=e.target.closest('[data-upgrade-car]');if(up){e.stopPropagation();openUpgrader(Number(up.dataset.upgradeCar));}});
 $('play').addEventListener('click',()=>{showScreen('game');startGame()});
 $('garageBtn').addEventListener('click',()=>{renderGarage();showScreen('garage')});
 $('casesBtn').addEventListener('click',()=>showScreen('cases'));
+$('albumBtn').addEventListener('click',()=>showScreen('album'));
+$('albumBack').addEventListener('click',()=>showScreen('home'));
+$('garagePrev').addEventListener('click',()=>moveGarage(-1));$('garageNext').addEventListener('click',()=>moveGarage(1));
 $('casesBack').addEventListener('click',()=>showScreen('home'));
 $('upgradeBtn').addEventListener('click',()=>openUpgrader(selected));
 $('upgradeBack').addEventListener('click',()=>{showScreen('garage');renderGarage()});
