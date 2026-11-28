@@ -64,14 +64,14 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
     <path d="M36 64 48 57 48 77 36 84Z" fill="#111820"/><path d="M160 35 175 43 175 61 160 53Z" fill="#111820"/>
   </svg>
   <div class="sub">Садись за руль, проходи повороты боком и набирай очки за длинные заносы.</div>
-  <div class="home-actions"><button class="primary" id="play">НАЧАТЬ ДРИФТ</button><button class="secondary" id="garageBtn">ГАРАЖ</button></div>
+  <div class="home-actions"><button class="primary" id="play">НАЧАТЬ ДРИФТ</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button></div>
 </section>
 <section id="game" class="screen">
   <canvas id="world"></canvas>
   <div class="hud">
     <div class="hudbox"><div class="hudlabel">SCORE</div><div class="hudvalue" id="score">0</div></div>
     <div class="hudbox"><div class="hudlabel">SPEED</div><div class="hudvalue"><span id="speed">0</span><small style="font-size:10px"> KM/H</small></div></div>
-    <button id="pause">Ⅱ</button>
+    <div style="display:flex;gap:7px;pointer-events:auto"><button id="exitRace" class="secondary" style="padding:10px 12px;font-size:11px">В МЕНЮ</button><button id="pause">Ⅱ</button></div>
   </div>
   <div class="controls">
     <div class="steer"><button class="ctrl" data-control="left">◀</button><button class="ctrl" data-control="right">▶</button></div>
@@ -82,7 +82,7 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
   <h2 class="section-title">ТВОЙ ГАРАЖ</h2><div class="muted">Выбери машину для следующего заезда.</div>
   <div class="cars" id="cars"></div><button class="secondary back" id="backHome">← НАЗАД</button>
 </section>
-<div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">DRIFT!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
+<section id="cases" class="screen" style="padding:88px 18px 22px;overflow:auto;touch-action:pan-y"><h2 class="section-title">КЕЙСЫ</h2><div class="muted">150 реальных моделей. Открывай кейсы и собирай коллекцию.</div><div id="caseList" style="display:grid;gap:12px;margin:18px 0"></div><div id="caseDrop" style="text-align:center;min-height:32px;font-weight:900;color:var(--lime);margin:10px 0"></div><button class="secondary" id="casesBack">← НАЗАД</button></section><div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">DRIFT!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
 <div id="toast"></div>
 </div>
 <script>
@@ -91,20 +91,18 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#10151c'); tg.setBackgroundColor('#10151c'); } catch(e) {} }
 const $ = id => document.getElementById(id);
-const screens = ['home','game','garage'];
+const screens = ['home','game','garage','cases'];
 function showScreen(name) {
   screens.forEach(s => $(s).classList.toggle('active', s === name));
   if (name === 'game') resize();
+  if (name === 'cases') renderCases();
 }
 let money = Number(localStorage.getItem('drift_money') || 1200);
 let best = Number(localStorage.getItem('drift_best') || 0);
 let selected = Number(localStorage.getItem('drift_car') || 0);
-const cars = [
-  {name:'Kitsune S', color:'#c8ff4d', speed:1.0, grip:1.0, price:0, tag:'STARTER'},
-  {name:'Neon R', color:'#5bd6ff', speed:1.12, grip:.92, price:500, tag:'STREET'},
-  {name:'Vortex GT', color:'#ff665e', speed:1.2, grip:.84, price:1000, tag:'SPORT'},
-  {name:'Midnight', color:'#b18aff', speed:1.08, grip:1.12, price:1500, tag:'PRO'}
-];
+const carNames=["Toyota Supra A80","Toyota GR Supra","Toyota AE86","Toyota GT86","Toyota GR86","Toyota GR Yaris","Toyota Chaser JZX100","Toyota Mark II JZX90","Toyota Cresta JZX100","Toyota Crown Athlete","Toyota MR2 SW20","Toyota Celica GT-Four","Toyota Altezza","Toyota Aristo V300","Toyota Soarer Z30","Nissan Skyline GT-R R32","Nissan Skyline GT-R R33","Nissan Skyline GT-R R34","Nissan GT-R R35","Nissan Silvia S13","Nissan Silvia S14","Nissan Silvia S15","Nissan 180SX","Nissan 240SX","Nissan 350Z","Nissan 370Z","Nissan Z RZ34","Nissan 300ZX Z32","Nissan Fairlady Z S30","Nissan Stagea 260RS","Mazda RX-7 FC","Mazda RX-7 FD","Mazda RX-8","Mazda MX-5 NA","Mazda MX-5 NB","Mazda MX-5 ND","Mazda MX-3","Mazda 323 GTX","Mazda 6 MPS","Mazda Cosmo","Honda Civic Type R EK9","Honda Civic Type R EP3","Honda Civic Type R FD2","Honda Civic Type R FK8","Honda Civic Type R FL5","Honda Integra Type R DC2","Honda Integra Type R DC5","Honda S2000","Honda NSX NA1","Honda NSX NC1","Honda Prelude BB6","Honda CR-X","Honda Accord Euro R","Honda City Turbo II","Honda Beat","Subaru Impreza WRX STI GC8","Subaru Impreza WRX STI GD","Subaru WRX STI VA","Subaru BRZ","Subaru Legacy B4","Subaru SVX","Mitsubishi Lancer Evolution III","Mitsubishi Lancer Evolution VI","Mitsubishi Lancer Evolution VIII","Mitsubishi Lancer Evolution IX","Mitsubishi Lancer Evolution X","Mitsubishi Eclipse GSX","Mitsubishi 3000GT VR-4","Mitsubishi Galant VR-4","BMW M3 E30","BMW M3 E36","BMW M3 E46","BMW M3 E92","BMW M3 F80","BMW M3 G80","BMW M4 F82","BMW M4 G82","BMW M5 E39","BMW M5 F90","BMW M2 F87","BMW M2 G87","BMW 1M Coupe","BMW Z4 M Coupe","BMW 850CSi","Mercedes-Benz 190E Evo II","Mercedes-Benz C 63 AMG W204","Mercedes-AMG C 63 S W205","Mercedes-AMG GT R","Mercedes-Benz CLK 63 AMG Black Series","Mercedes-Benz E 55 AMG","Mercedes-Benz SLS AMG","Mercedes-AMG A 45 S","Mercedes-Benz SL 500 R129","Mercedes-Benz 500E","Audi RS2 Avant","Audi RS4 B5","Audi RS4 B7","Audi RS6 C6","Audi RS6 C8","Audi R8 V10","Audi TT RS","Audi Quattro S1","Audi S3 8L","Audi RS3 8Y","Porsche 911 Carrera RS 2.7","Porsche 911 Turbo 930","Porsche 911 GT3 997","Porsche 911 GT3 992","Porsche 911 GT2 RS","Porsche Cayman GT4","Porsche 718 Spyder","Porsche 944 Turbo","Porsche 928 GTS","Porsche 918 Spyder","Chevrolet Corvette C4 ZR-1","Chevrolet Corvette C6 Z06","Chevrolet Corvette C7 ZR1","Chevrolet Corvette C8 Z06","Chevrolet Camaro Z/28","Chevrolet Camaro SS","Chevrolet Camaro ZL1","Chevrolet Chevelle SS 454","Chevrolet Camaro IROC-Z","Chevrolet Corvette Grand Sport","Ford Mustang Boss 302","Ford Mustang Shelby GT500","Ford Mustang Mach 1","Ford Mustang Dark Horse","Ford Focus RS Mk2","Ford Focus RS Mk3","Ford Escort RS Cosworth","Ford Sierra RS Cosworth","Ford GT 2005","Ford GT 2017","Dodge Charger R/T 1969","Dodge Challenger SRT Hellcat","Dodge Viper GTS","Dodge Viper ACR","Dodge Charger SRT Hellcat","Dodge Challenger Demon 170","Dodge Dart Swinger","Dodge Neon SRT-4","Lotus Elise 111R","Lotus Exige Cup 430","Lotus Evora GT","Alpine A110","Renault 5 Turbo","Renault Clio V6","Renault Megane R.S. Trophy","Peugeot 205 T16"];
+const carColors=['#c8ff4d','#5bd6ff','#ff665e','#b18aff','#ffc857','#e6e9ef','#ff7ab6','#79e0a1','#f28c38','#a7b5c8'];
+const cars=carNames.map((name,i)=>({name,color:carColors[i%carColors.length],speed:1+((i*7)%23)/100,grip:.82+((i*11)%28)/100,price:0,tag:i>=140?'LEGENDARY':i>=115?'EPIC':i>=75?'RARE':'STREET',rarity:i>=140?'ЛЕГЕНДАРНАЯ':i>=115?'ЭПИЧЕСКАЯ':i>=75?'РЕДКАЯ':'ОБЫЧНАЯ'}));
 let owned = JSON.parse(localStorage.getItem('drift_owned') || '[0]');
 function save() {
   localStorage.setItem('drift_money', money);
@@ -124,21 +122,40 @@ function renderGarage() {
   $('coins').textContent = money;
   $('cars').innerHTML = cars.map((c,i)=>{
     const has = owned.includes(i), active = selected === i;
-    return `<button class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.tag} · SPEED ${Math.round(c.speed*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':has?'ВЫБРАТЬ':'🔒 '+c.price+' 🪙'}</span><span>↗</span></div></button>`;
+    return `<button class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · SPEED ${Math.round(c.speed*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':has?'ВЫБРАТЬ':'🔒 ИЗ КЕЙСОВ'}</span><span>↗</span></div></button>`;
   }).join('');
 }
+
+const caseTypes=[{name:'УЛИЧНЫЙ КЕЙС',price:250,from:0,to:74,desc:'Обычные и редкие машины'},{name:'СПОРТ-КЕЙС',price:700,from:45,to:129,desc:'Редкие и эпические модели'},{name:'ЛЕГЕНДАРНЫЙ КЕЙС',price:1600,from:90,to:149,desc:'Шанс на самые редкие суперкары'}];
+function renderCases(){
+ $('coins').textContent=money;
+ $('caseList').innerHTML=caseTypes.map((b,i)=>`<div class="car-card"><div class="car-name">${b.name}</div><div class="car-meta">${b.desc}</div><div class="card-bottom"><b>${b.price} 🪙</b><button class="primary" data-case="${i}" style="min-width:110px;padding:10px 14px;box-shadow:none">ОТКРЫТЬ</button></div></div>`).join('');
+}
+$('caseList').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-case]');if(!btn)return;
+ const box=caseTypes[Number(btn.dataset.case)];if(!box)return;
+ if(money<box.price){toast('Не хватает монет');return;}
+ money-=box.price;const pool=cars.slice(box.from,box.to+1);
+ const weights=pool.map(x=>x.rarity==='ЛЕГЕНДАРНАЯ'?2:x.rarity==='ЭПИЧЕСКАЯ'?5:x.rarity==='РЕДКАЯ'?12:25);
+ let roll=Math.random()*weights.reduce((a,b)=>a+b,0),pick=0;
+ for(let i=0;i<pool.length;i++){roll-=weights[i];if(roll<=0){pick=i;break;}}
+ const idx=box.from+pick,won=cars[idx],duplicate=owned.includes(idx);
+ if(!duplicate){owned.push(idx);toast('Новая машина в коллекции!');}
+ else{const refund=Math.floor(box.price*.35);money+=refund;toast('Дубликат! Возврат '+refund+' 🪙');}
+ save();renderCases();$('caseDrop').innerHTML=`${duplicate?'ДУБЛИКАТ · ':'ВЫПАЛА МАШИНА! · '}${won.name}<div style="font-size:12px;color:#aab8c2;margin-top:5px">${won.rarity}</div>`;
+});
 $('cars').addEventListener('click', e=>{
  const card=e.target.closest('[data-car]'); if(!card)return;
  const i=Number(card.dataset.car), c=cars[i];
- if(!owned.includes(i)){
-   if(money<c.price){toast('Не хватает монет');return;}
-   money-=c.price; owned.push(i); toast('Машина куплена!');
- }
+ if(!owned.includes(i)){toast('Эту машину можно получить из кейса!');return;}
  selected=i; save(); renderGarage();
 });
 $('play').addEventListener('click',()=>{showScreen('game');startGame()});
 $('garageBtn').addEventListener('click',()=>{renderGarage();showScreen('garage')});
+$('casesBtn').addEventListener('click',()=>showScreen('cases'));
+$('casesBack').addEventListener('click',()=>showScreen('home'));
 $('backHome').addEventListener('click',()=>showScreen('home'));
+$('exitRace').addEventListener('click',()=>{running=false;paused=false;cancelAnimationFrame(raf);Object.keys(input).forEach(k=>input[k]=false);$('pause').textContent='Ⅱ';showScreen('home')});
 $('coins').textContent=money; save();
 const canvas=$('world'), ctx=canvas.getContext('2d');
 let W=0,H=0,dpr=1,raf=0,running=false,paused=false,last=0;
