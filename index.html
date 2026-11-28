@@ -151,22 +151,22 @@ window.addEventListener('resize',()=>{if($('game').classList.contains('active'))
 const input={left:false,right:false,gas:false,brake:false};
 document.querySelectorAll('[data-control]').forEach(btn=>{
  const key=btn.dataset.control;
- const down=e=>{e.preventDefault();input[key]=true;};
+ const down=e=>{if(e.cancelable)e.preventDefault();input[key]=true;};
  const up=e=>{if(e.cancelable)e.preventDefault();input[key]=false;};
- // Pointer Events: mouse, stylus and modern mobile WebViews.
- btn.addEventListener('pointerdown',down);
+ // Keep the control active for the whole press. Do not clear it on pointerleave:
+ // Telegram can emit pointerleave immediately after a touch begins.
+ btn.addEventListener('pointerdown',e=>{down(e);try{btn.setPointerCapture(e.pointerId)}catch(_){}});
  btn.addEventListener('pointerup',up);
- btn.addEventListener('pointerleave',up);
  btn.addEventListener('pointercancel',up);
- // Touch fallback for Telegram WebViews that do not forward Pointer Events reliably.
- btn.addEventListener('touchstart',down,{passive:false});
- btn.addEventListener('touchend',up,{passive:false});
- btn.addEventListener('touchcancel',up,{passive:false});
- // Release the control even if the finger/mouse leaves the button.
+ btn.addEventListener('lostpointercapture',up);
+ if (!window.PointerEvent) {
+   btn.addEventListener('touchstart',down,{passive:false});
+   btn.addEventListener('touchend',up,{passive:false});
+   btn.addEventListener('touchcancel',up,{passive:false});
+ }
  window.addEventListener('pointerup',up);
  window.addEventListener('pointercancel',up);
- window.addEventListener('touchend',up,{passive:false});
- window.addEventListener('touchcancel',up,{passive:false});
+ window.addEventListener('blur',()=>{input[key]=false});
 });
 window.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='a')input.left=true;
