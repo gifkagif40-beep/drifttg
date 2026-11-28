@@ -25,7 +25,7 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 .home-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .car-preview{width:190px;height:110px;margin:12px auto 5px;filter:drop-shadow(0 15px 10px #0009)}
 #game{background:#111a1c}
-#world{width:100%;height:100%;display:block}
+#world{width:100%;height:100%;display:block;pointer-events:none}.controls{pointer-events:auto;z-index:20}.controls button{pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .hud{position:absolute;z-index:3;top:72px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .hudbox{background:#101820d9;border:1px solid #40505b;border-radius:12px;padding:9px 12px;min-width:88px}
 .hudlabel{font-size:9px;color:#aab8c2;letter-spacing:1px;font-weight:900}.hudvalue{font-size:20px;font-weight:1000;font-variant-numeric:tabular-nums}
@@ -151,10 +151,22 @@ window.addEventListener('resize',()=>{if($('game').classList.contains('active'))
 const input={left:false,right:false,gas:false,brake:false};
 document.querySelectorAll('[data-control]').forEach(btn=>{
  const key=btn.dataset.control;
- const down=e=>{e.preventDefault();input[key]=true;btn.setPointerCapture?.(e.pointerId)};
- const up=e=>{e.preventDefault();input[key]=false};
- btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);
- btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);
+ const down=e=>{e.preventDefault();input[key]=true;};
+ const up=e=>{if(e.cancelable)e.preventDefault();input[key]=false;};
+ // Pointer Events: mouse, stylus and modern mobile WebViews.
+ btn.addEventListener('pointerdown',down);
+ btn.addEventListener('pointerup',up);
+ btn.addEventListener('pointerleave',up);
+ btn.addEventListener('pointercancel',up);
+ // Touch fallback for Telegram WebViews that do not forward Pointer Events reliably.
+ btn.addEventListener('touchstart',down,{passive:false});
+ btn.addEventListener('touchend',up,{passive:false});
+ btn.addEventListener('touchcancel',up,{passive:false});
+ // Release the control even if the finger/mouse leaves the button.
+ window.addEventListener('pointerup',up);
+ window.addEventListener('pointercancel',up);
+ window.addEventListener('touchend',up,{passive:false});
+ window.addEventListener('touchcancel',up,{passive:false});
 });
 window.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='a')input.left=true;
