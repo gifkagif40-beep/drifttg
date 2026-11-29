@@ -13,7 +13,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
 #app{position:relative;width:100%;height:100%;max-width:900px;margin:auto;background:radial-gradient(ellipse at 50% 35%,#26323d 0,#10151c 70%);overflow:hidden}
 header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:absolute;z-index:5;top:0;width:100%;pointer-events:none}
 .logo{font-weight:1000;letter-spacing:2px;font-style:italic;font-size:19px}.logo b{color:var(--lime)}
-#musicToggle{pointer-events:auto;background:#202543;border:1px solid #5965a5;color:#d9dcff;border-radius:20px;padding:8px 11px;font-size:11px;font-weight:900;margin-left:8px;white-space:nowrap}#musicToggle.on{background:#393064;border-color:#a28bff;color:#fff;box-shadow:0 0 16px #9b7aff40}
+
 .coins{background:#26323d;border:1px solid #465462;border-radius:20px;padding:8px 13px;font-weight:800;font-size:13px}
 .screen{position:absolute;inset:0;display:none}.screen.active{display:block}
 #home{padding:90px 22px 24px;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center}
@@ -168,14 +168,13 @@ button:active{filter:brightness(1.2)}
 header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
 .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:auto;flex:0 0 auto;min-width:0}
 .header-actions .coins{display:block;white-space:nowrap;flex:0 0 auto;padding:8px 11px;font-size:13px}
-#musicToggle{flex:0 0 auto}
+
 #menuToggle{pointer-events:auto;flex:0 0 auto;margin:0;padding:8px 11px!important}
 @media(max-width:520px){
  header{height:60px;padding:0 10px;gap:6px}
  header .logo{font-size:15px;letter-spacing:1px;white-space:nowrap;flex:0 0 auto}
  .header-actions{gap:6px}
  .header-actions .coins{padding:7px 9px;font-size:12px}
- #musicToggle{display:none}
  #menuToggle{font-size:19px!important;padding:7px 10px!important}
 }
 @media(max-width:350px){
@@ -188,7 +187,7 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
 <body>
 <div id="onlineGate" style="position:fixed;inset:0;z-index:9999;background:#0b0d1a;display:none;align-items:center;justify-content:center;padding:28px;text-align:center"><div style="max-width:340px"><div style="font-size:28px;font-weight:1000;margin-bottom:12px">WINTER RACE</div><div id="onlineGateText" style="color:#c4c9e8;line-height:1.6">Подключение к серверу...</div></div></div>
 <div id="app">
-<header><div class="logo">WINTER<b>RACE</b></div><div class="header-actions"><div class="coins">🪙 <span id="coins">1200</span></div><button id="musicToggle" aria-pressed="false">♫ МУЗЫКА ВЫКЛ</button><button id="menuToggle" class="secondary" aria-label="Открыть меню" style="padding:8px 12px;font-size:20px;line-height:1">☰</button></div></header>
+<header><div class="logo">WINTER<b>RACE</b></div><div class="header-actions"><div class="coins">🪙 <span id="coins">1200</span></div><button id="menuToggle" class="secondary" aria-label="Открыть меню" style="padding:8px 12px;font-size:20px;line-height:1">☰</button></div></header>
 <section id="home" class="screen active">
   <div class="kicker">ISOMETRIC STREET RACING</div>
   <h1>WINTER<br><span style="color:var(--lime)">RACE</span></h1>
@@ -261,36 +260,6 @@ async function initOnline(){
   $('onlineGateText').textContent='Не удалось подключиться к серверу: '+e.message+' Перезапусти Mini App позже.';
  }
 }
-let musicCtx=null,musicMaster=null,musicTimer=null,musicStep=0,musicOn=false;
-const musicChords=[[130.81,164.81,196,246.94],[110,130.81,164.81,196],[87.31,110,130.81,164.81],[98,123.47,146.83,196]];
-const musicArp=[[261.63,329.63,392,329.63,493.88,392,329.63,293.66],[220,261.63,329.63,392,329.63,261.63,293.66,329.63],[174.61,220,261.63,329.63,261.63,220,196,261.63],[196,246.94,293.66,392,293.66,246.94,220,293.66]];
-function musicTone(freq,duration,volume,type='sine',filterFreq=1400){
- const now=musicCtx.currentTime,osc=musicCtx.createOscillator(),gain=musicCtx.createGain(),filter=musicCtx.createBiquadFilter();
- osc.type=type;osc.frequency.setValueAtTime(freq,now);filter.type='lowpass';filter.frequency.value=filterFreq;
- gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.12);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
- osc.connect(filter);filter.connect(gain);gain.connect(musicMaster);osc.start(now);osc.stop(now+duration+.04);
-}
-function musicTick(){
- const bar=Math.floor(musicStep/8)%4,beat=musicStep%8;
- if(beat===0)musicChords[bar].forEach((freq,i)=>musicTone(freq,3.05,i===0?.025:.017,'sine',850));
- musicTone(musicArp[bar][beat],1.05,.027,'sine',1800);
- if(beat===0||beat===4)musicTone(musicArp[bar][beat]+(bar===2?-130.81:-196),1.8,.012,'triangle',500);
- musicStep++;
-}
-async function startMusic(){
- try{
-  if(!musicCtx){const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)throw new Error('Audio unavailable');musicCtx=new AudioCtor();musicMaster=musicCtx.createGain();musicMaster.gain.value=0;musicMaster.connect(musicCtx.destination);}
-  await musicCtx.resume();musicMaster.gain.cancelScheduledValues(musicCtx.currentTime);musicMaster.gain.setTargetAtTime(.72,musicCtx.currentTime,.5);
-  musicOn=true;$('musicToggle').textContent='♫ МУЗЫКА ВКЛ';$('musicToggle').classList.add('on');$('musicToggle').setAttribute('aria-pressed','true');
-  if(musicTimer===null){musicTick();musicTimer=setInterval(musicTick,750);}
- }catch(e){toast('Не удалось включить музыку в этом браузере');}
-}
-function stopMusic(){
- if(musicTimer!==null){clearInterval(musicTimer);musicTimer=null;}
- if(musicCtx&&musicMaster)musicMaster.gain.setTargetAtTime(.0001,musicCtx.currentTime,.18);
- musicOn=false;$('musicToggle').textContent='♫ МУЗЫКА ВЫКЛ';$('musicToggle').classList.remove('on');$('musicToggle').setAttribute('aria-pressed','false');
-}
-$('musicToggle').addEventListener('click',()=>musicOn?stopMusic():startMusic());
 $('menuToggle').addEventListener('click',()=>{$('quickMenu').style.display='block';});
 $('menuClose').addEventListener('click',()=>{$('quickMenu').style.display='none';});
 $('quickMenu').addEventListener('click',e=>{if(e.target===$('quickMenu'))$('quickMenu').style.display='none';});
