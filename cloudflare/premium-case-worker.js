@@ -56,17 +56,18 @@ async function webhook(request, env) {
     const row = await env.DB.prepare("SELECT telegram_id, stars, status FROM premium_case_payments WHERE payload=?").bind(payload).first();
     if (!row || row.status !== "pending" || row.telegram_id !== String(update.message.from.id) || payment.currency !== "XTR" || payment.total_amount !== CASE_PRICE) return new Response("Ignored");
     const car = chooseCar();
-    const result = await env.DB.prepare("UPDATE premium_case_payments SET status='paid', telegram_charge_id=?, car_index=?, paid_at=CURRENT_TIMESTAMP WHERE payload=? AND status='pending'")
-      .bind(payment.telegram_payment_charge_id, car.index, payload).run();
-    if (!result.meta?.changes) return new Response("Already processed");
     const player = await env.DB.prepare("SELECT owned_json FROM players WHERE telegram_id=?").bind(row.telegram_id).first();
     if (!player) return new Response("Player not found", { status: 500 });
     let owned = [];
     try { owned = JSON.parse(player.owned_json || "[0]"); } catch {}
     if (!Array.isArray(owned)) owned = [0];
     if (!owned.includes(car.index)) owned.push(car.index);
-    await env.DB.prepare("UPDATE players SET owned_json=?, updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?")
-      .bind(JSON.stringify(owned), row.telegram_id).run();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE premium_case_payments SET status='paid', telegram_charge_id=?, car_index=?, paid_at=CURRENT_TIMESTAMP WHERE payload=? AND status='pending'")
+        .bind(payment.telegram_payment_charge_id, car.index, payload),
+      env.DB.prepare("UPDATE players SET owned_json=?, updated_at=CURRENT_TIMESTAMP WHERE telegram_id=? AND EXISTS (SELECT 1 FROM premium_case_payments WHERE payload=? AND status='paid' AND telegram_charge_id=?)")
+        .bind(JSON.stringify(owned), row.telegram_id, payload, payment.telegram_payment_charge_id)
+    ]);
     return new Response("OK");
   }
   return new Response("OK");
