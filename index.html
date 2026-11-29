@@ -595,7 +595,7 @@ function carSVG(color,index=0){
 
 function carSellValue(i){if(i===155)return 100000;if(i===156)return 350000;const c=cars[i];const base=c.rarity==='ЛЕГЕНДАРНАЯ'?18000:c.rarity==='ЭПИЧЕСКАЯ'?9000:c.rarity==='РЕДКАЯ'?4200:1800;return Math.floor(base*.85);}
 async function sellCar(i){
- try{const r=i>=155?await premiumApi('/api/battle-pass/sell',{carIndex:i}):await api('/api/sell',{carIndex:i});garageIndex=Math.min(garageIndex,owned.length-1);renderGarage();toast('Государство купило машину за '+r.reward+' 🪙');}
+ try{const r=i>=155?await premiumApi('/api/battle-pass/sell',{carIndex:i}):await api('/api/sell',{carIndex:i});if(i>=155)await api('/api/state');garageIndex=Math.min(garageIndex,owned.length-1);renderGarage();toast('Государство купило машину за '+r.reward+' 🪙');}
  catch(e){toast(e.message);}
 }
 let pendingSellCar=null;
@@ -1092,7 +1092,7 @@ async function renderBattlePass(){
  $("passRewards").innerHTML=out.join("");$("passRewards").querySelectorAll("[data-pass]").forEach(b=>b.addEventListener("click",()=>claimPassReward(Number(b.dataset.level),b.dataset.pass)));
  }catch(e){$("passProgress").textContent="Ошибка: "+e.message;}
 }
-async function claimPassReward(level,track){try{const r=await premiumApi("/api/battle-pass/claim",{level,track});toast(r.reward.carIndex!==undefined?"Эксклюзивная машина получена!":"Получено +"+r.reward.coins+" монет");renderBattlePass();}catch(e){toast(e.message);}}
+async function claimPassReward(level,track){try{const r=await premiumApi("/api/battle-pass/claim",{level,track});await api("/api/state");toast(r.reward.carIndex!==undefined?"Эксклюзивная машина получена!":"Получено +"+r.reward.coins+" монет");renderBattlePass();}catch(e){toast(e.message);}}
 async function buyBattlePassVip(){const b=$("passBuyVip");b.disabled=true;try{const r=await premiumApi("/api/battle-pass/send-invoice");toast("Счёт на 150 ⭐ отправлен в личный чат с ботом. Оплати его там.");let n=0;const t=setInterval(async()=>{n++;try{const x=await premiumApi("/api/battle-pass/payment-status",{payload:r.payload});if(x.paid){clearInterval(t);renderBattlePass();toast("VIP-пропуск активирован!");}}catch(e){}if(n>180){clearInterval(t);b.disabled=false;}},2000);}catch(e){toast(e.message);b.disabled=false;}}
 async function endGame(){
  running=false;cancelAnimationFrame(raf);
