@@ -64,7 +64,7 @@ export default {async fetch(request,env){
  const auth=await verifyInitData(body.initData||url.searchParams.get("initData"),env.BOT_TOKEN);
  if(!auth || !auth.user || !auth.user.id)return json({error:"Telegram authentication failed. Open the game from its Telegram bot.",authReason:(auth?.reason||"INVALID_AUTH_USER")+(auth?.premiumBody?" · "+auth.premiumBody:auth?.verifyError?" · "+auth.verifyError:""),authDiagnostic:auth?.premiumBody||auth?.verifyError||null,authFields:auth?.fields,hasSignature:auth?.hasSignature,authDatePresent:auth?.authDatePresent,userPresent:auth?.userPresent,verifyStatus:auth?.verifyStatus},401);
  const user=auth.user;
- const db=env.DB,id=String(user.id);let p=await getPlayer(db,user);
+ const db=env.DB,id=String(user.id);
  if(url.pathname==="/api/leaderboard"&&request.method==="POST"){
   try{
    const {results=[]}=await db.prepare("SELECT username,balance,owned_json FROM players").all();
@@ -75,8 +75,10 @@ export default {async fetch(request,env){
     return {username:String(row.username||""),balance:Number(row.balance)||0,cars:owned.length,fleetValue:owned.reduce((sum,n)=>sum+carValue(Number(n)||0),0)};
    });
    return json({ok:true,money:[...players].sort((a,b)=>b.balance-a.balance||b.fleetValue-a.fleetValue).slice(0,3),fleet:[...players].sort((a,b)=>b.cars-a.cars||b.fleetValue-a.fleetValue||b.balance-a.balance).slice(0,3),updatedAt:Date.now()});
-  }catch(error){return json({ok:false,error:"Не удалось получить рейтинг"},503);}
+  }catch(error){return json({ok:false,error:"Не удалось получить рейтинг: "+String(error?.message||error).slice(0,180)},503);}
  }
+ let p=await getPlayer(db,user);
+
  if(url.pathname==="/api/state"&&(request.method==="GET"||request.method==="POST"))return json({ok:true,state:state(p)});
  if(url.pathname==="/api/profile"&&request.method==="POST"){
   const owned=JSON.parse(p.owned_json),requested=Math.max(0,Math.min(156,Math.floor(Number(body.selectedCar)||0)));
