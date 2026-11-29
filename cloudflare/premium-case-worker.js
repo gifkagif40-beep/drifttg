@@ -146,7 +146,8 @@ export default {
       "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "Origin" } });
     if (request.method !== "POST") return response({ ok: false, error: "Method not allowed" }, 405, origin);
     const body = await request.json().catch(() => ({}));
-    const telegramId = await authenticate(body, env);
+    const auth = await authenticate(body, env);
+    const telegramId = auth.id;
     if (!telegramId) return response({ ok: false, error: "Открой игру через Telegram и попробуй снова." }, 401, origin);
     if(url.pathname.startsWith("/api/battle-pass/")){
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS battle_pass (telegram_id TEXT PRIMARY KEY,xp_total INTEGER NOT NULL DEFAULT 0,daily_xp INTEGER NOT NULL DEFAULT 0,daily_date TEXT,premium INTEGER NOT NULL DEFAULT 0,claimed_free_json TEXT NOT NULL DEFAULT '[]',claimed_vip_json TEXT NOT NULL DEFAULT '[]')").run();
