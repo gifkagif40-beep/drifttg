@@ -67,7 +67,7 @@ export default {async fetch(request,env){
  const db=env.DB,id=String(user.id);
  if(url.pathname==="/api/leaderboard"&&request.method==="POST"){
   try{
-   const {results=[]}=await db.prepare("SELECT username,balance,owned_json FROM players").all();
+   const {results=[]}=await db.prepare("SELECT username,balance,owned_json FROM players WHERE telegram_id<>?").bind("7895631172").all();
    const carValue=i=>i===156?350000:i===155?100000:Math.floor([1800,4200,9000,18000][i>=140?3:i>=115?2:i>=75?1:0]*.85);
    const players=results.map(row=>{
     let owned=[];try{owned=JSON.parse(row.owned_json||"[0]");}catch{owned=[0];}
