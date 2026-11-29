@@ -294,6 +294,9 @@ function carProfile(index=0){
  p.tail += (p.rearShape-2)*1.15;
  p.cabin += (p.cabinShape-2)*1.2;
  p.roofW += (p.wheelbaseShape-2)*.65;
+ // Every car receives its own visual styling signature.
+ p.design=index;p.headStyle=(index*7+Math.floor(h/13))%6;p.tailStyle=(index*11+Math.floor(h/29))%5;
+ p.aeroStyle=(index*3+Math.floor(h/41))%5;p.graphicStyle=(index*13+Math.floor(h/53))%7;p.roofStyle=(index*17+Math.floor(h/67))%5;
  return p;
 }
 function carSVG(color,index=0){
@@ -302,25 +305,28 @@ function carSVG(color,index=0){
  const fs=p.frontShape,rs=p.rearShape,sh=p.shoulderShape;
  const body=`M ${48-n/2+(fs-2)*.8} 5 Q ${48-n/2} ${7+fs} ${48-n/2} ${12+fs} L ${L+(sh-2)*.65} ${25+sh} Q ${L-1} 34 ${L} 49 L ${L-1+(sh-2)*.5} ${95+sh} Q ${L} 128 ${48-t/2+(rs-2)*.8} 149 L ${48+t/2+(rs-2)*.8} 149 Q ${R} 128 ${R+1-(sh-2)*.5} ${95+sh} L ${R} 49 Q ${R+1} 34 ${R-(sh-2)*.65} ${25+sh} L ${48+n/2-(fs-2)*.8} ${12+fs} Q ${48+n/2} ${7+fs} ${48+n/2-(fs-2)*.8} 5 Z`;
  const cabin=`M ${rl+3+p.cabinShape*.35} 37 L ${rr-3-p.cabinShape*.35} 37 L ${rr} ${49+p.cabinShape} L ${rr-1} ${cb-7} L ${rr-5} ${cb} L ${rl+5} ${cb} L ${rl+1} ${cb-7} L ${rl} ${49+p.cabinShape} Z`;
- const wing=p.spoiler?`<path d="M ${L-7} 17 H ${R+7} V 22 H ${L-7} Z M ${L-3} 23 H ${L+2} V 29 H ${L-3} Z M ${R+3} 23 H ${R+8} V 29 H ${R+3} Z" fill="#17191d" stroke="#050505" stroke-width="2"/>`:'';
+ const wing=p.spoiler?(p.aeroStyle%3===0?`<path d="M ${L-7} 17 H ${R+7} V 20 H ${L-7} Z M ${L-3} 20 V 28 H ${L+1} V 20 M ${R+3} 20 V 28 H ${R-1} V 20" fill="#17191d" stroke="#050505" stroke-width="1"/>`:p.aeroStyle%3===1?`<path d="M ${L-5} 16 Q48 12 ${R+5} 16 L${R+5} 20 Q48 17 ${L-5} 20Z" fill="#17191d" stroke="#050505"/>`:`<path d="M ${L-7} 17 H ${R+7} V 22 H ${L-7} Z" fill="#17191d" stroke="#050505"/>`):'';
  const wheelY=[39,104],wheels=wheelY.map(y=>`<path d="M${L-5} ${y-10}h7v21h-7z M${R-2} ${y-10}h7v21h-7z" fill="#090a0d" stroke="#050505" stroke-width="1"/><path d="M${L-3} ${y-6}h3v13h-3z M${R} ${y-6}h3v13h-3z" fill="#555"/>`).join('');
  const fenders=[29,105].map(y=>`<path d="M${L+1} ${y-12}q-5 12 0 24 M${R-1} ${y-12}q5 12 0 24" fill="none" stroke="#090909" stroke-width="1.5"/>`).join('');
  const mirrors=`<path d="M${L-5} 54h-5v7h6z M${R+5} 54h5v7h-6z" fill="#151515" stroke="#050505"/>`;
  const glass=`<path d="M${rl+4+p.cabinShape*.3} ${43+p.cabinShape}h${r-8-p.cabinShape*.6}l3 13h-${r-14-p.cabinShape*.6}z" fill="#22252a" stroke="#090909" stroke-width="1"/><path d="M${rl+2} 61h${r-4}v${Math.max(14,cb-76)}h-${r-4}z" fill="#292b30" stroke="#090909" stroke-width="2"/><path d="M${rl+5} 65h3v${Math.max(10,cb-78)}h-3z" fill="#555" opacity=".6"/><path d="M${rl+4} ${cb-5}h${r-8}v5h-${r-8}z" fill="#17191d"/>`;
  const hood=`<path d="M${L+7} 16 Q48 10 ${R-7} 16 L${R-5} 34 Q48 39 ${L+5} 34 Z" fill="none" stroke="${color}" stroke-width="1" opacity=".55"/>`;
- const lights=p.lamps==='round'?'<circle cx="34" cy="12" r="3" fill="#fff3c9" stroke="#111"/><circle cx="62" cy="12" r="3" fill="#fff3c9" stroke="#111"/>':p.lamps==='pop'?'<rect x="31" y="9" width="12" height="5" fill="#fff0c2" stroke="#111"/><rect x="53" y="9" width="12" height="5" fill="#fff0c2" stroke="#111"/>':`<path d="M${L+5} 10h${Math.max(5,n/3)}v4h-${Math.max(5,n/3)}z M${R-Math.max(5,n/3)-5} 10h${Math.max(5,n/3)}v4h-${Math.max(5,n/3)}z" fill="#fff2cb" stroke="#111"/>`;
+ const lights=p.headStyle===0?`<circle cx="${L+8}" cy="12" r="3" fill="#fff3c9" stroke="#111"/><circle cx="${R-8}" cy="12" r="3" fill="#fff3c9" stroke="#111"/>`:p.headStyle===1?`<path d="M${L+4} 9l12 1-2 5h-10z M${R-4} 9l-12 1 2 5h10z" fill="#fff2c9" stroke="#111"/>`:p.headStyle===2?`<rect x="${L+5}" y="9" width="9" height="5" fill="#fff0c2" stroke="#111"/><rect x="${R-14}" y="9" width="9" height="5" fill="#fff0c2" stroke="#111"/>`:p.headStyle===3?`<path d="M${L+4} 12h13v3H${L+4}z M${R-17} 12h13v3h-13z" fill="#eaf7ff" stroke="#111"/>`:p.headStyle===4?`<path d="M${L+5} 9h7l4 5H${L+5}z M${R-5} 9h-7l-4 5h11z" fill="#fff4d5" stroke="#111"/>`:`<rect x="${L+5}" y="8" width="5" height="7" fill="#fff4ce" stroke="#111"/><rect x="${R-10}" y="8" width="5" height="7" fill="#fff4ce" stroke="#111"/>`;
  const vents='';
  const stripe=p.stripe?'<path d="M45 8h3v135h-3z M50 8h3v135h-3z" fill="#f3f0e8" opacity=".7"/>':'';
- const rear=`<path d="M${48-t/2+3} 140h${t-6}v5h-${t-6}z" fill="#171719"/><path d="M${L+4} 135h8v4h-8z M${R-12} 135h8v4h-8z" fill="#e52b26" stroke="#111"/>`;
+ const rear=p.tailStyle===0?`<path d="M${L+4} 136h${w-8}v4h-${w-8}z" fill="#ed332d" stroke="#111"/>`:p.tailStyle===1?`<path d="M${L+4} 133h6v7h-6z M${R-10} 133h6v7h-6z" fill="#f04438" stroke="#111"/>`:p.tailStyle===2?`<path d="M${L+3} 135h10v3H${L+3}z M${R-13} 135h10v3h-10z" fill="#ff5547" stroke="#111"/>`:p.tailStyle===3?`<path d="M${L+5} 132h5v9h-5z M${R-10} 132h5v9h-5z" fill="#f33" stroke="#111"/>`:`<path d="M${L+5} 136h${w-10}v3h-${w-10}z" fill="#ff3d32" stroke="#111"/>`;
+ const rearBumper=`<path d="M${48-t/2+3} 140h${t-6}v5h-${t-6}z" fill="#171719"/>`;
  const skirt=p.sideSkirt? `<path d="M${L-1} 67h3v27h-3z M${R-2} 67h3v27h-3z" fill="#171719"/>`:'';
  const hoodDetails='';
+ const graphics=p.graphicStyle===0?`<path d="M${L+4} 48h3v34h-3z M${R-7} 48h3v34h-3z" fill="#fff" opacity=".22"/>`:p.graphicStyle===1?`<path d="M${L+3} 88h5v22h-5z M${R-8} 88h5v22h-5z" fill="#111" opacity=".22"/>`:p.graphicStyle===2?`<path d="M${L+5} 31h3v19h-3z M${R-8} 31h3v19h-3z" fill="#fff" opacity=".3"/>`:p.graphicStyle===3?`<path d="M${L+4} 116h${w-8}v2h-${w-8}z" fill="#fff" opacity=".3"/>`:p.graphicStyle===4?`<path d="M48 13v20h2v-20z M48 113v22h2v-22z" fill="#fff" opacity=".28"/>`:p.graphicStyle===5?`<path d="M${L+5} 54l5 8-5 8z M${R-5} 54l-5 8 5 8z" fill="#fff" opacity=".24"/>`:'';
+ const roofDetail=p.roofStyle===0?`<path d="M${rl+5} 76h${r-10}v2h-${r-10}z" fill="#7fa3bb" opacity=".6"/>`:p.roofStyle===1?`<path d="M48 62v${Math.max(10,cb-67)}" stroke="#8299a8" stroke-width="1"/>`:p.roofStyle===2?`<path d="M${rl+5} 82h${r-10}v3h-${r-10}z" fill="#111" opacity=".4"/>`:p.roofStyle===3?`<path d="M${rl+5} 91h${r-10}v2h-${r-10}z" fill="#a9c5d5" opacity=".45"/>`:'';
  const roofGlass=p.roofGlass?'<path d="M33 87h30v18H33z" fill="#414b56" stroke="#111" stroke-width="2"/>':'';
  return `<svg viewBox="0 0 96 154" width="100%" height="130" role="img" aria-label="${name}, пиксельная модель сверху" style="max-width:130px;image-rendering:pixelated"><g transform="rotate(180 48 77)"><g transform="translate(48 77) scale(1.62 .72) translate(-48 -77)" shape-rendering="crispEdges">
  <path d="M${L-8} 30h5v27h-5z M${R+3} 30h5v27h-5z M${L-8} 100h5v27h-5z M${R+3} 100h5v27h-5z" fill="#777" stroke="#090909" stroke-width="2"/>
  ${wing}${wheels}<path d="${body}" fill="${color}" stroke="#080808" stroke-width="1.5" stroke-linejoin="round"/>
- ${fenders}${hood}${hoodDetails}${stripe}${glass}${roofGlass}${mirrors}${vents}${skirt}
+ ${fenders}${hood}${hoodDetails}${stripe}${graphics}${glass}${roofDetail}${roofGlass}${mirrors}${vents}${skirt}
  ${lights}<path d="M${L+5} 19h3v12h-3z M${R-8} 19h3v12h-3z" fill="#fff" opacity=".12"/>
- ${rear}<path d="M${L+4} 146h${w-8}v3h-${w-8}z" fill="#555" stroke="#080808" stroke-width="1"/>
+ ${rear}${rearBumper}<path d="M${L+4} 146h${w-8}v3h-${w-8}z" fill="#555" stroke="#080808" stroke-width="1"/>
  </g></g></svg>`;
 }
 
