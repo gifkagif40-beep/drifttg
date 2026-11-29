@@ -768,22 +768,21 @@ function startPremiumPaymentPolling(){
 }
 function armPremiumOpeningWatchdog(){resetPremiumOpeningWatchdog();pendingPremiumOpeningTimer=setTimeout(()=>{pendingPremiumOpening=false;pendingPremiumOpeningTimer=null;if(pendingPremiumInvoice){pendingPremiumFallback=true;const b=$('premiumCaseOpen');if(b){b.disabled=false;b.textContent='ПОВТОРИТЬ ОТКРЫТИЕ СЧЁТА';}toast('Telegram не показал окно. Нажми ещё раз для запасного открытия.');}},8000);}
 async function openPremiumCase(){
- if(caseBusy){
-  if(!pendingPremiumInvoice||!pendingPremiumHandler)return;if(pendingPremiumOpening){toast('Запрос открытия уже отправлен.');return;}
-  const link=String(pendingPremiumInvoice.invoiceLink||'');if(!/^https:\/\/t\.me\/(?:\$|invoice\/)/i.test(link)){premiumDebug('Некорректная ссылка Telegram-счёта.');return;}
-  pendingPremiumOpening=true;startPremiumPaymentPolling();
-  try{if(pendingPremiumFallback){if(typeof tg?.openTelegramLink!=='function')throw new Error('В этой версии Telegram нет openTelegramLink.');tg.openTelegramLink(link);pendingPremiumFallback=false;toast('Счёт открыт через Telegram. Жду подтверждение…');}
-  else{tg.openInvoice(link,pendingPremiumHandler);toast('Счёт передан Telegram. Жду окно оплаты…');}armPremiumOpeningWatchdog();}
-  catch(e){pendingPremiumOpening=false;resetPremiumOpeningWatchdog();if(e?.message==='WebAppInvoiceOpened'){pendingPremiumFallback=true;const b=$('premiumCaseOpen');if(b){b.disabled=false;b.textContent='ОТКРЫТЬ СЧЁТ ЧЕРЕЗ TELEGRAM';}toast('Telegram считает счёт уже открытым. Пробуем запасной способ.');}else premiumDebug('Ошибка Telegram: '+(e?.name||'Error')+': '+(e?.message||String(e)));}return;
+ if(caseBusy)return;
+ if(!tg||!tg.initData){premiumDebug('Открой игру через Telegram.');return;}
+ caseBusy=true;const btn=$('premiumCaseOpen');if(btn){btn.disabled=true;btn.textContent='ОТПРАВЛЯЕМ СЧЁТ В ЧАТ...';}
+ try{
+  const invoice=await premiumApi('/api/premium/send-invoice');
+  pendingPremiumInvoice={payload:invoice.payload};
+  pendingPremiumHandler=null;pendingPremiumOpening=false;pendingPremiumFallback=false;
+  if(btn){btn.disabled=true;btn.textContent='СЧЁТ ОТПРАВЛЕН В ЧАТ';}
+  toast('Счёт отправлен в чат с ботом. Оплати 25 ⭐ там — машина появится автоматически.');
+  startPremiumPaymentPolling();
+ }catch(e){
+  pendingPremiumInvoice=null;stopPremiumPolling();caseBusy=false;
+  if(btn){btn.disabled=false;btn.textContent='ПОВТОРИТЬ ОТПРАВКУ СЧЁТА';}
+  premiumDebug('Не удалось отправить счёт в чат бота: '+(e?.message||String(e))+'\\n\\nПроверь, что ты запускал бота в личном чате хотя бы один раз.');
  }
- if(!tg||!tg.initData||typeof tg.openInvoice!=='function'){premiumDebug('Нет Telegram WebApp initData или openInvoice.');return;}
- if(typeof tg.isVersionAtLeast==='function'&&!tg.isVersionAtLeast('6.1')){premiumDebug('Нужен Telegram 6.1 или новее.');return;}
- caseBusy=true;const btn=$('premiumCaseOpen');if(btn){btn.disabled=true;btn.textContent='СОЗДАЁМ СЧЁТ...';}
- try{const invoice=await premiumApi('/api/premium/create-invoice');if(!invoice.invoiceLink||!/^https:\/\/t\.me\/(?:\$|invoice\/)/i.test(invoice.invoiceLink))throw new Error('Telegram вернул некорректную ссылку счёта.');
- pendingPremiumInvoice=invoice;pendingPremiumHandler=status=>{resetPremiumOpeningWatchdog();finishPremiumPayment(status||'failed');};
- if(typeof tg.onEvent==='function'){try{tg.onEvent('invoiceClosed',event=>{const status=typeof event==='string'?event:event?.status;if(status)pendingPremiumHandler?.(status);});}catch(e){}}
- if(btn){btn.disabled=false;btn.textContent='ОПЛАТИТЬ 25 ⭐';}toast('Счёт создан. Нажми «ОПЛАТИТЬ» — подтверждение проверяется автоматически.');
- }catch(e){resetPremiumOpeningWatchdog();stopPremiumPolling();pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;pendingPremiumFallback=false;premiumDebug('Не удалось создать счёт: '+(e?.message||String(e)));caseBusy=false;renderCases();}
 }
 
 async function refreshPremiumSetupStatus(){
