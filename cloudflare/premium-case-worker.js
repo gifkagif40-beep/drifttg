@@ -97,6 +97,24 @@ export default {
     const body = await request.json().catch(() => ({}));
     const telegramId = await authenticate(body, env);
     if (!telegramId) return response({ ok: false, error: "Открой игру через Telegram и попробуй снова." }, 401, origin);
+    if (url.pathname === "/api/premium/send-invoice") {
+      const payload = "wr_premium_" + crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO premium_case_payments (payload, telegram_id, stars, status) VALUES (?, ?, ?, 'pending')")
+        .bind(payload, telegramId, CASE_PRICE).run();
+      try {
+        const sent = await bot(env, "sendInvoice", {
+          chat_id: Number(telegramId),
+          title: "Премиум-кейс WINTER RACE",
+          description: "Один случайный автомобиль из премиум-коллекции.",
+          payload, currency: "XTR", provider_token: "",
+          prices: [{ label: "Премиум-кейс", amount: CASE_PRICE }]
+        });
+        return response({ ok: true, payload, messageId: sent.message_id }, 200, origin);
+      } catch (e) {
+        await env.DB.prepare("DELETE FROM premium_case_payments WHERE payload=? AND status='pending'").bind(payload).run();
+        return response({ ok: false, error: e.message }, 502, origin);
+      }
+    }
     if (url.pathname === "/api/premium/create-invoice") {
       const payload = "wr_premium_" + crypto.randomUUID();
       await env.DB.prepare("INSERT INTO premium_case_payments (payload, telegram_id, stars, status) VALUES (?, ?, ?, 'pending')")
