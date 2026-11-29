@@ -62,7 +62,7 @@ export default {async fetch(request,env){
  if(!url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
  let body={};if(request.method==="POST"){try{body=await request.json();}catch{return json({error:"Invalid JSON"},400);}}
  const auth=await verifyInitData(body.initData||url.searchParams.get("initData"),env.BOT_TOKEN);
- if(!auth || !auth.user || !auth.user.id)return json({error:"Telegram authentication failed. Open the game from its Telegram bot.",authReason:auth?.reason||"INVALID_AUTH_USER",authDiagnostic:auth?.premiumBody||auth?.verifyError||null,authFields:auth?.fields,hasSignature:auth?.hasSignature,authDatePresent:auth?.authDatePresent,userPresent:auth?.userPresent,verifyStatus:auth?.verifyStatus},401);
+ if(!auth || !auth.user || !auth.user.id)return json({error:"Telegram authentication failed. Open the game from its Telegram bot.",authReason:(auth?.reason||"INVALID_AUTH_USER")+(auth?.premiumBody?" · "+auth.premiumBody:auth?.verifyError?" · "+auth.verifyError:""),authDiagnostic:auth?.premiumBody||auth?.verifyError||null,authFields:auth?.fields,hasSignature:auth?.hasSignature,authDatePresent:auth?.authDatePresent,userPresent:auth?.userPresent,verifyStatus:auth?.verifyStatus},401);
  const user=auth.user;
  const db=env.DB,id=String(user.id);let p=await getPlayer(db,user);
  if(url.pathname==="/api/state"&&(request.method==="GET"||request.method==="POST"))return json({ok:true,state:state(p)});
