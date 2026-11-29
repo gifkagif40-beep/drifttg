@@ -172,7 +172,14 @@ button:active{filter:brightness(1.2)}
 @media(hover:hover){button:hover{filter:brightness(1.14)}}
 
 
-#jobGame{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 30%,#272b59f5,#080b1bf7);touch-action:manipulation}#jobGame.show{display:flex}.job-box{width:100%;max-width:440px;text-align:center;background:#171b35;border:1px solid #656db0;border-radius:20px;padding:18px;box-shadow:0 20px 70px #000b}.job-stats{display:flex;justify-content:space-between;margin:12px 0;font-weight:1000}.job-arena{height:min(48vh,330px);min-height:230px;position:relative;overflow:hidden;border:1px solid #6875c5;border-radius:15px;background:radial-gradient(circle at 50% 50%,#303966,#11162f);touch-action:manipulation}.job-target{position:absolute;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:linear-gradient(145deg,#aebcff,#8267ef);box-shadow:0 0 25px #9b8cff99;transform:translate(-50%,-50%);animation:jobPop .18s ease-out}.job-target:active{transform:translate(-50%,-50%) scale(.85)}@keyframes jobPop{from{scale:.5;opacity:.3}to{scale:1;opacity:1}}.job-hint{font-size:12px;color:#b8bee8;margin:10px 0}.job-close{margin-top:12px;width:100%}
+#jobGame{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 30%,#272b59f5,#080b1bf7);touch-action:manipulation}#jobGame.show{display:flex}.job-box{width:100%;max-width:440px;text-align:center;background:#171b35;border:1px solid #656db0;border-radius:20px;padding:18px;box-shadow:0 20px 70px #000b}.job-stats{display:flex;justify-content:space-between;margin:12px 0;font-weight:1000}.job-arena{height:min(48vh,330px);min-height:230px;position:relative;overflow:hidden;border:1px solid #6875c5;border-radius:15px;background:radial-gradient(circle at 50% 50%,#303966,#11162f);touch-action:manipulation}.job-target{position:absolute;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:linear-gradient(145deg,#aebcff,#8267ef);box-shadow:0 0 25px #9b8cff99;transform:translate(-50%,-50%);animation:jobPop .18s ease-out}.job-target:active{transform:translate(-50%,-50%) scale(.85)}@keyframes jobPop{from{scale:.5;opacity:.3}to{scale:1;opacity:1}}
+.job-target{display:none!important}
+.job-fall{position:absolute;z-index:2;top:-54px;width:48px;height:48px;border:0;border-radius:50%;display:grid;place-items:center;transform:translateX(-50%);font-size:27px;font-weight:1000;cursor:pointer;user-select:none;touch-action:manipulation;animation:jobFall var(--fall-time,2.5s) linear forwards}
+.job-fall.snow{color:#fff;background:radial-gradient(circle at 35% 25%,#dce7ff,#748cff 72%);box-shadow:0 0 22px #9caaffaa}
+.job-fall.oil{color:#d6d9ec;background:radial-gradient(circle at 35% 25%,#596078,#111522 72%);box-shadow:0 0 20px #080a18aa;border:1px solid #8790ad}
+@keyframes jobFall{from{top:-54px;transform:translate(-50%,0) rotate(0)}to{top:calc(100% + 54px);transform:translate(-50%,0) rotate(220deg)}}
+.job-penalty{color:#ff9da9!important}
+.job-hint{font-size:12px;color:#b8bee8;margin:10px 0}.job-close{margin-top:12px;width:100%}
 
 .mode-select{position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;padding:22px;background:#070916ed;backdrop-filter:blur(12px)}.mode-select.show{display:flex}.mode-card{width:100%;max-width:360px;padding:25px 20px;text-align:center;border-radius:22px;border:1px solid #6874ad;background:linear-gradient(145deg,#282d56,#191a35);box-shadow:0 20px 70px #000b}.mode-card h2{font-size:27px;margin:10px 0 6px;font-weight:1000}.mode-card p{color:#adb5dd;font-size:13px;margin:0 0 20px}.mode-choice{display:block;width:100%;margin:10px 0;min-height:54px}.mode-cancel{margin-top:8px;padding:12px 24px;background:transparent;color:#aeb6e2;font-weight:900}
 
@@ -242,7 +249,7 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
   <div class="cars" id="cars"></div><div class="garage-nav"><button id="garagePrev">◀</button><span class="garage-count" id="garageCount">0 / 0</span><button id="garageNext">▶</button></div><button class="secondary back" id="backHome">← НАЗАД</button>
 </section>
 <section id="cases" class="screen" style="padding:88px 18px 22px;overflow:auto;touch-action:pan-y"><h2 class="section-title">КЕЙСЫ</h2><div class="muted">150 реальных моделей. Открывай кейсы и собирай коллекцию.</div><div id="caseList" style="display:grid;gap:12px;margin:18px 0"></div><div id="caseDrop" style="text-align:center;min-height:32px;font-weight:900;color:var(--lime);margin:10px 0"></div><button class="secondary" id="casesBack">← НАЗАД</button></section><section id="album" class="screen"><h2 class="section-title">АЛЬБОМ МАШИН</h2><div class="muted">Все 150 машин, которые могут выпасть из кейсов. Зелёным отмечены уже полученные.</div><div id="albumCars"></div><button class="secondary" id="albumBack">← НАЗАД</button></section><section id="leaderboard" class="screen"><h2 class="section-title">🏆 ТОП ИГРОКОВ</h2><div class="muted">Общие рейтинги игроков WINTER RACE.</div><div class="rank-grid"><div class="rank-panel"><div class="rank-title">🪙 БОГАЧИ</div><div id="moneyRanking" class="rank-empty">Загружаем рейтинг...</div></div><div class="rank-panel"><div class="rank-title">🚘 КРУПНЕЙШИЙ АВТОПАРК</div><div id="fleetRanking" class="rank-empty">Загружаем рейтинг...</div></div></div><div id="leaderboardUpdated" class="muted" style="font-size:10px;margin:0 auto 14px;max-width:560px"></div><button class="secondary" id="leaderboardBack">← НАЗАД</button></section><div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">WINTER RACE!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
-<div id="quickMenu" style="display:none;position:absolute;inset:0;z-index:40;background:#070916eF;padding:76px 18px 22px;overflow:auto;touch-action:pan-y"><div style="max-width:430px;margin:0 auto;background:linear-gradient(145deg,#24294b,#171a32);border:1px solid #59628f;border-radius:18px;padding:18px;box-shadow:0 18px 55px #000b"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h2 class="section-title" style="margin:0">МЕНЮ</h2><button class="secondary" id="menuClose" style="padding:8px 13px">✕</button></div><button class="secondary" id="menuAlbum" style="width:100%;margin-bottom:10px">🚘 АЛЬБОМ МАШИН</button><button class="secondary" id="menuLeaderboard" style="width:100%;margin-bottom:10px">🏆 ТОП ИГРОКОВ</button><div class="economy-title" style="margin:10px 0">🎟️ ПРОМОКОД</div><div class="promo-row"><input id="promoInput" type="text" maxlength="24" autocomplete="off" placeholder="ВВЕДИ ПРОМОКОД"><button class="secondary" id="promoApply">АКТИВИРОВАТЬ</button></div><div class="promo-note" id="promoStatus">Доступный код: WINTERSTART.</div><div class="economy-title" style="margin:18px 0 8px">💸 ПЕРЕВОД МОНЕТ</div><div class="transfer-row"><input id="transferUsername" type="text" maxlength="33" autocomplete="off" placeholder="@ник_игрока"><input id="transferAmount" type="number" min="10" max="500000" step="1" placeholder="Сумма"></div><button class="secondary" id="transferSend" style="width:100%;margin-top:9px">ПЕРЕВЕСТИ МОНЕТЫ</button><div class="promo-note" id="transferStatus" style="margin-top:7px">От 10 до 500 000 монет. Получатель должен хотя бы раз открыть игру.</div></div></div><div id="toast"></div><div id="jobGame" role="dialog" aria-modal="true"><div class="job-box"><div class="kicker">РАБОЧАЯ СМЕНА · 35 СЕКУНД</div><h2 style="margin:8px 0">СОБЕРИ ДЕТАЛИ</h2><div class="job-hint">Нажимай на появляющиеся снежинки-детали как можно быстрее!</div><div class="job-stats"><span>❄️ <b id="jobScore">0</b> деталей</span><span>⏱ <b id="jobTime">35</b> сек</span></div><div class="job-arena" id="jobArena"><button class="job-target" id="jobTarget" aria-label="Собрать деталь">❄</button></div><div class="job-hint" id="jobMessage">Собери как можно больше деталей за 35 секунд.</div><button class="secondary job-close" id="jobExit">ЗАКРЫТЬ</button></div></div><div id="sellConfirm" role="dialog" aria-modal="true" aria-labelledby="sellConfirmTitle"><div class="sell-dialog"><h3 id="sellConfirmTitle">Продать машину?</h3><p id="sellConfirmText">Ты точно хочешь продать эту машину государству?</p><div class="sell-price" id="sellConfirmPrice"></div><div class="sell-dialog-actions"><button class="sell-no" id="sellCancel">ОТМЕНА</button><button class="sell-yes" id="sellAccept">ПРОДАТЬ</button></div></div></div></div>
+<div id="quickMenu" style="display:none;position:absolute;inset:0;z-index:40;background:#070916eF;padding:76px 18px 22px;overflow:auto;touch-action:pan-y"><div style="max-width:430px;margin:0 auto;background:linear-gradient(145deg,#24294b,#171a32);border:1px solid #59628f;border-radius:18px;padding:18px;box-shadow:0 18px 55px #000b"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h2 class="section-title" style="margin:0">МЕНЮ</h2><button class="secondary" id="menuClose" style="padding:8px 13px">✕</button></div><button class="secondary" id="menuAlbum" style="width:100%;margin-bottom:10px">🚘 АЛЬБОМ МАШИН</button><button class="secondary" id="menuLeaderboard" style="width:100%;margin-bottom:10px">🏆 ТОП ИГРОКОВ</button><div class="economy-title" style="margin:10px 0">🎟️ ПРОМОКОД</div><div class="promo-row"><input id="promoInput" type="text" maxlength="24" autocomplete="off" placeholder="ВВЕДИ ПРОМОКОД"><button class="secondary" id="promoApply">АКТИВИРОВАТЬ</button></div><div class="promo-note" id="promoStatus">Доступный код: WINTERSTART.</div><div class="economy-title" style="margin:18px 0 8px">💸 ПЕРЕВОД МОНЕТ</div><div class="transfer-row"><input id="transferUsername" type="text" maxlength="33" autocomplete="off" placeholder="@ник_игрока"><input id="transferAmount" type="number" min="10" max="500000" step="1" placeholder="Сумма"></div><button class="secondary" id="transferSend" style="width:100%;margin-top:9px">ПЕРЕВЕСТИ МОНЕТЫ</button><div class="promo-note" id="transferStatus" style="margin-top:7px">От 10 до 500 000 монет. Получатель должен хотя бы раз открыть игру.</div></div></div><div id="toast"></div><div id="jobGame" role="dialog" aria-modal="true"><div class="job-box"><div class="kicker">РАБОЧАЯ СМЕНА · 35 СЕКУНД</div><h2 style="margin:8px 0">СОБЕРИ ДЕТАЛИ</h2><div class="job-hint">Лови падающие снежинки и не дай маслу испортить зарплату!</div><div class="job-stats"><span>❄️ <b id="jobScore">0</b> деталей</span><span>⏱ <b id="jobTime">35</b> сек</span></div><div class="job-arena" id="jobArena"><button class="job-target" id="jobTarget" aria-label="Собрать деталь">❄</button></div><div class="job-hint" id="jobMessage">Лови снежинки ❄️ и избегай масляных капель 🛢️.</div><button class="secondary job-close" id="jobExit">ЗАКРЫТЬ</button></div></div><div id="sellConfirm" role="dialog" aria-modal="true" aria-labelledby="sellConfirmTitle"><div class="sell-dialog"><h3 id="sellConfirmTitle">Продать машину?</h3><p id="sellConfirmText">Ты точно хочешь продать эту машину государству?</p><div class="sell-price" id="sellConfirmPrice"></div><div class="sell-dialog-actions"><button class="sell-no" id="sellCancel">ОТМЕНА</button><button class="sell-yes" id="sellAccept">ПРОДАТЬ</button></div></div></div></div>
 </div>
 <script>
 (() => {
@@ -377,16 +384,43 @@ $('dailyClaim').addEventListener('click',async()=>{
  try{const r=await api('/api/daily');toast('Ежедневный бонус: +'+r.reward+' 🪙');}
  catch(e){toast(e.message);updateEconomyPanel();}
 });
-let jobTimer=null,jobSeconds=35,jobScore=0,jobRunning=false;
-function moveJobTarget(){
- const arena=$('jobArena'),target=$('jobTarget');
- const pad=34,x=pad+Math.random()*Math.max(1,arena.clientWidth-pad*2),y=pad+Math.random()*Math.max(1,arena.clientHeight-pad*2);
- target.style.left=x+'px';target.style.top=y+'px';
+let jobTimer=null,jobSpawnTimer=null,jobSeconds=35,jobScore=0,jobRunning=false;
+function clearJobItems(){clearInterval(jobSpawnTimer);jobSpawnTimer=null;$('jobArena').querySelectorAll('.job-fall').forEach(node=>node.remove());}
+function jobPenalty(reason){
+ if(!jobRunning)return;
+ jobScore=Math.max(0,jobScore-2);
+ $('jobScore').textContent=jobScore;
+ $('jobMessage').textContent=reason+' Зарплата уменьшена на 2 детали.';
+ $('jobMessage').classList.add('job-penalty');
+}
+function spawnJobItem(){
+ if(!jobRunning)return;
+ const arena=$('jobArena'),oil=Math.random()<.24;
+ const item=document.createElement('button');
+ item.type='button';item.className='job-fall '+(oil?'oil':'snow');
+ item.textContent=oil?'🛢️':'❄';
+ item.setAttribute('aria-label',oil?'Масляная капля — опасно':'Поймать снежинку');
+ item.style.left=(7+Math.random()*86)+'%';
+ const duration=oil?(2.0+Math.random()*1.0):(1.7+Math.random()*1.1);
+ item.style.setProperty('--fall-time',duration+'s');
+ let handled=false;
+ item.addEventListener('click',()=>{
+  if(handled||!jobRunning)return;handled=true;
+  if(oil){jobPenalty('Ты задел масляную каплю!');}
+  else{jobScore++;$('jobScore').textContent=jobScore;$('jobMessage').textContent='Отлично! Снежинка поймана.';$('jobMessage').classList.remove('job-penalty');}
+  item.remove();
+ });
+ item.addEventListener('animationend',()=>{
+  if(handled)return;handled=true;
+  if(oil)jobPenalty('Масло попало под ноги!');
+  item.remove();
+ });
+ arena.appendChild(item);
 }
 async function finishJob(){
- if(!jobRunning)return;jobRunning=false;clearInterval(jobTimer);jobTimer=null;
+ if(!jobRunning)return;jobRunning=false;clearInterval(jobTimer);jobTimer=null;clearJobItems();
  $('jobTarget').style.display='none';$('jobExit').textContent='ЗАКРЫТЬ';
- try{const r=await api('/api/job/finish',{token:jobToken,score:jobScore});jobToken=null;$('jobMessage').textContent='Смена окончена! Собрано: '+jobScore+'. Награда: +'+r.reward+' 🪙';toast('Работа завершена: +'+r.reward+' 🪙');}
+ try{const r=await api('/api/job/finish',{token:jobToken,score:jobScore});jobToken=null;$('jobMessage').textContent='Смена окончена! Чистый результат: '+jobScore+'. Награда: +'+r.reward+' 🪙';toast('Работа завершена: +'+r.reward+' 🪙');}
  catch(e){$('jobMessage').textContent=e.message;toast(e.message);jobToken=null;}
  updateEconomyPanel();
 }
@@ -394,12 +428,11 @@ async function startJob(){
  if(Number(onlineState?.jobUntil)>Date.now()){toast('Заказ пока недоступен');updateEconomyPanel();return;}
  try{const session=await api('/api/job/start');jobToken=session.token;}
  catch(e){toast(e.message);updateEconomyPanel();return;}
- jobSeconds=35;jobScore=0;jobRunning=true;$('jobScore').textContent='0';$('jobTime').textContent='35';$('jobMessage').textContent='Лови снежинки!';$('jobTarget').style.display='grid';$('jobExit').textContent='СДАТЬСЯ';$('jobGame').classList.add('show');moveJobTarget();
+ jobSeconds=35;jobScore=0;jobRunning=true;$('jobScore').textContent='0';$('jobTime').textContent='35';$('jobMessage').textContent='Лови снежинки и избегай масла!';$('jobMessage').classList.remove('job-penalty');$('jobTarget').style.display='none';$('jobExit').textContent='СДАТЬСЯ';$('jobGame').classList.add('show');clearJobItems();spawnJobItem();jobSpawnTimer=setInterval(spawnJobItem,520);
  jobTimer=setInterval(()=>{jobSeconds--; $('jobTime').textContent=jobSeconds;if(jobSeconds<=0)finishJob();},1000);
 }
 $('jobClaim').addEventListener('click',startJob);
-$('jobTarget').addEventListener('click',()=>{if(!jobRunning)return;jobScore++;$('jobScore').textContent=jobScore;moveJobTarget();});
-$('jobExit').addEventListener('click',()=>{if(jobRunning){jobRunning=false;clearInterval(jobTimer);jobTimer=null;api('/api/job/cancel').catch(()=>{});jobToken=null;} $('jobGame').classList.remove('show');});
+$('jobExit').addEventListener('click',()=>{if(jobRunning){jobRunning=false;clearInterval(jobTimer);jobTimer=null;clearJobItems();api('/api/job/cancel').catch(()=>{});jobToken=null;} $('jobGame').classList.remove('show');});
 
 setInterval(updateEconomyPanel,30000);
 updateEconomyPanel();
