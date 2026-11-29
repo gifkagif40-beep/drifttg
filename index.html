@@ -750,7 +750,7 @@ async function premiumApi(path,data={}) {
  if(!r.ok||!j.ok)throw new Error(j.error||'Не удалось связаться с платёжным сервером');
  return j;
 }
-let pendingPremiumInvoice=null,pendingPremiumHandler=null,pendingPremiumOpening=false,pendingPremiumOpeningTimer=null;
+let pendingPremiumInvoice=null,pendingPremiumHandler=null,pendingPremiumOpening=false,pendingPremiumOpeningTimer=null,pendingPremiumFallback=false;
 function resetPremiumOpeningWatchdog(){
  if(pendingPremiumOpeningTimer){clearTimeout(pendingPremiumOpeningTimer);pendingPremiumOpeningTimer=null;}
 }
@@ -759,7 +759,7 @@ function armPremiumOpeningWatchdog(){
  pendingPremiumOpeningTimer=setTimeout(()=>{
   pendingPremiumOpening=false;
   pendingPremiumOpeningTimer=null;
-  if(pendingPremiumInvoice)toast('Telegram не показал окно оплаты. Нажми «Премиум-кейс» ещё раз — попробуем открыть тот же счёт.');
+  if(pendingPremiumInvoice){pendingPremiumFallback=true;toast('Окно не появилось. Нажми «Премиум-кейс» ещё раз — откроем счёт альтернативным способом.');}
  },10000);
 }
 async function openPremiumCase(){
@@ -770,17 +770,24 @@ async function openPremiumCase(){
    if(!/^https:\/\/t\.me\/(?:\$|invoice\/)/i.test(link)){toast('Telegram вернул некорректную ссылку счёта. Создай счёт заново.');return;}
    pendingPremiumOpening=true;
    try{
-    tg.openInvoice(link,pendingPremiumHandler);
-    armPremiumOpeningWatchdog();
-    toast('Открываем окно оплаты Telegram…');
-   }catch(e){
-    if(e?.message==='WebAppInvoiceOpened'){
-     pendingPremiumOpening=true;
+    if(pendingPremiumFallback){
+     if(typeof tg.openTelegramLink!=='function')throw new Error('Telegram не поддерживает запасное открытие ссылки.');
+     tg.openTelegramLink(link);
+     pendingPremiumFallback=false;
      armPremiumOpeningWatchdog();
-     toast('Этот счёт уже открыт в Telegram. Закрой окно оплаты или подожди его ответа.');
+     toast('Открываем счёт через ссылку Telegram…');
     }else{
-     pendingPremiumOpening=false;resetPremiumOpeningWatchdog();
-     premiumDebug('Ошибка openInvoice: '+(e?.name||'Error')+': '+(e?.message||String(e)));
+     tg.openInvoice(link,pendingPremiumHandler);
+     armPremiumOpeningWatchdog();
+     toast('Открываем окно оплаты Telegram…');
+    }
+   }catch(e){
+    pendingPremiumOpening=false;resetPremiumOpeningWatchdog();
+    if(e?.message==='WebAppInvoiceOpened'){
+     pendingPremiumFallback=true;
+     toast('Telegram считает счёт уже открытым. Подожди или повтори попытку через 10 секунд.');
+    }else{
+     premiumDebug('Ошибка открытия счёта: '+(e?.name||'Error')+': '+(e?.message||String(e)));
     }
    }
   }
@@ -795,7 +802,7 @@ async function openPremiumCase(){
   pendingPremiumInvoice=invoice;
   pendingPremiumHandler=async status=>{
    resetPremiumOpeningWatchdog();
-   pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;
+   pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;pendingPremiumFallback=false;
    $('premiumDebugPanel')?.remove();
    if(status!=='paid'){toast(status==='cancelled'?'Оплата отменена.':'Платёж не завершён.');caseBusy=false;renderCases();return;}
    toast('Оплата получена. Проверяем награду...');
@@ -812,7 +819,7 @@ async function openPremiumCase(){
   };
   if(btn){btn.disabled=false;btn.textContent='СЧЁТ ГОТОВ — НАЖМИ, ЧТОБЫ ОПЛАТИТЬ';}
   toast('Счёт готов. Нажми кнопку ещё раз для открытия окна Telegram.');
- }catch(e){resetPremiumOpeningWatchdog();pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;premiumDebug('Не удалось создать счёт: '+(e?.message||String(e)));caseBusy=false;renderCases();}
+ }catch(e){resetPremiumOpeningWatchdog();pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;pendingPremiumFallback=false;premiumDebug('Не удалось создать счёт: '+(e?.message||String(e)));caseBusy=false;renderCases();}
 }
 async function refreshPremiumSetupStatus(){
   if(Number(tg?.initDataUnsafe?.user?.id)!==7895631172)return;
