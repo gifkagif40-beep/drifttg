@@ -409,7 +409,7 @@ function jobProgress(){
 function jobUpdateProgress(){
  if(!jobRunning)return;
  const p=jobProgress();jobScore=p;$('jobScore').textContent=p;
- if(p>=100){$('jobMessage').textContent='Стекло полностью очищено! Отличная работа!';}
+ if(p>=98){$('jobMessage').textContent='Стекло очищено! Завершаем работу…';finishJob();}
 }
 $('jobFrost').addEventListener('pointerdown',e=>{if(!jobRunning)return;e.preventDefault();jobDrawing=true;try{$('jobFrost').setPointerCapture(e.pointerId);}catch(_){}const p=jobPoint(e);jobErase(p.x,p.y);jobUpdateProgress();});
 $('jobFrost').addEventListener('pointermove',e=>{if(!jobDrawing||!jobRunning)return;e.preventDefault();const p=jobPoint(e);jobErase(p.x,p.y);});
