@@ -59,6 +59,14 @@ export default {async fetch(request,env){
  const origin=request.headers.get("Origin");
  const url=new URL(request.url);
  if(url.pathname==="/api/health")return json({ok:true,botTokenConfigured:!!env.BOT_TOKEN,databaseConfigured:!!env.DB});
+ if(url.pathname==="/api/leaderboard"&&request.method==="GET"){
+  try{
+   const {results=[]}=await env.DB.prepare("SELECT username,balance,owned_json FROM players").all();
+   const carValue=i=>{const r=i>=140?3:i>=115?2:i>=75?1:0;return i===156?350000:i===155?100000:Math.floor([1800,4200,9000,18000][r]*.85);};
+   const players=results.map(p=>{let owned=[];try{owned=JSON.parse(p.owned_json||"[0]");}catch{owned=[0];}if(!Array.isArray(owned))owned=[0];return {username:String(p.username||""),balance:Number(p.balance)||0,cars:owned.length,fleetValue:owned.reduce((sum,n)=>sum+carValue(Number(n)||0),0)};});
+   return json({ok:true,money:[...players].sort((a,b)=>b.balance-a.balance||b.fleetValue-a.fleetValue).slice(0,3),fleet:[...players].sort((a,b)=>b.cars-a.cars||b.fleetValue-a.fleetValue||b.balance-a.balance).slice(0,3),updatedAt:Date.now()});
+  }catch(e){return json({ok:false,error:"Leaderboard unavailable"},503);}
+ }
  if(!url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
  let body={};if(request.method==="POST"){try{body=await request.json();}catch{return json({error:"Invalid JSON"},400);}}
  const auth=await verifyInitData(body.initData||url.searchParams.get("initData"),env.BOT_TOKEN);
