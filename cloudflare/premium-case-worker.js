@@ -2,6 +2,7 @@ const AUTH_API = "https://winter-race-api.gifkagif40.workers.dev";
 const ADMIN_ID = "7895631172";
 const WEBHOOK_PATH = "/telegram-webhook";
 const CASE_PRICE = 25;
+const BATTLE_PASS_PRICE = 150;
 const CARS = [
   { index: 150, name: "Ferrari SF-24", weight: 5 },
   { index: 151, name: "Subaru Impreza WRX STI Colin McRae", weight: 15 },
@@ -60,14 +61,25 @@ async function webhook(request, env) {
   if (!update) return new Response("Bad Request", { status: 400 });
   if (update.pre_checkout_query) {
     const q = update.pre_checkout_query;
-    const row = await env.DB.prepare("SELECT telegram_id, stars, status FROM premium_case_payments WHERE payload=?").bind(q.invoice_payload).first();
-    const ok = !!row && row.status === "pending" && row.telegram_id === String(q.from.id) && row.stars === CASE_PRICE && q.currency === "XTR" && q.total_amount === CASE_PRICE;
+    let row=null,ok=false;
+    if(String(q.invoice_payload||"").startsWith("wr_bpass_")){row=await env.DB.prepare("SELECT telegram_id,stars,status FROM battle_pass_payments WHERE payload=?").bind(q.invoice_payload).first();ok=!!row&&row.status==="pending"&&row.telegram_id===String(q.from.id)&&row.stars===BATTLE_PASS_PRICE&&q.currency==="XTR"&&q.total_amount===BATTLE_PASS_PRICE;}
+    else{row=await env.DB.prepare("SELECT telegram_id,stars,status FROM premium_case_payments WHERE payload=?").bind(q.invoice_payload).first();ok=!!row&&row.status==="pending"&&row.telegram_id===String(q.from.id)&&row.stars===CASE_PRICE&&q.currency==="XTR"&&q.total_amount===CASE_PRICE;}
     await bot(env, "answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok, ...(ok ? {} : { error_message: "Счёт недействителен или уже использован. Попробуйте открыть кейс заново." }) });
     return new Response("OK");
   }
   const payment = update.message?.successful_payment;
   if (payment) {
     const payload = payment.invoice_payload;
+    if(String(payload||"").startsWith("wr_bpass_")){
+      const row=await env.DB.prepare("SELECT telegram_id,stars,status FROM battle_pass_payments WHERE payload=?").bind(payload).first();
+      if(!row||row.status!=="pending"||row.telegram_id!==String(update.message.from.id)||payment.currency!=="XTR"||payment.total_amount!==BATTLE_PASS_PRICE)return new Response("Ignored");
+      await env.DB.batch([
+       env.DB.prepare("UPDATE battle_pass_payments SET status='paid',telegram_charge_id=?,paid_at=CURRENT_TIMESTAMP WHERE payload=? AND status='pending'").bind(payment.telegram_payment_charge_id,payload),
+       env.DB.prepare("INSERT OR IGNORE INTO battle_pass(telegram_id) VALUES(?)").bind(row.telegram_id),
+       env.DB.prepare("UPDATE battle_pass SET premium=1 WHERE telegram_id=? AND EXISTS(SELECT 1 FROM battle_pass_payments WHERE payload=? AND status='paid' AND telegram_charge_id=?)").bind(row.telegram_id,payload,payment.telegram_payment_charge_id)
+      ]);
+      return new Response("OK");
+    }
     const row = await env.DB.prepare("SELECT telegram_id, stars, status FROM premium_case_payments WHERE payload=?").bind(payload).first();
     if (!row || row.status !== "pending" || row.telegram_id !== String(update.message.from.id) || payment.currency !== "XTR" || payment.total_amount !== CASE_PRICE) return new Response("Ignored");
     const car = chooseCar();
@@ -97,6 +109,17 @@ export default {
     const body = await request.json().catch(() => ({}));
     const telegramId = await authenticate(body, env);
     if (!telegramId) return response({ ok: false, error: "Открой игру через Telegram и попробуй снова." }, 401, origin);
+    if(url.pathname==="/api/battle-pass/send-invoice"){
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS battle_pass (telegram_id TEXT PRIMARY KEY,xp_total INTEGER NOT NULL DEFAULT 0,daily_xp INTEGER NOT NULL DEFAULT 0,daily_date TEXT,premium INTEGER NOT NULL DEFAULT 0,claimed_free_json TEXT NOT NULL DEFAULT '[]',claimed_vip_json TEXT NOT NULL DEFAULT '[]')").run();
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS battle_pass_payments (payload TEXT PRIMARY KEY,telegram_id TEXT NOT NULL,stars INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',telegram_charge_id TEXT UNIQUE,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,paid_at TEXT)").run();
+      const existing=await env.DB.prepare("SELECT premium FROM battle_pass WHERE telegram_id=?").bind(telegramId).first();
+      if(existing?.premium)return response({ok:false,error:"VIP-пропуск уже куплен."},409,origin);
+      const payload="wr_bpass_"+crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO battle_pass_payments(payload,telegram_id,stars,status) VALUES(?,?,?,'pending')").bind(payload,telegramId,BATTLE_PASS_PRICE).run();
+      try{const sent=await bot(env,"sendInvoice",{chat_id:Number(telegramId),title:"VIP-пропуск WINTER RACE",description:"VIP-дорожка боевого зимнего сезона на 125 уровней.",payload,currency:"XTR",provider_token:"",prices:[{label:"VIP-пропуск",amount:BATTLE_PASS_PRICE}]});return response({ok:true,payload,messageId:sent.message_id},200,origin);}
+      catch(e){await env.DB.prepare("DELETE FROM battle_pass_payments WHERE payload=? AND status='pending'").bind(payload).run();return response({ok:false,error:e.message},502,origin);}
+    }
+    if(url.pathname==="/api/battle-pass/payment-status"){const row=await env.DB.prepare("SELECT status FROM battle_pass_payments WHERE payload=? AND telegram_id=?").bind(String(body.payload||""),telegramId).first();return response({ok:true,paid:row?.status==="paid"},200,origin);}
     if (url.pathname === "/api/premium/send-invoice") {
       const payload = "wr_premium_" + crypto.randomUUID();
       await env.DB.prepare("INSERT INTO premium_case_payments (payload, telegram_id, stars, status) VALUES (?, ?, ?, 'pending')")
