@@ -1114,9 +1114,21 @@ async function claimPassReward(level,track){try{const r=await premiumApi("/api/b
 async function buyBattlePassVip(){const b=$("passBuyVip");b.disabled=true;try{const r=await premiumApi("/api/battle-pass/send-invoice");toast("Счёт на 150 ⭐ отправлен в личный чат с ботом. Оплати его там.");let n=0;const t=setInterval(async()=>{n++;try{const x=await premiumApi("/api/battle-pass/payment-status",{payload:r.payload});if(x.paid){clearInterval(t);renderBattlePass();toast("VIP-пропуск активирован!");}}catch(e){}if(n>180){clearInterval(t);b.disabled=false;}},2000);}catch(e){toast(e.message);b.disabled=false;}}
 async function endGame(){
  running=false;cancelAnimationFrame(raf);
- $('finalScore').textContent=Math.floor(car.score)+(raceMode==='traffic'?' обгонов/очков':' pts');
- try{const r=await api('/api/race/finish',{token:raceToken,score:Math.floor(car.score),mode:raceMode});raceToken=null;let bp=null;try{bp=await premiumApi('/api/battle-pass/credit',{score:Math.floor(car.score),mode:raceMode});}catch(e){}toast('Заезд завершён: +'+r.reward+' 🪙'+(bp?.passGain?' · батл-пасс +'+bp.passGain+' очков':''));}
- catch(e){raceToken=null;toast(e.message);}
+ const finalScore=Math.max(0,Math.floor(car.score));
+ $('finalScore').textContent=finalScore+(raceMode==='traffic'?' обгонов/очков':' pts');
+ let raceResult=null,passResult=null,raceError=null,passError=null;
+ try{raceResult=await api('/api/race/finish',{token:raceToken,score:finalScore,mode:raceMode});}catch(e){raceError=e.message;}
+ raceToken=null;
+ // Battle-pass XP is credited independently: a race-save/API error must not silently cancel it.
+ try{passResult=await premiumApi('/api/battle-pass/credit',{score:finalScore,mode:raceMode});}catch(e){passError=e.message;}
+ if(raceResult&&passResult){
+   const gained=Number(passResult.passGain)||0;
+   toast('Заезд завершён: +'+raceResult.reward+' 🪙'+(raceMode==='traffic'?'':' · батл-пасс +'+gained+' XP'));
+ }else if(passResult){
+   toast('Батл-пасс: +'+(Number(passResult.passGain)||0)+' XP. '+(raceError?'Награда за заезд не начислена: '+raceError:''));
+ }else if(passError){
+   toast('Очки не синхронизированы с батл-пассом: '+passError);
+ }else if(raceError){toast(raceError);}
  $('result').classList.add('show');
 }
 $('again').addEventListener('click',()=>{$('result').classList.remove('show');startGame(raceMode)});
