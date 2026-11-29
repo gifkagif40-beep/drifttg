@@ -337,6 +337,31 @@ function sellCar(i){
  const price=carSellValue(i);owned=owned.filter(x=>x!==i);money+=price;
  if(selected===i)selected=owned[0];garageIndex=Math.min(garageIndex,owned.length-1);save();renderGarage();toast('Государство купило машину за '+price+' 🪙');
 }
+let pendingSellCar=null;
+function askSellCar(i){
+ if(!owned.includes(i)){toast('Этой машины нет в гараже');return;}
+ if(owned.length<=1){toast('Нельзя продать последнюю машину');return;}
+ pendingSellCar=i;
+ const c=cars[i];
+ $('sellConfirmText').textContent='Ты точно хочешь продать '+c.name+' государству?';
+ $('sellConfirmPrice').textContent='+'+carSellValue(i).toLocaleString('ru-RU')+' 🪙';
+ $('sellConfirm').classList.add('show');
+}
+function closeSellConfirm(){
+ pendingSellCar=null;
+ $('sellConfirm').classList.remove('show');
+}
+$('sellCancel').addEventListener('click',closeSellConfirm);
+$('sellAccept').addEventListener('click',()=>{
+ if(pendingSellCar===null)return;
+ const i=pendingSellCar;
+ closeSellConfirm();
+ sellCar(i);
+});
+$('sellConfirm').addEventListener('click',e=>{
+ if(e.target===$('sellConfirm'))closeSellConfirm();
+});
+
 let upgradeChance=50,upgradeBusy=false;
 function openUpgrader(i){
  const list=owned.map(id=>'<option value="'+id+'" '+(id===i?'selected':'')+'>'+cars[id].name+'</option>').join('');
