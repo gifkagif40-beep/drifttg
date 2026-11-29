@@ -1101,7 +1101,13 @@ function loop(t){
 const BP_FREE_CARS={"8":3,"20":11,"32":19,"44":27,"56":35,"68":43,"80":51,"92":59,"104":67,"116":75};const BP_VIP_CARS={"8":78,"19":84,"30":90,"41":96,"52":102,"63":108,"74":114,"85":120,"96":126,"107":132,"116":138};const BP_FREE_VALUES=[2000,2200,2400,2600,2800,3000];const BP_VIP_VALUES=[5000,5400,5800,6200,6600,7000];function battlePassReward(track,level){if(level===125)return track==="free"?{type:"car",carIndex:155,value:100000,name:"ВАЗ-2104 Боевая классика · Зимний дрифт"}:{type:"car",carIndex:156,value:350000,name:"Toyota Mark II JZX100 2JZ-GTE 900 HP"};const cm=track==="free"?BP_FREE_CARS:BP_VIP_CARS,ci=cm[level];if(ci!==undefined)return {type:"car",carIndex:ci,value:track==="free"?2500:6000,name:cars[ci]?.name||"Машина"};const vals=track==="free"?BP_FREE_VALUES:BP_VIP_VALUES;return {type:"coins",coins:vals[(level*7+(track==="vip"?3:0))%vals.length]};}
 let battlePassData=null;
 const BATTLE_PASS_END=Date.parse("2027-01-01T00:01:00+07:00");
-function updateBattlePassCountdown(){const el=$("passCountdown");if(!el)return;const left=BATTLE_PASS_END-Date.now();if(left<=0){el.innerHTML="<b>❄️ СЕЗОН ЗАВЕРШЁН</b><div class=\\"muted\\">1 января, 00:01 по Томску</div>";$("passBuyVip").disabled=true;return;}const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),mins=Math.floor(left%3600000/60000),secs=Math.floor(left%60000/1000);el.innerHTML="<b>ДО КОНЦА БАТЛ-ПАССА</b><div style=\\"font-size:20px;font-weight:1000;color:#c4b5fd;margin-top:5px\\">"+days+" д. "+String(hours).padStart(2,"0")+":"+String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0")+"</div><div class=\\"muted\\">До 1 января 2027, 00:01 · Томск</div>";}
+function updateBattlePassCountdown(){
+ const el=$("passCountdown");if(!el)return;
+ const left=BATTLE_PASS_END-Date.now();
+ if(left<=0){el.innerHTML='<b>❄️ СЕЗОН ЗАВЕРШЁН</b><div class="muted">1 января, 00:01 по Томску</div>';$("passBuyVip").disabled=true;return;}
+ const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),mins=Math.floor(left%3600000/60000),secs=Math.floor(left%60000/1000);
+ el.innerHTML='<b>ДО КОНЦА БАТЛ-ПАССА</b><div style="font-size:20px;font-weight:1000;color:#c4b5fd;margin-top:5px">'+days+' д. '+String(hours).padStart(2,"0")+':'+String(mins).padStart(2,"0")+':'+String(secs).padStart(2,"0")+'</div><div class="muted">До 1 января 2027, 00:01 · Томск</div>';
+}
 setInterval(updateBattlePassCountdown,1000);
 async function renderBattlePass(){
  try{const r=await premiumApi("/api/battle-pass/state");const p=r.pass;battlePassData=p;
