@@ -108,6 +108,16 @@ async function webhook(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), origin = request.headers.get("Origin") || "";
+    if (url.pathname === "/internal/diagnostic" && request.method === "GET") {
+      try {
+        if (!env.BOT_TOKEN) return response({ ok: false, reason: "BOT_TOKEN_MISSING" }, 503, "");
+        const check = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/getMe");
+        const data = await check.json().catch(() => ({}));
+        return response({ ok: !!(check.ok && data.ok), botId: data.result?.id || null, botUsername: data.result?.username || null, reason: check.ok && data.ok ? "TOKEN_VALID" : "TELEGRAM_REJECTED_TOKEN" }, 200, "");
+      } catch (e) {
+        return response({ ok: false, reason: "TELEGRAM_API_UNREACHABLE" }, 502, "");
+      }
+    }
     if (url.pathname === "/internal/verify" && request.method === "POST") {
       const body = await request.json().catch(() => ({}));
       const telegramId = await authenticate(body, env);
