@@ -680,7 +680,7 @@ let W=1,H=1,dpr=1;
 function resize(){
  const rect=canvas.getBoundingClientRect();
  W=Math.max(1,rect.width||window.innerWidth);H=Math.max(1,rect.height||window.innerHeight);
- dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+ dpr=Math.min(1.5,Math.max(1,window.devicePixelRatio||1));
  const width=Math.round(W*dpr),height=Math.round(H*dpr);
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
  ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -851,7 +851,22 @@ function updateTraffic(dt){
   if(v.y<car.y-1800||v.y>car.y+850){Object.assign(v,spawnTraffic(1250+Math.random()*1000));}
  }
 }
+function updateTrafficPlayer(dt){
+ // Traffic mode is an endless forward run: acceleration is automatic, steering only changes lanes.
+ const steer=(input.right?1:0)-(input.left?1:0);
+ const forwardSpeed=255;
+ car.x+=steer*265*dt;
+ car.x=Math.max(-155,Math.min(155,car.x));
+ car.vx=steer*265;car.vy=-forwardSpeed;
+ car.y-=forwardSpeed*dt;
+ car.angle=-Math.PI/2+steer*.10;
+ updateTraffic(dt);
+ if(!running)return;
+ $('score').textContent=Math.floor(car.score);
+ $('speed').textContent=Math.round(forwardSpeed*.62);
+}
 function update(dt){
+ if(raceMode==='traffic'){updateTrafficPlayer(dt);return;}
  const spec=cars[selected],dx=Math.cos(car.angle),dy=Math.sin(car.angle);
  const forward=car.vx*dx+car.vy*dy;
  if(input.gas){car.vx+=dx*250*spec.accel*dt;car.vy+=dy*250*spec.accel*dt}
