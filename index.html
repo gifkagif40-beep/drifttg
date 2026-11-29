@@ -754,9 +754,9 @@ let pendingPremiumInvoice=null,pendingPremiumHandler=null,pendingPremiumOpening=
 async function openPremiumCase(){
  if(caseBusy){
   if(pendingPremiumInvoice&&pendingPremiumHandler&&typeof tg?.openInvoice==='function'){
-   if(pendingPremiumOpening){premiumDebug('Telegram уже получил команду открыть этот счёт. Повторно отправлять тот же счёт нельзя. Закрой мини-приложение и открой игру заново, затем создай новый счёт.');return;}
+   if(pendingPremiumOpening){toast('Окно оплаты уже запрошено. Подожди его открытия или закрой его в Telegram.');return;}
    pendingPremiumOpening=true;
-   try{tg.openInvoice(pendingPremiumInvoice.invoiceLink,pendingPremiumHandler);premiumDebug('Команда открытия счёта отправлена Telegram. Ожидай окно оплаты.');}
+   try{tg.openInvoice(pendingPremiumInvoice.invoiceLink,pendingPremiumHandler);toast('Открываем окно оплаты Telegram…');}
    catch(e){
     if(e?.message==='WebAppInvoiceOpened'){
      pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;caseBusy=false;renderCases();
