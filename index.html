@@ -648,24 +648,54 @@ $('caseList').addEventListener('click',async e=>{
   caseBusy=false;document.querySelectorAll('[data-case]').forEach(b=>b.disabled=false);
  },9200);
 });
-function releaseMouse(id){const key=heldMouse.get(id);if(key){heldMouse.delete(id);refreshControl(key);}}
-window.addEventListener('pointerup',e=>releaseMouse(e.pointerId));
-window.addEventListener('pointercancel',e=>releaseMouse(e.pointerId));
-window.addEventListener('touchend',e=>{for(const t of e.changedTouches)releaseTouch(t.identifier)},{passive:true});
-window.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)releaseTouch(t.identifier)},{passive:true});
-window.addEventListener('blur',()=>{heldTouches.clear();heldMouse.clear();Object.keys(input).forEach(k=>input[k]=false);});
-window.addEventListener('keydown',e=>{
- if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
- if(['ArrowLeft','a','A'].includes(e.key))input.left=true;
- if(['ArrowRight','d','D'].includes(e.key))input.right=true;
- if(['ArrowUp','w','W'].includes(e.key))input.gas=true;
- if(['ArrowDown','s','S',' '].includes(e.key))input.brake=true;
+// Canvas и состояние гонки — обязательная инициализация обоих режимов.
+const canvas=$('world');
+const ctx=canvas.getContext('2d',{alpha:false});
+let W=1,H=1,dpr=1;
+function resize(){
+ const rect=canvas.getBoundingClientRect();
+ W=Math.max(1,rect.width||window.innerWidth);H=Math.max(1,rect.height||window.innerHeight);
+ dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+ const width=Math.round(W*dpr),height=Math.round(H*dpr);
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',()=>{if($('game').classList.contains('active'))resize();});
+const input={left:false,right:false,gas:false,brake:false};
+const heldPointers=new Map();
+let running=false,paused=false,raf=0,last=0;
+function setControl(key,value){if(Object.prototype.hasOwnProperty.call(input,key))input[key]=value;}
+function releasePointer(pointerId){
+ const key=heldPointers.get(pointerId);if(!key)return;
+ heldPointers.delete(pointerId);setControl(key,false);
+ for(const held of heldPointers.values())if(held===key){setControl(key,true);break;}
+}
+document.querySelectorAll('[data-control]').forEach(button=>{
+ const key=button.dataset.control;
+ button.addEventListener('pointerdown',event=>{
+  event.preventDefault();if(!Object.prototype.hasOwnProperty.call(input,key))return;
+  heldPointers.set(event.pointerId,key);setControl(key,true);
+  try{button.setPointerCapture(event.pointerId);}catch(_){}
+ });
+ button.addEventListener('contextmenu',event=>event.preventDefault());
 });
-window.addEventListener('keyup',e=>{
- if(['ArrowLeft','a','A'].includes(e.key))input.left=false;
- if(['ArrowRight','d','D'].includes(e.key))input.right=false;
- if(['ArrowUp','w','W'].includes(e.key))input.gas=false;
- if(['ArrowDown','s','S',' '].includes(e.key))input.brake=false;
+window.addEventListener('pointerup',event=>releasePointer(event.pointerId));
+window.addEventListener('pointercancel',event=>releasePointer(event.pointerId));
+window.addEventListener('blur',()=>{heldPointers.clear();Object.keys(input).forEach(key=>input[key]=false);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){heldPointers.clear();Object.keys(input).forEach(key=>input[key]=false);}});
+window.addEventListener('keydown',event=>{
+ const key=event.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(key))event.preventDefault();
+ if(['ArrowLeft','a','A'].includes(key))input.left=true;
+ if(['ArrowRight','d','D'].includes(key))input.right=true;
+ if(['ArrowUp','w','W'].includes(key))input.gas=true;
+ if(['ArrowDown','s','S',' '].includes(key))input.brake=true;
+});
+window.addEventListener('keyup',event=>{
+ const key=event.key;
+ if(['ArrowLeft','a','A'].includes(key))input.left=false;
+ if(['ArrowRight','d','D'].includes(key))input.right=false;
+ if(['ArrowUp','w','W'].includes(key))input.gas=false;
+ if(['ArrowDown','s','S',' '].includes(key))input.brake=false;
 });
 const car={x:0,y:0,angle:-Math.PI/2,vx:0,vy:0,score:0,drift:0,combo:1};
 let particles=[];
