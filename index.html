@@ -509,37 +509,28 @@ function drawGround(){
    ctx.fillStyle='#315d3d';ctx.beginPath();ctx.arc(x-3,y-5,10,0,Math.PI*2);ctx.fill();
  }
 }
+const driftCarImages={};
 function drawCar(x,y,angle,color,scale=1,index=selected){
- const p=carProfile(index);
- ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
- const w=p.w*.48,n=p.nose*.48,t=p.tail*.48,roof=p.roofW*.48;
- ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,3,w+5,43,0,0,Math.PI*2);ctx.fill();
- // Four separate tires and pixel wheel-arch accents
- ctx.fillStyle='#08090c';for(const xx of [-w+2,w-2])for(const yy of [-24,24])ctx.fillRect(xx-2,yy-7,4,14);
- ctx.fillStyle='#555';for(const xx of [-w+2,w-2])for(const yy of [-24,24])ctx.fillRect(xx-1,yy-4,2,8);
- // Model-specific body proportions and bumper shape
- ctx.fillStyle=color;ctx.strokeStyle='#08090c';ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(-n/2,-41);ctx.lineTo(n/2,-41);ctx.quadraticCurveTo(w,-35,w,-22);
- ctx.lineTo(w+1,23);ctx.quadraticCurveTo(w,35,t/2,41);ctx.lineTo(-t/2,41);
- ctx.quadraticCurveTo(-w,35,-w-1,23);ctx.lineTo(-w,-22);ctx.quadraticCurveTo(-w,-35,-n/2,-41);ctx.closePath();ctx.fill();ctx.stroke();
- // Hood and individual vents
- ctx.fillStyle='#fff';ctx.globalAlpha=.12;ctx.fillRect(-n*.34,-36,n*.68,19);ctx.globalAlpha=1;
- if(p.stripe){ctx.fillStyle='#eee';ctx.globalAlpha=.72;ctx.fillRect(-3,-40,2,77);ctx.fillRect(2,-40,2,77);ctx.globalAlpha=1;}
- if(p.vents){ctx.fillStyle='#151515';for(let j=0;j<Math.min(3,p.vents);j++){ctx.fillRect(-w+5,-7+j*5,5,2);ctx.fillRect(w-10,-7+j*5,5,2);}}
- // Cabin: windshield, roof and rear glass are distinct
- ctx.fillStyle='#111820';ctx.strokeStyle='#08090c';ctx.lineWidth=1.5;
- ctx.beginPath();ctx.moveTo(-roof*.42,-22);ctx.lineTo(roof*.42,-22);ctx.lineTo(roof*.5,-12);ctx.lineTo(roof*.48,24);ctx.lineTo(-roof*.48,24);ctx.lineTo(-roof*.5,-12);ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#91b9d5';ctx.globalAlpha=.85;ctx.beginPath();ctx.moveTo(-roof*.39,-19);ctx.lineTo(roof*.39,-19);ctx.lineTo(roof*.43,-9);ctx.lineTo(-roof*.43,-9);ctx.closePath();ctx.fill();
- ctx.fillStyle='#35546d';ctx.globalAlpha=1;ctx.fillRect(-roof*.43,-5,roof*.86,23);
- ctx.fillStyle='#a5c7dc';ctx.globalAlpha=.28;ctx.fillRect(-roof*.35,-3,3,17);ctx.globalAlpha=1;
- ctx.fillStyle='#111820';ctx.fillRect(-roof*.43,20,roof*.86,4);
- // Mirrors, side skirts, headlamps and tail lamps
- ctx.fillStyle='#151515';ctx.fillRect(-w-5,-9,5,5);ctx.fillRect(w,-9,5,5);
- ctx.fillStyle='#fff0c7';if(p.lamps==='round'){ctx.beginPath();ctx.arc(-n*.28,-39,2.4,0,Math.PI*2);ctx.arc(n*.28,-39,2.4,0,Math.PI*2);ctx.fill();}
- else{ctx.fillRect(-n*.34,-40,5,3);ctx.fillRect(n*.34-5,-40,5,3);}
- ctx.fillStyle='#f04442';ctx.fillRect(-t*.38,36,6,3);ctx.fillRect(t*.38-6,36,6,3);
- ctx.fillStyle='#111';ctx.fillRect(-w-1,-1,2,31);ctx.fillRect(w-1,-1,2,31);
- if(p.spoiler){ctx.fillStyle='#101114';ctx.fillRect(-w-4,27,w*2+8,4);ctx.fillRect(-w+1,23,4,6);ctx.fillRect(w-5,23,4,6);}
+ const key=index+'_'+color;
+ let img=driftCarImages[key];
+ if(!img){
+  img=new Image();
+  driftCarImages[key]=img;
+  const svg=carSVG(color,index);
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ }
+ ctx.save();
+ ctx.translate(x,y);
+ // Physics angle points along (cos(angle), sin(angle)); the SVG nose is at its lower edge.
+ // Rotate the shared garage artwork so the nose follows the actual direction of travel.
+ ctx.rotate(angle-Math.PI/2);
+ ctx.scale(scale,scale);
+ ctx.fillStyle='#0007';
+ ctx.beginPath();ctx.ellipse(0,2,24,43,0,0,Math.PI*2);ctx.fill();
+ if(img.complete&&img.naturalWidth){
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(img,-22,-55,44,110);
+ }
  ctx.restore();
 }
 function update(dt){
