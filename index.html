@@ -661,7 +661,7 @@ const car={x:0,y:0,angle:-Math.PI/2,vx:0,vy:0,score:0,drift:0,combo:1};
 let particles=[];
 let raceMode='drift',trafficCars=[];
 const trafficColors=['#e74f67','#e5e9f2','#45a7d8','#f2a640','#9a7bdb','#54c49a','#d7dce5'];
-function spawnTraffic(x){const lane=Math.floor(Math.random()*4),oncoming=lane===0||lane===3;return {x,y:[-112,-38,38,112][lane],angle:oncoming?Math.PI:0,speed:oncoming?145+Math.random()*75:75+Math.random()*65,color:trafficColors[Math.floor(Math.random()*trafficColors.length)],passed:false};}
+function spawnTraffic(x){const lane=Math.floor(Math.random()*4),oncoming=lane===0||lane===3;return {x,y:[-112,-38,38,112][lane],angle:oncoming?Math.PI:0,speed:oncoming?145+Math.random()*75:75+Math.random()*65,color:trafficColors[Math.floor(Math.random()*trafficColors.length)],modelIndex:Math.floor(Math.random()*cars.length),passed:false};}
 async function startGame(mode='drift'){
  try{const session=await api('/api/race/start');raceToken=session.token;}
  catch(e){toast(e.message);return;}
@@ -691,6 +691,8 @@ function drawTrafficRoad(){
  ctx.restore();
 }
 function drawGround(){
+ // Traffic mode has its own compact road renderer; skip the heavy drift-map scenery entirely.
+ if(raceMode==='traffic'){ctx.fillStyle='#14251f';ctx.fillRect(0,0,W,H);return;}
  ctx.fillStyle='#14251f';ctx.fillRect(0,0,W,H);
  const cameraZoom=raceMode==='traffic'?.72:.90;
  ctx.save();ctx.translate(W/2-car.x*cameraZoom,H/2-car.y*cameraZoom);ctx.scale(cameraZoom,cameraZoom);
@@ -821,12 +823,12 @@ function update(dt){
 function render(){
  drawGround();drawTrafficRoad();
  const cameraZoom=raceMode==='traffic'?.72:.90;
- if(raceMode==='traffic')trafficCars.forEach(v=>drawCar(W/2+(v.x-car.x)*cameraZoom,H/2+(v.y-car.y)*cameraZoom,v.angle,v.color,.92*cameraZoom,selected));
+ if(raceMode==='traffic')trafficCars.forEach(v=>drawCar(W/2+(v.x-car.x)*cameraZoom,H/2+(v.y-car.y)*cameraZoom,v.angle,v.color,.92*cameraZoom,v.modelIndex));
  const sx=W/2,sy=H/2;
  particles.forEach(p=>{
    ctx.fillStyle=`rgba(210,220,220,${p.life*0.45})`;ctx.beginPath();ctx.arc(W/2+(p.x-car.x)*cameraZoom+Math.cos(p.a)*10,H/2+(p.y-car.y)*cameraZoom+Math.sin(p.a)*10,8*(1-p.life*.5),0,Math.PI*2);ctx.fill();
  });
- drawCar(sx,sy,car.angle,cars[selected].color,raceMode==='traffic'?1.15*cameraZoom:1.15,selected);
+ drawCar(sx,sy,car.angle,cars[selected].color,raceMode==='traffic'?.92*cameraZoom:1.15,selected);
  if(car.drift>.15){ctx.fillStyle='#c8ff4d';ctx.font='900 12px system-ui';ctx.fillText('DRIFT +'+Math.floor(car.score),18,H-120)}
 }
 let roundStart=0,pauseStart=0;
