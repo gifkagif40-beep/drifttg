@@ -23,9 +23,13 @@ async function verifyInitData(raw, env) {
    const r = await fetch("https://winter-race-premium.gifkagif40.workers.dev/internal/verify", {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData: raw })
    });
-   const j = await r.json().catch(() => ({}));
-   return r.ok && j.ok && j.user && j.user.id ? { user: j.user, reason: "OK" } : { user: null, reason: j.reason || "PREMIUM_VERIFY_REJECTED", fields: j.fields, hasSignature: j.hasSignature, authDatePresent: j.authDatePresent, userPresent: j.userPresent, verifyStatus: r.status };
-  } catch { return { user: null, reason: "PREMIUM_WORKER_UNREACHABLE" }; }
+   const responseText = await r.text();
+   let j = {};
+   try { j = JSON.parse(responseText); } catch {}
+   return r.ok && j.ok && j.user && j.user.id
+     ? { user: j.user, reason: "OK" }
+     : { user: null, reason: j.reason || j.error || "PREMIUM_VERIFY_REJECTED", fields: j.fields, hasSignature: j.hasSignature, authDatePresent: j.authDatePresent, userPresent: j.userPresent, verifyStatus: r.status, premiumBody: responseText.slice(0, 500) };
+  } catch (error) { return { user: null, reason: "PREMIUM_WORKER_UNREACHABLE", verifyError: String(error).slice(0, 300) }; }
 }
 async function getPlayer(db,user){
  const id=String(user.id),username=String(user.username||"");
