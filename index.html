@@ -757,8 +757,10 @@ async function openPremiumCase(){
    pendingPremiumOpening=true;
    try{tg.openInvoice(pendingPremiumInvoice.invoiceLink,pendingPremiumHandler);premiumDebug('Команда открытия счёта отправлена Telegram. Ожидай окно оплаты.');}
    catch(e){
-    if(e?.message==='WebAppInvoiceOpened'){premiumDebug('Этот счёт уже зарегистрирован как открытый в Telegram. Не нажимай повторно. Закрой мини-приложение полностью и открой игру заново.');}
-    else{pendingPremiumOpening=false;premiumDebug('Ошибка openInvoice: '+(e?.name||'Error')+': '+(e?.message||String(e)));}
+    if(e?.message==='WebAppInvoiceOpened'){
+     pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;caseBusy=false;renderCases();
+     premiumDebug('Telegram отклонил старый счёт как уже открытый. Счёт сброшен. Закрой это сообщение и нажми «Премиум-кейс» заново — игра создаст новый счёт. Не оплачивай старый счёт.');
+    }else{pendingPremiumOpening=false;premiumDebug('Ошибка openInvoice: '+(e?.name||'Error')+': '+(e?.message||String(e)));}
    }
   }
   return;
