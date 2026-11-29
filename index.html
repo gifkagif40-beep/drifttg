@@ -740,13 +740,22 @@ async function premiumApi(path,data={}) {
  if(!r.ok||!j.ok)throw new Error(j.error||'Не удалось связаться с платёжным сервером');
  return j;
 }
+let pendingPremiumInvoice=null,pendingPremiumHandler=null;
 async function openPremiumCase(){
- if(caseBusy)return;
+ if(caseBusy){
+  if(pendingPremiumInvoice&&pendingPremiumHandler&&typeof tg?.openInvoice==='function'){
+   try{tg.openInvoice(pendingPremiumInvoice.invoiceLink,pendingPremiumHandler);}
+   catch(e){toast('Не удалось открыть окно Telegram. Нажми ещё раз.');}
+  }
+  return;
+ }
  if(!tg||!tg.initData||typeof tg.openInvoice!=='function'){toast('Открой игру внутри Telegram, чтобы оплатить кейс звёздами.');return;}
  caseBusy=true;const btn=$('premiumCaseOpen');if(btn){btn.disabled=true;btn.textContent='СОЗДАЁМ СЧЁТ...';}
  try{
   const invoice=await premiumApi('/api/premium/create-invoice');
-  tg.openInvoice(invoice.invoiceLink,async status=>{
+  pendingPremiumInvoice=invoice;
+  pendingPremiumHandler=async status=>{
+   pendingPremiumInvoice=null;pendingPremiumHandler=null;
    if(status!=='paid'){toast(status==='cancelled'?'Оплата отменена.':'Платёж не завершён.');caseBusy=false;renderCases();return;}
    toast('Оплата получена. Проверяем награду...');
    let result=null;
@@ -759,8 +768,11 @@ async function openPremiumCase(){
    await animateCaseReward({name:'ПРЕМИУМ-КЕЙС'}, {carIndex:result.carIndex,duplicate:false},1,1);
    toast('Премиум-машина добавлена в гараж!');
    caseBusy=false;renderCases();
-  });
- }catch(e){toast(e.message);caseBusy=false;renderCases();}
+  };
+  tg.openInvoice(invoice.invoiceLink,pendingPremiumHandler);
+  if(btn){btn.disabled=false;btn.textContent='СЧЁТ СОЗДАН — ОТКРЫТЬ ЕЩЁ РАЗ';}
+  toast('Счёт создан. Если окно оплаты не открылось, нажми кнопку ещё раз.');
+ }catch(e){pendingPremiumInvoice=null;pendingPremiumHandler=null;toast(e.message);caseBusy=false;renderCases();}
 }
 async function refreshPremiumSetupStatus(){
   const b=$('premiumSetup');if(!b||Number(tg?.initDataUnsafe?.user?.id)!==7895631172)return;
