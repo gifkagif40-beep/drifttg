@@ -77,9 +77,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url), origin = request.headers.get("Origin") || "";
     if (url.pathname === WEBHOOK_PATH && request.method === "POST") return webhook(request, env);
-    if (origin && !ORIGINS.has(origin)) return response({ ok: false, error: "Origin not allowed" }, 403, origin);
+    if (origin && !allowedOrigin(origin)) return response({ ok: false, error: "Origin not allowed" }, 403, origin);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
-      "access-control-allow-origin": ORIGINS.has(origin) ? origin : "https://winter-race-new.pages.dev",
+      "access-control-allow-origin": allowedOrigin(origin) ? origin : "https://winter-race-new.pages.dev",
       "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "Origin" } });
     if (request.method !== "POST") return response({ ok: false, error: "Method not allowed" }, 405, origin);
     const body = await request.json().catch(() => ({}));
