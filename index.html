@@ -633,20 +633,32 @@ $('caseList').addEventListener('click',async e=>{
   const car=cars[carIndex],rarityColor=car.rarity?.includes('ЛЕГЕНД')?'#ffbf68':car.rarity?.includes('ЭПИЧ')?'#bd8cff':car.rarity?.includes('РЕДК')?'#62c8ff':'#8c9ab7';
   return '<div class="case-reel-item" style="--reel-accent:'+rarityColor+'"><div class="reel-car-art">'+carSVG(car.color,carIndex)+'</div><div class="reel-car-name">'+car.name+'</div><div class="reel-car-rarity">'+car.rarity+'</div></div>';
  }).join('');
- $('caseDrop').innerHTML='<div class="case-reel"><div class="case-reel-track">'+cards+'</div><div class="case-reel-marker"></div></div><div class="muted">ОТКРЫВАЕМ КЕЙС...</div>';
- const reel=$('caseDrop').querySelector('.case-reel'),track=reel.querySelector('.case-reel-track'),winner=track.children[winnerPosition];
+ const overlay=document.createElement('div');
+ overlay.id='caseFullscreen';
+ overlay.innerHTML='<div class="case-fx"></div><div class="case-top"><div class="case-eyebrow">WINTER RACE · CASE OPENING</div><div class="case-heading">'+box.name+'</div><div class="case-subtitle">Удача уже близко</div></div><div class="case-stage"><div class="case-reel"><div class="case-reel-track">'+cards+'</div><div class="case-reel-marker"></div></div><div class="case-status" id="caseStatus">ОТКРЫВАЕМ КЕЙС...</div><div class="case-reward" id="caseReward"></div></div><div class="case-bottom"><div class="case-hint">Следи за центральным маркером</div><button class="case-skip" id="caseSkip">ПРОПУСТИТЬ АНИМАЦИЮ</button><button class="case-close" id="caseClose" style="display:none">ЗАБРАТЬ МАШИНУ</button></div>';
+ const css=document.createElement('style');
+ css.textContent=`#caseFullscreen{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:calc(22px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#33346f 0%,#171a3c 42%,#080a19 100%);color:#fff;text-align:center;font-family:Inter,system-ui,Arial,sans-serif}#caseFullscreen .case-fx{position:absolute;inset:-35%;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 48%,#a9a7ff0a 0deg 5deg,transparent 5deg 15deg);animation:caseSpin 35s linear infinite}#caseFullscreen .case-top,#caseFullscreen .case-stage,#caseFullscreen .case-bottom{position:relative;z-index:1}#caseFullscreen .case-eyebrow{font-size:10px;letter-spacing:3px;font-weight:1000;color:#bcb7ff}#caseFullscreen .case-heading{font-size:clamp(23px,6vw,34px);font-weight:1000;margin-top:9px;text-shadow:0 5px 24px #0008}#caseFullscreen .case-subtitle{font-size:12px;color:#b9bee8;margin-top:6px}#caseFullscreen .case-stage{width:100%;margin:auto 0}#caseFullscreen .case-reel{width:100%;max-width:none;height:clamp(210px,36vh,310px);border-radius:18px;border:1px solid #9295e8;background:linear-gradient(180deg,#11152f,#252a58 50%,#10142c);box-shadow:0 18px 60px #0009,0 0 45px #8c8aff25,inset 0 0 40px #a4aaff18}#caseFullscreen .case-reel:before{width:12%;background:linear-gradient(90deg,#0d1028,transparent)}#caseFullscreen .case-reel:after{width:12%;background:linear-gradient(270deg,#0d1028,transparent)}#caseFullscreen .case-reel-track{gap:12px;padding-left:calc(50% - 90px);padding-right:calc(50% - 90px);height:100%}#caseFullscreen .case-reel-item{width:180px;height:230px;flex-basis:180px;padding:13px 10px 15px;border-radius:13px;background:linear-gradient(155deg,#303765,#151a38);box-shadow:0 9px 25px #0008}#caseFullscreen .case-reel-item .reel-car-art{height:155px;flex:1;background:radial-gradient(ellipse,#9ba8ff38,transparent 72%)}#caseFullscreen .case-reel-item .reel-car-art svg{width:120px;height:180px;filter:drop-shadow(0 8px 12px #000c)}#caseFullscreen .case-reel-item .reel-car-name{font-size:12px}#caseFullscreen .case-reel-item .reel-car-rarity{font-size:9px}#caseFullscreen .case-reel-marker{background:#fff0b0;box-shadow:0 0 16px #ffe7a5}#caseFullscreen .case-status{margin-top:18px;font-size:12px;letter-spacing:2px;font-weight:1000;color:#c8c5ff}#caseFullscreen .case-reward{min-height:76px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font-size:15px;font-weight:1000;color:#e4ddff}#caseFullscreen .case-reward svg{height:78px;width:68px;filter:drop-shadow(0 7px 12px #0009)}#caseFullscreen .case-bottom{display:grid;gap:12px;justify-items:center}#caseFullscreen .case-hint{font-size:11px;color:#aeb4dd}#caseFullscreen button{width:min(100%,360px);min-height:50px;border-radius:14px;font-weight:1000;letter-spacing:.7px}#caseFullscreen .case-skip{background:#343967;border:1px solid #747dc2;color:#e9eaff}#caseFullscreen .case-close{background:linear-gradient(110deg,#718bff,#a77bff);border:1px solid #c0bdff;color:white;box-shadow:0 5px 0 #454b9c,0 12px 30px #6576ff55}#caseFullscreen.revealed .case-status{color:#b8a5ff}#caseFullscreen.revealed .case-reward{animation:caseWin .55s cubic-bezier(.2,.9,.2,1) both}@keyframes caseSpin{to{transform:rotate(360deg)}}@keyframes caseWin{from{opacity:0;transform:translateY(18px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-height:620px){#caseFullscreen{gap:5px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}#caseFullscreen .case-reel{height:190px}#caseFullscreen .case-reel-item{height:170px}#caseFullscreen .case-reel-item .reel-car-art{height:105px}}`;
+ document.head.appendChild(css);document.body.appendChild(overlay);
+ const reel=overlay.querySelector('.case-reel'),track=reel.querySelector('.case-reel-track'),winner=track.children[winnerPosition];
  track.style.transition='none';track.style.transform='translate3d(0,0,0)';
  void track.offsetWidth;
  const shift=reel.clientWidth/2-(winner.offsetLeft+winner.offsetWidth/2);
+ let revealed=false;
+ const reveal=()=>{
+  if(revealed)return;revealed=true;overlay.classList.add('revealed');
+  $('caseStatus').textContent=duplicate?'ДУБЛИКАТ · ВОЗВРАТ '+Number(result.refund||0).toLocaleString('ru-RU')+' 🪙':'ТВОЯ НОВАЯ МАШИНА!';
+  $('caseReward').innerHTML='<div>'+won.name+'<div style="font-size:11px;color:#b8b5e9;margin-top:6px">'+won.rarity+'</div></div>'+carSVG(won.color,won.id??cars.indexOf(won));
+  $('caseSkip').style.display='none';$('caseClose').style.display='block';
+  renderCases();caseBusy=false;document.querySelectorAll('[data-case]').forEach(b=>b.disabled=false);
+  toast(duplicate?'Дубликат! Возврат '+result.refund+' 🪙':'Новая машина в коллекции!');
+ };
+ $('caseSkip').addEventListener('click',reveal);
+ $('caseClose').addEventListener('click',()=>{overlay.remove();css.remove();});
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   track.style.transition='transform 8.4s cubic-bezier(.08,.78,.08,1)';
   track.style.transform='translate3d('+shift+'px,0,0)';
  }));
- setTimeout(()=>{
-  toast(duplicate?'Дубликат! Возврат '+result.refund+' 🪙':'Новая машина в коллекции!');
-  renderCases();$('caseDrop').innerHTML='<div class="case-win">'+(duplicate?'ДУБЛИКАТ · ':'ВЫПАЛА МАШИНА! · ')+won.name+'</div><div class="muted">'+won.rarity+'</div>'+carSVG(won.color,won.id??cars.indexOf(won));
-  caseBusy=false;document.querySelectorAll('[data-case]').forEach(b=>b.disabled=false);
- },9200);
+ setTimeout(reveal,8700);
 });
 // Canvas и состояние гонки — обязательная инициализация обоих режимов.
 const canvas=$('world');
