@@ -52,10 +52,18 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 #sellConfirm{position:absolute;inset:0;z-index:30;background:#05090ddf;display:none;align-items:center;justify-content:center;padding:22px}#sellConfirm.show{display:flex}.sell-dialog{width:100%;max-width:330px;background:#202c37;border:1px solid #536575;border-radius:18px;padding:22px;text-align:center;box-shadow:0 18px 55px #000b}.sell-dialog h3{margin:0 0 9px;font-size:21px}.sell-dialog p{color:#b4c0c9;font-size:13px;line-height:1.5}.sell-dialog .sell-price{font-size:25px;font-weight:1000;color:var(--lime);margin:14px 0}.sell-dialog-actions{display:flex;gap:9px}.sell-dialog-actions button{flex:1;padding:13px 8px;border-radius:10px;font-weight:1000}.sell-yes{background:#ff8b38;color:#25170d}.sell-no{background:#334553}
 @media(min-width:650px){.controls{padding:0 50px}.ctrl{width:76px;height:76px}.pedal{width:76px;height:88px}#albumCars{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-.case-reel{height:94px;overflow:hidden;border:1px solid #818bff;border-radius:14px;background:linear-gradient(135deg,#11162c,#21183c);margin:14px auto;max-width:310px;position:relative;box-shadow:0 0 22px #7765ff35,inset 0 0 18px #8c75ff18}
-.case-reel:before,.case-reel:after{content:"";position:absolute;left:0;right:0;height:25px;z-index:2;pointer-events:none}.case-reel:before{top:0;background:linear-gradient(#11162c,transparent)}.case-reel:after{bottom:0;background:linear-gradient(transparent,#11162c)}
-.case-reel-track{display:flex;flex-direction:column;align-items:center;animation:caseRoll 4.6s cubic-bezier(.12,.72,.08,1) both;will-change:transform,filter}.case-reel-track span{height:42px;display:grid;place-items:center;font-size:13px;font-weight:900;white-space:nowrap;text-shadow:0 0 10px #9b8cff55}
-@keyframes caseRoll{0%{transform:translateY(-1580px);filter:blur(6px);opacity:.55}10%{filter:blur(3px);opacity:1}55%{transform:translateY(-1530px);filter:blur(2px)}76%{transform:translateY(-1504px);filter:blur(1.5px)}88%{transform:translateY(-1488px);filter:blur(1px)}94%{transform:translateY(-1482px);filter:blur(.5px)}100%{transform:translateY(-1486px);filter:blur(0)}}
+.case-reel{height:206px;width:100%;max-width:520px;overflow:hidden;border:1px solid #6876b8;border-radius:16px;background:radial-gradient(ellipse at center,#252d55 0%,#11162c 72%);margin:16px auto;position:relative;box-shadow:0 14px 34px #05071688,inset 0 0 30px #8795ff18}
+.case-reel:before,.case-reel:after{content:"";position:absolute;top:0;bottom:0;width:54px;z-index:3;pointer-events:none}.case-reel:before{left:0;background:linear-gradient(90deg,#11162c 8%,transparent)}.case-reel:after{right:0;background:linear-gradient(270deg,#11162c 8%,transparent)}
+.case-reel-track{height:100%;display:flex;align-items:center;gap:10px;width:max-content;padding:0 calc(50% - 86px);box-sizing:content-box;transform:translateX(0);transition:transform 7.2s cubic-bezier(.08,.72,.12,1);will-change:transform}
+.case-reel-item{width:172px;height:174px;flex:0 0 172px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px 12px;border:1px solid #46517e;border-radius:13px;background:linear-gradient(155deg,#252d50,#151a33);box-shadow:0 8px 18px #05071666;overflow:hidden}
+.case-reel-item .reel-car-art{height:112px;width:100%;display:grid;place-items:center;background:radial-gradient(ellipse,#6575b522,transparent 70%)}
+.case-reel-item .reel-car-art svg{width:96px;height:154px;max-width:none;transform:rotate(90deg);filter:drop-shadow(0 5px 8px #0009)}
+.case-reel-item .reel-car-name{width:100%;font-size:11px;font-weight:1000;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f3f4ff}
+.case-reel-item .reel-car-rarity{font-size:9px;font-weight:900;letter-spacing:1px;color:#aeb8ff;text-transform:uppercase}
+.case-reel-marker{position:absolute;z-index:4;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:linear-gradient(180deg,#f3d58b,#fff1bf 48%,#f3d58b);box-shadow:0 0 12px #ffe4a0aa;pointer-events:none}
+.case-reel-marker:before,.case-reel-marker:after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent}
+.case-reel-marker:before{top:0;border-top:13px solid #ffe6a3}.case-reel-marker:after{bottom:0;border-bottom:13px solid #ffe6a3}
+.case-win{color:var(--lime);font-size:15px;font-weight:1000;margin:8px}
 .case-win{color:var(--lime);font-size:15px;font-weight:1000;margin:8px}
 #caseDrop svg{display:block;height:180px;max-width:150px;margin:10px auto}
 .garage-actions{display:flex;gap:6px;margin-top:9px}.garage-actions button{flex:1;padding:8px 5px;border-radius:8px;font-size:9px;font-weight:1000;background:#334553}.garage-actions .sell-car{background:#49352c;color:#ffb27b}
@@ -604,64 +612,24 @@ $('caseList').addEventListener('click',async e=>{
  try{result=await api('/api/case',{caseIndex});}
  catch(err){toast(err.message);caseBusy=false;document.querySelectorAll('[data-case]').forEach(b=>b.disabled=false);return;}
  const idx=result.carIndex,won=cars[idx],duplicate=result.duplicate;
- const reelNames=Array.from({length:36},(_,i)=>cars[(idx+i*7+Math.floor(Math.random()*cars.length))%cars.length].name);reelNames.push(won.name);
- $('caseDrop').innerHTML='<div class="case-reel"><div class="case-reel-track">'+reelNames.map(n=>'<span>'+n+'</span>').join('')+'</div></div><div class="muted">ОТКРЫВАЕМ КЕЙС...</div>';
+ const reelCount=34,winnerPosition=33;
+ const reelCars=Array.from({length:reelCount},(_,i)=>i===winnerPosition?idx:Math.floor(Math.random()*cars.length));
+ const cards=reelCars.map(carIndex=>{
+  const car=cars[carIndex];
+  return '<div class="case-reel-item"><div class="reel-car-art">'+carSVG(car.color,carIndex)+'</div><div class="reel-car-name">'+car.name+'</div><div class="reel-car-rarity">'+car.rarity+'</div></div>';
+ }).join('');
+ $('caseDrop').innerHTML='<div class="case-reel"><div class="case-reel-track">'+cards+'</div><div class="case-reel-marker"></div></div><div class="muted">КРУТКА КЕЙСА...</div>';
+ const reel=$('caseDrop').querySelector('.case-reel'),track=reel.querySelector('.case-reel-track'),winner=track.children[winnerPosition];
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const reelRect=reel.getBoundingClientRect(),winnerRect=winner.getBoundingClientRect();
+  const shift=reelRect.width/2-(winnerRect.left-reelRect.left+winnerRect.width/2);
+  track.style.transform='translateX('+shift+'px)';
+ }));
  setTimeout(()=>{
   toast(duplicate?'Дубликат! Возврат '+result.refund+' 🪙':'Новая машина в коллекции!');
   renderCases();$('caseDrop').innerHTML='<div class="case-win">'+(duplicate?'ДУБЛИКАТ · ':'ВЫПАЛА МАШИНА! · ')+won.name+'</div><div class="muted">'+won.rarity+'</div>'+carSVG(won.color,won.id??cars.indexOf(won));
   caseBusy=false;document.querySelectorAll('[data-case]').forEach(b=>b.disabled=false);
- },5600);
-});
-$('cars').addEventListener('click', e=>{
- if(e.target.closest('[data-sell-car],[data-upgrade-car]'))return;
- const card=e.target.closest('[data-car]');if(!card)return;
- const i=Number(card.dataset.car);if(!owned.includes(i))return;
- selected=i;save();renderGarage();
-});
-let garageTouchX=0;$('cars').addEventListener('touchstart',e=>{garageTouchX=e.changedTouches[0].clientX;},{passive:true});$('cars').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-garageTouchX;if(Math.abs(dx)>45)moveGarage(dx<0?1:-1);},{passive:true});
-$('cars').addEventListener('click',e=>{const sell=e.target.closest('[data-sell-car]');if(sell){e.stopPropagation();askSellCar(Number(sell.dataset.sellCar));return;}const up=e.target.closest('[data-upgrade-car]');if(up){e.stopPropagation();openUpgrader(Number(up.dataset.upgradeCar));}});
-$('goJourney').addEventListener('click',()=>{$('modeSelect').classList.add('show');$('modeSelect').setAttribute('aria-hidden','false')});
-function closeModeSelect(){$('modeSelect').classList.remove('show');$('modeSelect').setAttribute('aria-hidden','true')}
-$('modeCancel').addEventListener('click',closeModeSelect);
-$('modeSelect').addEventListener('click',e=>{if(e.target===$('modeSelect'))closeModeSelect()});
-$('play').addEventListener('click',()=>{closeModeSelect();showScreen('game');startGame('drift')}); $('trafficPlay').addEventListener('click',()=>{closeModeSelect();showScreen('game');startGame('traffic')});
-$('garageBtn').addEventListener('click',()=>{renderGarage();showScreen('garage')});
-$('casesBtn').addEventListener('click',()=>showScreen('cases'));
-$('albumBtn').addEventListener('click',()=>showScreen('album'));
-$('albumBack').addEventListener('click',()=>showScreen('home'));
-$('garagePrev').addEventListener('click',()=>moveGarage(-1));$('garageNext').addEventListener('click',()=>moveGarage(1));
-$('casesBack').addEventListener('click',()=>showScreen('home'));
-$('upgradeBtn').addEventListener('click',()=>openUpgrader(selected));
-$('upgradeBack').addEventListener('click',()=>{showScreen('garage');renderGarage()});
-$('backHome').addEventListener('click',()=>showScreen('home'));
-$('exitRace').addEventListener('click',()=>{running=false;paused=false;cancelAnimationFrame(raf);Object.keys(input).forEach(k=>input[k]=false);$('pause').textContent='Ⅱ';showScreen('home')});
-$('coins').textContent=money; save();
-const canvas=$('world'), ctx=canvas.getContext('2d');
-let W=0,H=0,dpr=1,raf=0,running=false,paused=false,last=0;
-function resize(){
- const r=canvas.getBoundingClientRect(); dpr=Math.min(devicePixelRatio||1,2);
- W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
- ctx.setTransform(dpr,0,0,dpr,0,0);
-}
-window.addEventListener('resize',()=>{if($('game').classList.contains('active'))resize()});
-const input={left:false,right:false,gas:false,brake:false};
-const heldTouches=new Map(),heldMouse=new Map();
-function refreshControl(key){input[key]=[...heldTouches.values(),...heldMouse.values()].includes(key);}
-function releaseTouch(id){const key=heldTouches.get(id);if(key){heldTouches.delete(id);refreshControl(key);}}
-document.querySelectorAll('[data-control]').forEach(btn=>{
- const key=btn.dataset.control;
- btn.addEventListener('touchstart',e=>{
-  e.preventDefault();
-  for(const t of e.changedTouches){heldTouches.set(t.identifier,key);input[key]=true;}
- },{passive:false});
- btn.addEventListener('touchend',e=>{
-  e.preventDefault();
-  for(const t of e.changedTouches)releaseTouch(t.identifier);
- },{passive:false});
- btn.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)releaseTouch(t.identifier);},{passive:false});
- btn.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch')return;
-  e.preventDefault();heldMouse.set(e.pointerId,key);input[key]=true;
+ },7900);
  });
 });
 function releaseMouse(id){const key=heldMouse.get(id);if(key){heldMouse.delete(id);refreshControl(key);}}
