@@ -587,29 +587,31 @@ function resize(){
 }
 window.addEventListener('resize',()=>{if($('game').classList.contains('active'))resize()});
 const input={left:false,right:false,gas:false,brake:false};
-const heldPointers={left:new Set(),right:new Set(),gas:new Set(),brake:new Set()};
-function releasePointer(pointerId){
- Object.keys(heldPointers).forEach(key=>{
-  heldPointers[key].delete(pointerId);
-  input[key]=heldPointers[key].size>0;
- });
-}
+const heldTouches=new Map(),heldMouse=new Map();
+function refreshControl(key){input[key]=[...heldTouches.values(),...heldMouse.values()].includes(key);}
+function releaseTouch(id){const key=heldTouches.get(id);if(key){heldTouches.delete(id);refreshControl(key);}}
 document.querySelectorAll('[data-control]').forEach(btn=>{
  const key=btn.dataset.control;
+ btn.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  for(const t of e.changedTouches){heldTouches.set(t.identifier,key);input[key]=true;}
+ },{passive:false});
+ btn.addEventListener('touchend',e=>{
+  e.preventDefault();
+  for(const t of e.changedTouches)releaseTouch(t.identifier);
+ },{passive:false});
+ btn.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)releaseTouch(t.identifier);},{passive:false});
  btn.addEventListener('pointerdown',e=>{
-  if(e.cancelable)e.preventDefault();
-  heldPointers[key].add(e.pointerId);
-  input[key]=true;
-  try{btn.setPointerCapture(e.pointerId)}catch(_){}
+  if(e.pointerType==='touch')return;
+  e.preventDefault();heldMouse.set(e.pointerId,key);input[key]=true;
  });
 });
-// Releasing one finger must not cancel another finger still holding a pedal.
-window.addEventListener('pointerup',e=>releasePointer(e.pointerId));
-window.addEventListener('pointercancel',e=>releasePointer(e.pointerId));
-window.addEventListener('blur',()=>{
- Object.keys(heldPointers).forEach(key=>heldPointers[key].clear());
- Object.keys(input).forEach(key=>input[key]=false);
-});
+function releaseMouse(id){const key=heldMouse.get(id);if(key){heldMouse.delete(id);refreshControl(key);}}
+window.addEventListener('pointerup',e=>releaseMouse(e.pointerId));
+window.addEventListener('pointercancel',e=>releaseMouse(e.pointerId));
+window.addEventListener('touchend',e=>{for(const t of e.changedTouches)releaseTouch(t.identifier)},{passive:true});
+window.addEventListener('touchcancel',e=>{for(const t of e.changedTouches)releaseTouch(t.identifier)},{passive:true});
+window.addEventListener('blur',()=>{heldTouches.clear();heldMouse.clear();Object.keys(input).forEach(k=>input[k]=false);});
 window.addEventListener('keydown',e=>{
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
  if(['ArrowLeft','a','A'].includes(e.key))input.left=true;
@@ -667,7 +669,11 @@ function drawCar(x,y,angle,color,scale=1,index=selected){
   img=new Image();
   driftCarImages[key]=img;
   const svg=carSVG(color,index);
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  // Blob URLs avoid Telegram WebView restrictions on data: image sources.
+  const blobUrl=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  img.onload=()=>URL.revokeObjectURL(blobUrl);
+  img.onerror=()=>{console.error('Drift car SVG failed to load',index);URL.revokeObjectURL(blobUrl);delete driftCarImages[key];};
+  img.src=blobUrl;
  }
  ctx.save();
  ctx.translate(x,y);
