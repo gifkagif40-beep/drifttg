@@ -72,15 +72,13 @@ async function webhook(request, env) {
     const car = chooseCar();
     const player = await env.DB.prepare("SELECT owned_json FROM players WHERE telegram_id=?").bind(row.telegram_id).first();
     if (!player) return new Response("Player not found", { status: 500 });
-    let owned = [];
-    try { owned = JSON.parse(player.owned_json || "[0]"); } catch {}
-    if (!Array.isArray(owned)) owned = [0];
-    if (!owned.includes(car.index)) owned.push(car.index);
+    // D1 batch runs atomically. Append against the latest owned_json inside SQL,
+    // so simultaneous purchases cannot overwrite each other's cars.
     await env.DB.batch([
       env.DB.prepare("UPDATE premium_case_payments SET status='paid', telegram_charge_id=?, car_index=?, paid_at=CURRENT_TIMESTAMP WHERE payload=? AND status='pending'")
         .bind(payment.telegram_payment_charge_id, car.index, payload),
-      env.DB.prepare("UPDATE players SET owned_json=?, updated_at=CURRENT_TIMESTAMP WHERE telegram_id=? AND EXISTS (SELECT 1 FROM premium_case_payments WHERE payload=? AND status='paid' AND telegram_charge_id=?)")
-        .bind(JSON.stringify(owned), row.telegram_id, payload, payment.telegram_payment_charge_id)
+      env.DB.prepare("UPDATE players SET owned_json=CASE WHEN EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(owned_json) THEN owned_json ELSE '[0]' END) WHERE CAST(value AS INTEGER)=?) THEN CASE WHEN json_valid(owned_json) THEN owned_json ELSE '[0]' END ELSE json_insert(CASE WHEN json_valid(owned_json) THEN owned_json ELSE '[0]' END, '$[#]', ?) END, updated_at=CURRENT_TIMESTAMP WHERE telegram_id=? AND EXISTS (SELECT 1 FROM premium_case_payments WHERE payload=? AND status='paid' AND telegram_charge_id=?)")
+        .bind(car.index, car.index, row.telegram_id, payload, payment.telegram_payment_charge_id)
     ]);
     return new Response("OK");
   }
