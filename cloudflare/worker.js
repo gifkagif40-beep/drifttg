@@ -146,7 +146,7 @@ export default {async fetch(request,env){
  if(url.pathname==="/api/race/finish"&&request.method==="POST"){
   const session=await db.prepare("SELECT token,started_at FROM game_sessions WHERE telegram_id=? AND kind='race'").bind(id).first();
   if(!session||session.token!==body.token)return json({error:"Заезд не найден"},409);
-  if(Date.now()-session.started_at<85000)return json({error:"Заезд ещё не завершён"},400);
+  if(Date.now()-session.started_at<15000)return json({error:"Заезд ещё не завершён"},400);
   const score=Math.max(0,Math.floor(Number(body.score)||0)),reward=Math.max(100,Math.min(1500,Math.floor(score/3)));
   await db.prepare("DELETE FROM game_sessions WHERE telegram_id=? AND kind='race' AND token=?").bind(id,body.token).run();
   await db.prepare("UPDATE players SET balance=balance+?,best=MAX(best,?),updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(reward,score,id).run();
