@@ -17,15 +17,15 @@ async function hmac(key,data){
  return new Uint8Array(await crypto.subtle.sign("HMAC",k,data));
 }
 const hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
-async function verifyInitData(raw,token){
- if(!raw||!token||raw.length>8192)return null;
- const p=new URLSearchParams(raw),hash=p.get("hash");if(!hash)return null;p.delete("hash");
- const check=[...p.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>k+"="+v).join("\n");
- const secret=await hmac(new TextEncoder().encode("WebAppData"),new TextEncoder().encode(token));
- if(hex(await hmac(secret,new TextEncoder().encode(check)))!==hash)return null;
- const auth=Number(p.get("auth_date")||0);
- if(!auth||Math.abs(Date.now()/1000-auth)>86400)return null;
- try{const u=JSON.parse(p.get("user")||"null");return u&&u.id?u:null;}catch{return null;}
+async function verifyInitData(raw, env) {
+ if (!raw || raw.length > 8192) return null;
+ try {
+  const r = await fetch("https://winter-race-premium.gifkagif40.workers.dev/internal/verify", {
+   method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData: raw })
+  });
+  const j = await r.json().catch(() => ({}));
+  return r.ok && j.ok && j.user && j.user.id ? j.user : null;
+ } catch { return null; }
 }
 async function getPlayer(db,user){
  const id=String(user.id),username=String(user.username||"");
