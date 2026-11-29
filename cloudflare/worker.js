@@ -24,7 +24,7 @@ async function verifyInitData(raw, env) {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData: raw })
    });
    const j = await r.json().catch(() => ({}));
-   return r.ok && j.ok && j.user && j.user.id ? { user: j.user, reason: "OK" } : { user: null, reason: j.reason || "PREMIUM_VERIFY_REJECTED", fields: j.fields, hasSignature: j.hasSignature, authDatePresent: j.authDatePresent, userPresent: j.userPresent };
+   return r.ok && j.ok && j.user && j.user.id ? { user: j.user, reason: "OK" } : { user: null, reason: j.reason || "PREMIUM_VERIFY_REJECTED", fields: j.fields, hasSignature: j.hasSignature, authDatePresent: j.authDatePresent, userPresent: j.userPresent, verifyStatus: r.status };
   } catch { return { user: null, reason: "PREMIUM_WORKER_UNREACHABLE" }; }
 }
 async function getPlayer(db,user){
@@ -58,7 +58,7 @@ export default {async fetch(request,env){
  if(!url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
  let body={};if(request.method==="POST"){try{body=await request.json();}catch{return json({error:"Invalid JSON"},400);}}
  const auth=await verifyInitData(body.initData||url.searchParams.get("initData"),env.BOT_TOKEN);
- if(!auth || !auth.user || !auth.user.id)return json({error:"Telegram authentication failed. Open the game from its Telegram bot.",authReason:auth?.reason||"INVALID_AUTH_USER"},401);
+ if(!auth || !auth.user || !auth.user.id)return json({error:"Telegram authentication failed. Open the game from its Telegram bot.",authReason:auth?.reason||"INVALID_AUTH_USER",authFields:auth?.fields,hasSignature:auth?.hasSignature,authDatePresent:auth?.authDatePresent,userPresent:auth?.userPresent,verifyStatus:auth?.verifyStatus},401);
  const user=auth.user;
  const db=env.DB,id=String(user.id);let p=await getPlayer(db,user);
  if(url.pathname==="/api/state"&&(request.method==="GET"||request.method==="POST"))return json({ok:true,state:state(p)});
