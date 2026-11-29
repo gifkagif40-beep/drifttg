@@ -38,7 +38,7 @@ async function authenticate(body, env) {
   if (!hash) return null;
   params.delete("hash");
   const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\n");
-  const secret = await hmac(new TextEncoder().encode(token), new TextEncoder().encode("WebAppData"));
+  const secret = await hmac(new TextEncoder().encode("WebAppData"), new TextEncoder().encode(token));
   if (hex(await hmac(secret, new TextEncoder().encode(check))) !== hash) return null;
   const authDate = Number(params.get("auth_date") || 0);
   if (!authDate || Math.abs(Date.now() / 1000 - authDate) > 86400) return null;
