@@ -372,7 +372,7 @@ let owned = [0];
 function save() {
  $('coins').textContent=money;
  if(!onlineReady)return;
- api('/api/profile',{selectedCar:selected,best}).catch(e=>toast(e.message));
+ (selected>=155?premiumApi('/api/battle-pass/profile',{selectedCar:selected}):api('/api/profile',{selectedCar:selected,best})).catch(e=>toast(e.message));
 }
 function localDayStamp(date=new Date()){return new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();}
 function updateEconomyPanel(){
@@ -593,9 +593,9 @@ function carSVG(color,index=0){
  </g></g></svg>`;
 }
 
-function carSellValue(i){const c=cars[i];const base=c.rarity==='ЛЕГЕНДАРНАЯ'?18000:c.rarity==='ЭПИЧЕСКАЯ'?9000:c.rarity==='РЕДКАЯ'?4200:1800;return Math.floor(base*.85);}
+function carSellValue(i){if(i===155)return 100000;if(i===156)return 350000;const c=cars[i];const base=c.rarity==='ЛЕГЕНДАРНАЯ'?18000:c.rarity==='ЭПИЧЕСКАЯ'?9000:c.rarity==='РЕДКАЯ'?4200:1800;return Math.floor(base*.85);}
 async function sellCar(i){
- try{const r=await api('/api/sell',{carIndex:i});garageIndex=Math.min(garageIndex,owned.length-1);renderGarage();toast('Государство купило машину за '+r.reward+' 🪙');}
+ try{const r=i>=155?await premiumApi('/api/battle-pass/sell',{carIndex:i}):await api('/api/sell',{carIndex:i});garageIndex=Math.min(garageIndex,owned.length-1);renderGarage();toast('Государство купило машину за '+r.reward+' 🪙');}
  catch(e){toast(e.message);}
 }
 let pendingSellCar=null;
@@ -1085,19 +1085,19 @@ function loop(t){
 }
 let battlePassData=null;
 async function renderBattlePass(){
- try{const r=await api("/api/pass/state");const p=r.pass;battlePassData=p;
+ try{const r=await premiumApi("/api/battle-pass/state");const p=r.pass;battlePassData=p;
  $("passProgress").innerHTML="<b>Уровень "+p.level+" / 125</b><div style=\"height:8px;background:#ffffff20;border-radius:20px;margin:8px 0\"><div style=\"height:8px;width:"+Math.min(100,p.xpIntoLevel/70)+"%;background:#a78bfa;border-radius:20px\"></div></div><div>"+p.xpIntoLevel.toLocaleString("ru-RU")+" / 7 000 до следующего уровня</div><div>Сегодня: "+p.dailyXp.toLocaleString("ru-RU")+" / 35 000 очков</div><div>VIP: "+(p.premium?"активен":"не куплен")+"</div>";
  $("passBuyVip").textContent=p.premium?"✓ VIP КУПЛЕН":"⭐ КУПИТЬ VIP · 150 ЗВЁЗД";$("passBuyVip").disabled=!!p.premium;
  const out=[];for(let i=1;i<=125;i++){const open=i<=p.level,fc=p.claimedFree.includes(i),vc=p.claimedVip.includes(i);out.push("<div class=\"rank-panel\" style=\"padding:10px\"><b>УРОВЕНЬ "+i+"</b><div class=\"muted\">"+(i===125?"ВАЗ-2104 Боевая классика · Зимний дрифт":"2 200 🪙")+" · VIP: "+(i===125?"Mark II 2JZ-GTE 900 HP":"6 000 🪙")+"</div><div style=\"display:flex;gap:6px;margin-top:7px\"><button data-pass=\"free\" data-level=\""+i+"\" "+(!open||fc?"disabled":"")+">"+(fc?"ПОЛУЧЕНО":open?"ЗАБРАТЬ":"ЗАКРЫТО")+"</button><button class=\"secondary\" data-pass=\"vip\" data-level=\""+i+"\" "+(!open||vc||!p.premium?"disabled":"")+">"+(vc?"ПОЛУЧЕНО":!p.premium?"VIP":"ЗАБРАТЬ")+"</button></div></div>");}
  $("passRewards").innerHTML=out.join("");$("passRewards").querySelectorAll("[data-pass]").forEach(b=>b.addEventListener("click",()=>claimPassReward(Number(b.dataset.level),b.dataset.pass)));
  }catch(e){$("passProgress").textContent="Ошибка: "+e.message;}
 }
-async function claimPassReward(level,track){try{const r=await api("/api/pass/claim",{level,track});toast(r.reward.carIndex!==undefined?"Эксклюзивная машина получена!":"Получено +"+r.reward.coins+" монет");renderBattlePass();}catch(e){toast(e.message);}}
+async function claimPassReward(level,track){try{const r=await premiumApi("/api/battle-pass/claim",{level,track});toast(r.reward.carIndex!==undefined?"Эксклюзивная машина получена!":"Получено +"+r.reward.coins+" монет");renderBattlePass();}catch(e){toast(e.message);}}
 async function buyBattlePassVip(){const b=$("passBuyVip");b.disabled=true;try{const r=await premiumApi("/api/battle-pass/send-invoice");toast("Счёт на 150 ⭐ отправлен в личный чат с ботом. Оплати его там.");let n=0;const t=setInterval(async()=>{n++;try{const x=await premiumApi("/api/battle-pass/payment-status",{payload:r.payload});if(x.paid){clearInterval(t);renderBattlePass();toast("VIP-пропуск активирован!");}}catch(e){}if(n>180){clearInterval(t);b.disabled=false;}},2000);}catch(e){toast(e.message);b.disabled=false;}}
 async function endGame(){
  running=false;cancelAnimationFrame(raf);
  $('finalScore').textContent=Math.floor(car.score)+(raceMode==='traffic'?' обгонов/очков':' pts');
- try{const r=await api('/api/race/finish',{token:raceToken,score:Math.floor(car.score),mode:raceMode});raceToken=null;toast('Заезд завершён: +'+r.reward+' 🪙'+(r.passGain?' · батл-пасс +'+r.passGain+' очков':''));}
+ try{const r=await api('/api/race/finish',{token:raceToken,score:Math.floor(car.score),mode:raceMode});raceToken=null;let bp=null;try{bp=await premiumApi('/api/battle-pass/credit',{score:Math.floor(car.score),mode:raceMode});}catch(e){}toast('Заезд завершён: +'+r.reward+' 🪙'+(bp?.passGain?' · батл-пасс +'+bp.passGain+' очков':''));}
  catch(e){raceToken=null;toast(e.message);}
  $('result').classList.add('show');
 }
