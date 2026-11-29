@@ -24,6 +24,7 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 .primary{background:var(--lime);color:#17200e;font-weight:1000;padding:16px 30px;border-radius:13px;min-width:210px;box-shadow:0 6px 0 #83ad28}
 .secondary{background:#26323d;border:1px solid #465462;padding:13px 20px;border-radius:12px;font-weight:800}
 .home-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.economy-panel{width:min(100%,390px);margin:18px auto 0;padding:13px;background:#171a2dcc;border:1px solid #555b9a;border-radius:15px;display:grid;gap:9px}.economy-panel .economy-title{font-size:11px;letter-spacing:1.4px;color:#b9baff;font-weight:1000}.economy-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.economy-actions button{min-width:0;padding:11px 8px;font-size:11px;border-radius:10px}.economy-note{font-size:10px;color:var(--muted);line-height:1.35}
 .car-preview{width:190px;height:110px;margin:12px auto 5px;filter:drop-shadow(0 15px 10px #0009)}
 #game{background:#111a1c}
 #world{width:100%;height:100%;display:block;pointer-events:none}.controls{pointer-events:auto;z-index:20}.controls button{pointer-events:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -176,6 +177,7 @@ button:active{filter:brightness(1.2)}
   </svg>
   <div class="sub">Садись за руль, проходи повороты боком и набирай очки за длинные заносы.</div>
   <div class="home-actions"><button class="primary" id="play">НАЧАТЬ ДРИФТ</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="albumBtn">АЛЬБОМ</button><button class="secondary" id="upgradeBtn">АПГРЕЙДЕР</button></div>
+  <div class="economy-panel"><div class="economy-title">БОНУСЫ И ЗАРАБОТОК</div><div class="economy-actions"><button class="primary" id="dailyClaim">🎁 ЕЖЕДНЕВНЫЙ БОНУС</button><button class="secondary" id="jobClaim">🔧 ВЗЯТЬ ЗАКАЗ</button></div><div class="economy-note" id="economyStatus">Заходи каждый день за бонусом и выполняй заказы, чтобы заработать монеты.</div></div>
 </section>
 <section id="game" class="screen">
   <canvas id="world"></canvas>
@@ -257,6 +259,32 @@ function save() {
   localStorage.setItem('drift_car_stats',JSON.stringify(cars.map(c=>({speed:c.speed,grip:c.grip}))));
   $('coins').textContent = money;
 }
+function localDayStamp(date=new Date()){return new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime();}
+function updateEconomyPanel(){
+ const today=localDayStamp(),last=Number(localStorage.getItem('drift_daily_last')||0),streak=Number(localStorage.getItem('drift_daily_streak')||0);
+ const claimed=last===today,jobUntil=Number(localStorage.getItem('drift_job_until')||0),remaining=Math.max(0,jobUntil-Date.now());
+ $('dailyClaim').disabled=claimed;$('dailyClaim').textContent=claimed?'✓ БОНУС ПОЛУЧЕН':'🎁 ЗАБРАТЬ БОНУС';
+ $('jobClaim').disabled=remaining>0;$('jobClaim').textContent=remaining>0?'ЗАКАЗ ЧЕРЕЗ '+Math.ceil(remaining/60000)+' МИН':'🔧 ВЗЯТЬ ЗАКАЗ';
+ $('economyStatus').textContent=claimed?'Серия входов: '+streak+' дн. Завтра возвращайся за следующим бонусом.':'Ежедневная награда: '+(500+Math.min(streak,6)*250)+' 🪙 · Серия: '+streak+' дн. Заказ приносит 900–1 500 🪙 раз в 10 минут.';
+}
+$('dailyClaim').addEventListener('click',()=>{
+ const today=localDayStamp(),last=Number(localStorage.getItem('drift_daily_last')||0);
+ if(last===today){toast('Ежедневный бонус уже получен');updateEconomyPanel();return;}
+ let streak=Number(localStorage.getItem('drift_daily_streak')||0);
+ streak=last===today-86400000?streak+1:1;
+ const reward=500+Math.min(streak-1,6)*250;money+=reward;
+ localStorage.setItem('drift_daily_last',String(today));localStorage.setItem('drift_daily_streak',String(streak));
+ save();updateEconomyPanel();toast('Ежедневный бонус: +'+reward+' 🪙');
+});
+$('jobClaim').addEventListener('click',()=>{
+ const until=Number(localStorage.getItem('drift_job_until')||0);
+ if(until>Date.now()){toast('Заказ пока недоступен');updateEconomyPanel();return;}
+ const reward=900+Math.floor(Math.random()*601);money+=reward;
+ localStorage.setItem('drift_job_until',String(Date.now()+10*60*1000));
+ save();updateEconomyPanel();toast('Заказ выполнен! +'+reward+' 🪙');
+});
+setInterval(updateEconomyPanel,30000);
+updateEconomyPanel();
 function toast(msg) {
   $('toast').textContent = msg; $('toast').classList.add('show');
   clearTimeout(toast.timer); toast.timer = setTimeout(()=>$('toast').classList.remove('show'),1500);
@@ -638,7 +666,7 @@ function loop(t){
 }
 function endGame(){
  running=false;cancelAnimationFrame(raf);
- const reward=Math.max(20,Math.floor(car.score/8));
+ const reward=Math.max(100,Math.floor(car.score/3));
  money+=reward;best=Math.max(best,Math.floor(car.score));save();
  $('finalScore').textContent=Math.floor(car.score)+' pts';
  $('result').classList.add('show');
