@@ -91,7 +91,7 @@ export default {
       try {
         const link = await bot(env, "createInvoiceLink", {
           title: "Премиум-кейс WINTER RACE", description: "Один случайный автомобиль из премиум-коллекции.",
-          payload, currency: "XTR", prices: [{ label: "Премиум-кейс", amount: CASE_PRICE }]
+          payload, currency: "XTR", provider_token: "", prices: [{ label: "Премиум-кейс", amount: CASE_PRICE }]
         });
         return response({ ok: true, invoiceLink: link, payload }, 200, origin);
       } catch (e) {
