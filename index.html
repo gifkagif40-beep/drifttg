@@ -303,13 +303,13 @@ function carSVG(color,index=0){
  const skirt=p.sideSkirt? `<path d="M${L-1} 67h3v27h-3z M${R-2} 67h3v27h-3z" fill="#171719"/>`:'';
  const hoodDetails=p.wideFenders? `<path d="M${L+3} 24h3v18h-3z M${R-6} 24h3v18h-3z" fill="#111" opacity=".7"/>`:'';
  const roofGlass=p.roofGlass?'<path d="M33 87h30v18H33z" fill="#414b56" stroke="#111" stroke-width="2"/>':'';
- return `<svg viewBox="0 0 96 154" width="100%" height="100%" role="img" aria-label="${name}, пиксельная модель сверху" style="max-width:130px;image-rendering:pixelated"><g shape-rendering="crispEdges">
+ return `<svg viewBox="0 0 96 154" width="100%" height="100%" role="img" aria-label="${name}, пиксельная модель сверху" style="max-width:130px;image-rendering:pixelated"><g transform="rotate(180 48 77)" shape-rendering="crispEdges">
  <path d="M${L-8} 30h5v27h-5z M${R+3} 30h5v27h-5z M${L-8} 100h5v27h-5z M${R+3} 100h5v27h-5z" fill="#777" stroke="#090909" stroke-width="2"/>
  ${wing}${wheels}<path d="${body}" fill="${color}" stroke="#080808" stroke-width="3" stroke-linejoin="round"/>
  ${fenders}${hood}${hoodDetails}${stripe}${glass}${roofGlass}${mirrors}${vents}${skirt}
  ${lights}<path d="M${L+5} 19h3v12h-3z M${R-8} 19h3v12h-3z" fill="#fff" opacity=".12"/>
  ${rear}<path d="M${L+4} 146h${w-8}v3h-${w-8}z" fill="#555" stroke="#080808" stroke-width="2"/>
- </g></svg>`;
+ </g>${wing}</svg>`;
 }
 
 function carSellValue(i){const c=cars[i];const base=c.rarity==='ЛЕГЕНДАРНАЯ'?18000:c.rarity==='ЭПИЧЕСКАЯ'?9000:c.rarity==='РЕДКАЯ'?4200:1800;return Math.floor(base*.85);}
