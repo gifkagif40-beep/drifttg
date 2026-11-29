@@ -92,7 +92,7 @@ export default {
           title: "Премиум-кейс WINTER RACE", description: "Один случайный автомобиль из премиум-коллекции.",
           payload, currency: "XTR", prices: [{ label: "Премиум-кейс", amount: CASE_PRICE }]
         });
-        return response({ ok: true, invoiceLink: link }, 200, origin);
+        return response({ ok: true, invoiceLink: link, payload }, 200, origin);
       } catch (e) {
         await env.DB.prepare("DELETE FROM premium_case_payments WHERE payload=? AND status='pending'").bind(payload).run();
         return response({ ok: false, error: e.message }, 502, origin);
