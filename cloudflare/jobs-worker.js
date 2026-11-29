@@ -3,11 +3,22 @@ const ALLOWED_ORIGINS = new Set([
   "https://gifkagif40-beep.github.io",
   "https://winter-race-new.pages.dev"
 ]);
+function isAllowedOrigin(origin) {
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  try {
+    const url = new URL(origin);
+    return url.protocol === "https:" &&
+      (url.hostname === "winter-race-new.pages.dev" ||
+       url.hostname.endsWith(".winter-race-new.pages.dev"));
+  } catch {
+    return false;
+  }
+}
 const json = (data, status = 200, origin = "") => new Response(JSON.stringify(data), {
   status,
   headers: {
     "content-type": "application/json; charset=utf-8",
-    "access-control-allow-origin": ALLOWED_ORIGINS.has(origin) ? origin : "https://gifkagif40-beep.github.io",
+    "access-control-allow-origin": isAllowedOrigin(origin) ? origin : "https://gifkagif40-beep.github.io",
     "access-control-allow-methods": "POST, OPTIONS",
     "access-control-allow-headers": "content-type",
     "vary": "Origin",
@@ -32,11 +43,11 @@ async function authenticate(request, body) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+    if (origin && !isAllowedOrigin(origin)) return json({ error: "Origin not allowed" }, 403, origin);
     if (request.method === "OPTIONS") return new Response(null, {
       status: 204,
       headers: {
-        "access-control-allow-origin": ALLOWED_ORIGINS.has(origin) ? origin : "https://gifkagif40-beep.github.io",
+        "access-control-allow-origin": isAllowedOrigin(origin) ? origin : "https://gifkagif40-beep.github.io",
         "access-control-allow-methods": "POST, OPTIONS",
         "access-control-allow-headers": "content-type",
         "vary": "Origin"
