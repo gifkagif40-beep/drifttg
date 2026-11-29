@@ -132,12 +132,5 @@ export default {async fetch(request,env){
   await db.prepare("UPDATE players SET balance=balance+?,best=MAX(best,?),updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(reward,score,id).run();
   return json({ok:true,reward,state:await fresh(db,id)});
  }
- if(url.pathname==="/api/job"&&request.method==="POST"){
-  if(Number(p.job_until)>Date.now())return json({error:"Заказ пока недоступен"},409);
-  const score=Math.max(0,Math.min(100,Math.floor(Number(body.score)||0))),reward=score===0?100:Math.min(1800,300+score*90),until=Date.now()+30*60*1000;
-  const r=await db.prepare("UPDATE players SET balance=balance+?,job_until=?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=? AND job_until<=?").bind(reward,until,id,Date.now()).run();
-  if(!r.meta.changes)return json({error:"Заказ пока недоступен"},409);
-  return json({ok:true,reward,state:await fresh(db,id)});
- }
  return json({error:"Not found"},404);
 }};
