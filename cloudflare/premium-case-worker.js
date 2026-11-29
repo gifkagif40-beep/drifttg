@@ -43,8 +43,8 @@ async function authenticate(body, env) {
   if (Math.abs(Date.now() / 1000 - authDate) > 86400) return { id: null, reason: "AUTH_DATE_EXPIRED" };
   params.delete("hash");
   params.delete("signature");
-  const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\\n");
-  const data = new TextEncoder().encode("8835707909:WebAppData\\n" + check);
+  const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\n");
+  const data = new TextEncoder().encode("8835707909:WebAppData\n" + check);
   const publicKey = Uint8Array.from("e7bf03a2fa4602af4580703d88dda5bb59f32ed8b02a56c187fe7d34caed242d".match(/../g), x => parseInt(x, 16));
   try {
     const encoded = signature.replace(/-/g, "+").replace(/_/g, "/");
