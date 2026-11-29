@@ -292,23 +292,23 @@ function carSVG(color,index=0){
  const cabin=`M ${rl+3} 37 L ${rr-3} 37 L ${rr} 49 L ${rr-1} ${cb-7} L ${rr-5} ${cb} L ${rl+5} ${cb} L ${rl+1} ${cb-7} L ${rl} 49 Z`;
  const wing=p.spoiler?`<path d="M ${L-7} 17 H ${R+7} V 22 H ${L-7} Z M ${L-3} 23 H ${L+2} V 29 H ${L-3} Z M ${R+3} 23 H ${R+8} V 29 H ${R+3} Z" fill="#17191d" stroke="#050505" stroke-width="2"/>`:'';
  const wheelY=[39,104],wheels=wheelY.map(y=>`<path d="M${L-5} ${y-10}h7v21h-7z M${R-2} ${y-10}h7v21h-7z" fill="#090a0d" stroke="#050505" stroke-width="1"/><path d="M${L-3} ${y-6}h3v13h-3z M${R} ${y-6}h3v13h-3z" fill="#555"/>`).join('');
- const fenders=[29,105].map(y=>`<path d="M${L+1} ${y-12}q-5 12 0 24 M${R-1} ${y-12}q5 12 0 24" fill="none" stroke="#090909" stroke-width="3"/>`).join('');
+ const fenders=[29,105].map(y=>`<path d="M${L+1} ${y-12}q-5 12 0 24 M${R-1} ${y-12}q5 12 0 24" fill="none" stroke="#090909" stroke-width="1.5"/>`).join('');
  const mirrors=`<path d="M${L-5} 54h-5v7h6z M${R+5} 54h5v7h-6z" fill="#151515" stroke="#050505"/>`;
- const glass=`<path d="M${rl+4} 43h${r-8}l3 13h-${r-14}z" fill="#22252a" stroke="#090909" stroke-width="2"/><path d="M${rl+2} 61h${r-4}v${Math.max(14,cb-76)}h-${r-4}z" fill="#292b30" stroke="#090909" stroke-width="2"/><path d="M${rl+5} 65h3v${Math.max(10,cb-78)}h-3z" fill="#555" opacity=".6"/><path d="M${rl+4} ${cb-5}h${r-8}v5h-${r-8}z" fill="#17191d"/>`;
+ const glass=`<path d="M${rl+4} 43h${r-8}l3 13h-${r-14}z" fill="#22252a" stroke="#090909" stroke-width="1"/><path d="M${rl+2} 61h${r-4}v${Math.max(14,cb-76)}h-${r-4}z" fill="#292b30" stroke="#090909" stroke-width="2"/><path d="M${rl+5} 65h3v${Math.max(10,cb-78)}h-3z" fill="#555" opacity=".6"/><path d="M${rl+4} ${cb-5}h${r-8}v5h-${r-8}z" fill="#17191d"/>`;
  const hood=`<path d="M${L+7} 16 Q48 10 ${R-7} 16 L${R-5} 34 Q48 39 ${L+5} 34 Z" fill="none" stroke="${color}" stroke-width="1" opacity=".55"/>`;
  const lights=p.lamps==='round'?'<circle cx="34" cy="12" r="3" fill="#fff3c9" stroke="#111"/><circle cx="62" cy="12" r="3" fill="#fff3c9" stroke="#111"/>':p.lamps==='pop'?'<rect x="31" y="9" width="12" height="5" fill="#fff0c2" stroke="#111"/><rect x="53" y="9" width="12" height="5" fill="#fff0c2" stroke="#111"/>':`<path d="M${L+5} 10h${Math.max(5,n/3)}v4h-${Math.max(5,n/3)}z M${R-Math.max(5,n/3)-5} 10h${Math.max(5,n/3)}v4h-${Math.max(5,n/3)}z" fill="#fff2cb" stroke="#111"/>`;
- const vents=p.vents?Array.from({length:p.vents},(_,j)=>`<path d="M${L+8} ${70+j*5}h6v2h-6z M${R-14} ${70+j*5}h6v2h-6z" fill="#101010"/>`).join(''):'';
+ const vents='';
  const stripe=p.stripe?'<path d="M45 8h3v135h-3z M50 8h3v135h-3z" fill="#f3f0e8" opacity=".7"/>':'';
  const rear=`<path d="M${48-t/2+3} 140h${t-6}v5h-${t-6}z" fill="#171719"/><path d="M${L+4} 135h8v4h-8z M${R-12} 135h8v4h-8z" fill="#e52b26" stroke="#111"/>`;
  const skirt=p.sideSkirt? `<path d="M${L-1} 67h3v27h-3z M${R-2} 67h3v27h-3z" fill="#171719"/>`:'';
- const hoodDetails=p.wideFenders? `<path d="M${L+3} 24h3v18h-3z M${R-6} 24h3v18h-3z" fill="#111" opacity=".7"/>`:'';
+ const hoodDetails='';
  const roofGlass=p.roofGlass?'<path d="M33 87h30v18H33z" fill="#414b56" stroke="#111" stroke-width="2"/>':'';
  return `<svg viewBox="0 0 96 154" width="100%" height="130" role="img" aria-label="${name}, пиксельная модель сверху" style="max-width:130px;image-rendering:pixelated"><g transform="rotate(180 48 77)"><g transform="translate(48 77) scale(1.62 .72) translate(-48 -77)" shape-rendering="crispEdges">
  <path d="M${L-8} 30h5v27h-5z M${R+3} 30h5v27h-5z M${L-8} 100h5v27h-5z M${R+3} 100h5v27h-5z" fill="#777" stroke="#090909" stroke-width="2"/>
- ${wing}${wheels}<path d="${body}" fill="${color}" stroke="#080808" stroke-width="3" stroke-linejoin="round"/>
+ ${wing}${wheels}<path d="${body}" fill="${color}" stroke="#080808" stroke-width="1.5" stroke-linejoin="round"/>
  ${fenders}${hood}${hoodDetails}${stripe}${glass}${roofGlass}${mirrors}${vents}${skirt}
  ${lights}<path d="M${L+5} 19h3v12h-3z M${R-8} 19h3v12h-3z" fill="#fff" opacity=".12"/>
- ${rear}<path d="M${L+4} 146h${w-8}v3h-${w-8}z" fill="#555" stroke="#080808" stroke-width="2"/>
+ ${rear}<path d="M${L+4} 146h${w-8}v3h-${w-8}z" fill="#555" stroke="#080808" stroke-width="1"/>
  </g></g></svg>`;
 }
 
