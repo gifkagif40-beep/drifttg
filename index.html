@@ -229,45 +229,72 @@ function toast(msg) {
   $('toast').textContent = msg; $('toast').classList.add('show');
   clearTimeout(toast.timer); toast.timer = setTimeout(()=>$('toast').classList.remove('show'),1500);
 }
-function carSVG(color,index=0) {
- const name=cars[index]?.name||'Sports Coupe';
- const n=name.toLowerCase();
- const type=/wagon|avant|estate|touring/.test(n)?'wagon':
-   /hatch|civic|golf|focus|cr-x|integra|clio|megane|mini|beat|city turbo/.test(n)?'hatch':
-   /mustang|camaro|challenger|charger|viper|chevelle|cuda|corvette/.test(n)?'muscle':
-   /f40|ferrari|lamborghini|mclaren|bugatti|918|r8|nsx|gt3|gt2|720s|gallardo|huracan|aventador/.test(n)?'super':
-   /sedan|evo|impreza|wrx|m3|m5|rs[2346]|190e|500e|accord|legacy|galant/.test(n)?'sedan':'coupe';
- const body=type==='super'?'M48 5 L61 10 69 29 73 52 69 121 60 143 48 148 36 143 27 121 23 52 27 29 35 10Z':
- type==='muscle'?'M34 7 H62 L69 22 73 47 73 119 67 139 60 146 H36 L29 139 23 119 23 47 27 22Z':
- type==='hatch'?'M34 9 H62 L69 22 73 48 72 119 65 139 58 146 H38 L31 139 24 119 23 48 27 22Z':
- type==='wagon'?'M32 6 H64 L70 23 72 49 72 127 66 143 H30 L24 127 24 49 26 23Z':
- type==='sedan'?'M34 6 H62 L69 22 72 48 71 120 65 142 H31 L25 120 24 48 27 22Z':
- 'M35 6 H61 L68 20 73 48 70 123 63 143 48 148 33 143 26 123 23 48 28 20Z';
- const roof=type==='super'?'M36 40 L60 40 65 58 63 91 58 105 H38 L33 91 31 58Z':
- type==='muscle'?'M33 40 H63 L66 59 V91 L61 107 H35 L30 91 V59Z':
- type==='hatch'?'M32 38 H64 L66 54 V91 L60 108 H36 L30 91 V54Z':
- type==='wagon'?'M31 38 H65 L66 111 H30Z':
- 'M33 38 H63 L66 58 64 92 59 108 H37 L32 92 30 58Z';
- const seed=(index*17+name.length*13)%7;
- const stripe=seed%3===0?'<path d="M44 12H52V36H44Z M44 111H52V137H44Z" fill="#fff" opacity=".28"/>':'';
- const spoiler=/sti|evolution|cosworth|gt3|gt2|z06|zr1|sto|svj|pista|acr|black series/i.test(name)?'<path d="M25 25H71V31H25Z M28 20H68V25H28Z" fill="#171a2d" stroke="#080a14" stroke-width="2"/>':'';
- const details=seed%2===0?'<path d="M29 116H67V121H29Z" fill="#101321" opacity=".75"/>':'<path d="M31 119H65V123H31Z" fill="#dbe4ff" opacity=".45"/>';
+function carProfile(index=0){
+ const name=cars[index]?.name||'Sports Coupe',n=name.toLowerCase();
+ let type='coupe';
+ if(/wagon|avant|stagea|touring/.test(n))type='wagon';
+ else if(/hatch|civic|golf|focus|cr-x|integra|clio|megane|mini|beat|city turbo|323/.test(n))type='hatch';
+ else if(/mustang|camaro|challenger|charger|chevelle|cuda/.test(n))type='muscle';
+ else if(/f40|ferrari|lamborghini|mclaren|bugatti|918|r8|nsx|gt3|gt2|720s|gallardo|huracan|aventador|corvette|viper/.test(n))type='super';
+ else if(/sedan|evo|impreza|wrx|m3|m4|m5|rs[2346]|190e|500e|accord|legacy|galant|chaser|mark ii|cresta|crown|altezza|aristo|skyline|gt-r/.test(n))type='sedan';
+ let h=0;for(let k=0;k<name.length;k++)h=(h*31+name.charCodeAt(k))>>>0;
+ const r=(h%101)/100;
+ let p={type,w:type==='muscle'?43:type==='super'?37:type==='hatch'?39:type==='wagon'?41:40,
+ nose:type==='super'?25:type==='muscle'?36:31,tail:type==='super'?29:type==='muscle'?39:34,
+ cabin:type==='super'?43:type==='hatch'?55:type==='wagon'?68:59,
+ roofW:type==='super'?25:29,hood:type==='super'?30:38,spoiler:0,vents:0,hoodShape:0,glass:0};
+ p.w+=Math.round((r-.5)*5);p.nose+=Math.round((r-.5)*5);p.tail+=Math.round((r-.5)*6);p.cabin+=Math.round((r-.5)*8);p.roofW+=Math.round((r-.5)*4);
+ if(type==='wagon')p.cabin=75;
+ if(/supra a80|supra mk4/.test(n)){p.w=44;p.nose=34;p.tail=40;p.cabin=57;p.roofW=31;p.spoiler=1;p.vents=2;}
+ if(/skyline.*r34/.test(n)){p.w=44;p.nose=35;p.tail=39;p.cabin=58;p.roofW=32;p.spoiler=1;p.vents=2;}
+ if(/skyline.*r32/.test(n)){p.w=42;p.nose=34;p.tail=37;p.cabin=57;p.roofW=31;p.spoiler=1;}
+ if(/skyline.*r33/.test(n)){p.w=43;p.nose=35;p.tail=39;p.cabin=58;p.roofW=32;p.spoiler=1;}
+ if(/rx-7 fd/.test(n)){p.w=40;p.nose=31;p.tail=38;p.cabin=54;p.roofW=27;p.spoiler=1;p.vents=2;}
+ if(/rx-7 fc/.test(n)){p.w=41;p.nose=32;p.tail=37;p.cabin=56;p.roofW=28;p.spoiler=1;}
+ if(/miata|mx-5|s2000|z4|718 spyder/.test(n)){p.w=37;p.nose=31;p.tail=34;p.cabin=47;p.roofW=25;}
+ if(/lancer evolution|impreza wrx/.test(n)){p.w=43;p.nose=35;p.tail=38;p.cabin=58;p.roofW=31;p.spoiler=1;p.vents=2;}
+ if(/911/.test(n)){p.w=42;p.nose=30;p.tail=42;p.cabin=52;p.roofW=30;p.hood=44;p.spoiler=/gt3|gt2/.test(n)?1:0;}
+ if(/aventador|huracan sto/.test(n)){p.w=39;p.nose=24;p.tail=34;p.cabin=43;p.roofW=26;p.spoiler=1;p.vents=4;p.hood=28;}
+ if(/f40/.test(n)){p.w=42;p.nose=29;p.tail=41;p.cabin=47;p.roofW=27;p.spoiler=1;p.vents=2;}
+ if(/civic type r|focus rs|golf/.test(n)){p.w=41;p.nose=35;p.tail=37;p.cabin=68;p.roofW=32;p.spoiler=1;}
+ if(/190e|500e/.test(n)){p.w=42;p.nose=35;p.tail=38;p.cabin=61;p.roofW=32;}
+ if(/corvette/.test(n)){p.w=42;p.nose=29;p.tail=39;p.cabin=48;p.roofW=27;p.hood=44;}
+ if(/viper/.test(n)){p.w=42;p.nose=30;p.tail=39;p.cabin=45;p.roofW=25;p.hood=45;}
+ if(/charger|challenger|chevelle|mustang|camaro/.test(n)){p.w=44;p.nose=38;p.tail=41;p.cabin=58;p.roofW=33;p.hood=42;}
+ p.spoiler=p.spoiler||(/sti|evolution|cosworth|gt3|gt2|z06|zr1|sto|svj|pista|acr|black series|type r/.test(n)?1:0);
+ p.vents=p.vents||(/gt-r|evolution|sti|rx-7|gt3|gt2|amg gt|pista|svj/.test(n)?2:0);
+ return p;
+}
+function carSVG(color,index=0){
+ const name=cars[index]?.name||'Sports Coupe',p=carProfile(index),w=p.w,n=p.nose,t=p.tail,c=p.cabin,r=p.roofW;
+ const left=48-w/2,right=48+w/2;
+ const body=`M ${48-n/2} 5 L ${48+n/2} 5 L ${right-2} 22 L ${right} 43 L ${right-2} 119 L ${48+t/2} 148 L ${48-t/2} 148 L ${left+2} 119 L ${left} 43 L ${left+2} 22 Z`;
+ const cabinTop=42,cabinBottom=Math.min(42+p.cabin,112),roofLeft=48-r/2,roofRight=48+r/2;
+ const roof=`M ${roofLeft+3} ${cabinTop} L ${roofRight-3} ${cabinTop} L ${roofRight} ${cabinTop+12} L ${roofRight-1} ${cabinBottom-7} L ${roofRight-5} ${cabinBottom} L ${roofLeft+5} ${cabinBottom} L ${roofLeft+1} ${cabinBottom-7} L ${roofLeft} ${cabinTop+12} Z`;
+ const wing=p.spoiler?`<path d="M ${left-4} 27H${right+4}V32H${left-4}Z M${left+2} 21H${right-2}V26H${left+2}Z" fill="#111526" stroke="#080a13" stroke-width="2"/>`:'';
+ const vents=p.vents?Array.from({length:p.vents},(_,j)=>{const y=65+j*7;return `<path d="M${left+7} ${y}h7v3h-7z M${right-14} ${y}h7v3h-7z" fill="#10182a"/>`;}).join(''):'';
+ const popup=/ae86|mr2 sw20|celica gt-four|300zx z32|nsx na1|mx-5 na|rx-7 fc/.test(name.toLowerCase());
+ const hood= p.hood>38?`<path d="M${48-p.hood/2} 15h${p.hood}v19h-${p.hood}z" fill="#fff" opacity=".10"/>`:
+ `<path d="M${left+8} 18h5v15h-5z M${right-13} 18h5v15h-5z" fill="#fff" opacity=".12"/>`;
+ const roofGlass=p.type==='wagon'?'<path d="M32 52H64V99H32Z" fill="#5f85a9" opacity=".65"/>':'';
+ const stripe=/gt500|boss 302|mach 1|viper acr|gt3|gt2|f40/.test(name.toLowerCase())?'<path d="M45 8h6v132h-6z" fill="#f3f1ff" opacity=".28"/>':'';
  return `<svg viewBox="0 0 96 154" width="100%" height="100%" role="img" aria-label="${name}, пиксельный вид сверху" style="max-width:112px;image-rendering:pixelated">
  <g shape-rendering="crispEdges">
- <path d="M17 37H25V57H17Z M71 37H79V57H71Z M17 98H25V118H17Z M71 98H79V118H71Z" fill="#080a12"/>
- <path d="M20 39H25V54H20Z M71 39H76V54H71Z M20 100H25V115H20Z M71 100H76V115H71Z" fill="#59617e"/>
- <path d="${body}" fill="${color}" stroke="#080a14" stroke-width="3" stroke-linejoin="miter"/>
- <path d="M31 18H65L68 35H28Z" fill="#fff" opacity=".22"/>
- <path d="${roof}" fill="#19243b" stroke="#080a14" stroke-width="2"/>
- <path d="M35 43H61L63 57H33Z" fill="#8bb6d7" opacity=".78"/>
- <path d="M33 61H63V88H33Z" fill="#243b5a"/>
- <path d="M35 64H61V84H35Z" fill="#6f9bbd" opacity=".45"/>
- <path d="M34 93H62L59 104H37Z" fill="#18243a"/>
- <path d="M29 12H37V18H29Z M59 12H67V18H59Z" fill="#e8eaff"/>
- <path d="M28 134H38V140H28Z M58 134H68V140H58Z" fill="#ff536d"/>
- <path d="M22 48H27V61H22Z M69 48H74V61H69Z M22 105H27V118H22Z M69 105H74V118H69Z" fill="#080a12"/>
- ${stripe}${spoiler}${details}
- <path d="M30 28H66V31H30Z" fill="#fff" opacity=".16"/>
+ <path d="M${left-8} 35h7v24h-7z M${right+1} 35h7v24h-7z M${left-8} 96h7v24h-7z M${right+1} 96h7v24h-7z" fill="#080a12"/>
+ <path d="${body}" fill="${color}" stroke="#080a14" stroke-width="2.5" stroke-linejoin="miter"/>
+ <path d="M${left+4} 12h${w-8}v5h-${w-8}z" fill="#fff" opacity=".2"/>
+ ${hood}
+ <path d="${roof}" fill="#1b2941" stroke="#080a14" stroke-width="2"/>
+ <path d="M${roofLeft+4} 46h${r-8}v10h-${r-8}z" fill="#9ac3df" opacity=".72"/>
+ <path d="M${roofLeft+2} 61h${r-4}v${Math.max(12,cabinBottom-68)}h-${r-4}z" fill="#385a7b"/>
+ <path d="M${roofLeft+5} 64h${r-10}v${Math.max(8,cabinBottom-75)}h-${r-10}z" fill="#9ac3df" opacity=".25"/>
+ <path d="M${roofLeft+3} ${cabinBottom-5}h${r-6}v5h-${r-6}z" fill="#111a2b"/>
+ <path d="M${left+3} 8h7v5h-7z M${right-10} 8h7v5h-7z" fill="#f2f1e8"/>
+ <path d="M${left+3} 139h8v5h-8z M${right-11} 139h8v5h-8z" fill="#ff536d"/>
+ <path d="M${left-5} 45h5v14h-5z M${right} 45h5v14h-5z M${left-5} 103h5v14h-5z M${right} 103h5v14h-5z" fill="#10131f"/>
+ ${p.spoiler?wing:''}${vents}${stripe}
+ ${popup?'<path d="M32 29h8v7h-8z M56 29h8v7h-8z" fill="#151d2d"/>':''}
+ <path d="M${left+5} 38h3v${cabinBottom-38}h-3z M${right-8} 38h3v${cabinBottom-38}h-3z" fill="#fff" opacity=".16"/>
  </g></svg>`;
 }
 
@@ -450,17 +477,20 @@ function drawGround(){
    ctx.fillStyle='#315d3d';ctx.beginPath();ctx.arc(x-3,y-5,10,0,Math.PI*2);ctx.fill();
  }
 }
-function drawCar(x,y,angle,color,scale=1){
- ctx.save();ctx.translate(x,y);ctx.scale(1,.58);ctx.rotate(angle);
- ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,8,24*scale,13*scale,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#0a0d10';
- for(const wx of [-14,14])for(const wy of [-11,11]){
-   ctx.save();ctx.translate(wx*scale,wy*scale);ctx.fillRect(-5*scale,-4*scale,10*scale,8*scale);ctx.restore();
- }
- ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-22*scale,-10*scale);ctx.lineTo(-12*scale,-17*scale);ctx.lineTo(13*scale,-15*scale);ctx.lineTo(22*scale,-7*scale);ctx.lineTo(19*scale,11*scale);ctx.lineTo(-17*scale,12*scale);ctx.closePath();ctx.fill();
- ctx.fillStyle='#273d4c';ctx.beginPath();ctx.moveTo(-10*scale,-12*scale);ctx.lineTo(-4*scale,-15*scale);ctx.lineTo(10*scale,-13*scale);ctx.lineTo(14*scale,-7*scale);ctx.lineTo(-11*scale,-6*scale);ctx.closePath();ctx.fill();
- ctx.fillStyle='#eaf4e5';ctx.fillRect(14*scale,-5*scale,5*scale,4*scale);
- ctx.fillStyle='#ff5146';ctx.fillRect(-19*scale,-5*scale,4*scale,5*scale);
+function drawCar(x,y,angle,color,scale=1,index=selected){
+ const p=carProfile(index),n=cars[index]?.name||'Car';
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);
+ const w=p.w*.48, nose=p.nose*.48, tail=p.tail*.48;
+ ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,4,w+4,25,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#080a12';for(const xx of [-w-1,w-1])for(const yy of [-15,15])ctx.fillRect(xx-3,yy-6,6,12);
+ ctx.fillStyle=color;ctx.strokeStyle='#080a14';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(-nose/2,-37);ctx.lineTo(nose/2,-37);ctx.lineTo(w,-23);ctx.lineTo(w+1,22);ctx.lineTo(tail/2,39);ctx.lineTo(-tail/2,39);ctx.lineTo(-w-1,22);ctx.lineTo(-w,-23);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#1b2941';ctx.beginPath();ctx.moveTo(-p.roofW*.24,-18);ctx.lineTo(p.roofW*.24,-18);ctx.lineTo(p.roofW*.26,-7);ctx.lineTo(p.roofW*.24,19);ctx.lineTo(-p.roofW*.24,19);ctx.lineTo(-p.roofW*.26,-7);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#8ab2d1';ctx.globalAlpha=.72;ctx.fillRect(-p.roofW*.21,-15,p.roofW*.42,7);ctx.fillStyle='#3d5d7c';ctx.globalAlpha=1;ctx.fillRect(-p.roofW*.21,-5,p.roofW*.42,18);
+ ctx.fillStyle='#f1f1e9';ctx.fillRect(-nose*.28,-36,4,3);ctx.fillRect(nose*.28-4,-36,4,3);
+ ctx.fillStyle='#ff536d';ctx.fillRect(-tail*.32,36,5,3);ctx.fillRect(tail*.32-5,36,5,3);
+ if(p.spoiler){ctx.fillStyle='#111526';ctx.fillRect(-w-2,25,w*2+4,3);ctx.fillRect(-w+2,22,4,5);ctx.fillRect(w-6,22,4,5);}
+ if(p.vents){ctx.fillStyle='#10182a';for(let j=0;j<Math.min(3,p.vents);j++){ctx.fillRect(-w+5,-1+j*5,5,2);ctx.fillRect(w-10,-1+j*5,5,2);}}
  ctx.restore();
 }
 function update(dt){
@@ -499,7 +529,7 @@ function render(){
  particles.forEach(p=>{
    ctx.fillStyle=`rgba(210,220,220,${p.life*0.45})`;ctx.beginPath();ctx.arc(W/2+p.x+Math.cos(p.a)*10,H/2-5+(p.y+Math.sin(p.a)*10)*.58,8*(1-p.life*.5),0,Math.PI*2);ctx.fill();
  });
- drawCar(sx,sy,car.angle,cars[selected].color,1.15);
+ drawCar(sx,sy,car.angle,cars[selected].color,1.15,selected);
  if(car.drift>.15){ctx.fillStyle='#c8ff4d';ctx.font='900 12px system-ui';ctx.fillText('DRIFT +'+Math.floor(car.score),18,H-120)}
 }
 let roundStart=0,pauseStart=0;
