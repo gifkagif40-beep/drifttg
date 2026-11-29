@@ -410,7 +410,7 @@ function renderAlbum(){
  $('albumCars').innerHTML=cars.map((c,i)=>{const has=owned.includes(i);const source=caseTypes.filter(b=>i>=b.from&&i<=b.to).map(b=>b.name.replace(' КЕЙС','')).join(' · ');return `<div class="car-card ${has?'owned-car':''}"><div class="car-art">${carSVG(c.color,i)}</div><div class="car-name">${has?'✓ ': '🔒 '}${c.name}</div><div class="car-meta">${c.rarity} · ${source}</div></div>`;}).join('');
 }
 
-const caseTypes=[{name:'УЛИЧНЫЙ КЕЙС',price:1200,from:0,to:74,desc:'Обычные машины · редкие выпадают значительно реже'},{name:'СПОРТ-КЕЙС',price:4500,from:45,to:129,desc:'Редкие модели · эпические — большая редкость'},{name:'ЛЕГЕНДАРНЫЙ КЕЙС',price:12000,from:90,to:149,desc:'Суперкары · легендарные выпадают крайне редко'}];
+const caseTypes=[{name:'УЛИЧНЫЙ КЕЙС',price:2000,from:0,to:84,desc:'Обычные и редкие машины · окупаемость около 35%'},{name:'СПОРТ-КЕЙС',price:5000,from:45,to:129,desc:'Редкие и эпические модели · окупаемость около 35%'},{name:'ЛЕГЕНДАРНЫЙ КЕЙС',price:10000,from:90,to:149,desc:'Эпические и легендарные суперкары · окупаемость около 35%'}];
 function renderCases(){
  $('coins').textContent=money;
  $('caseList').innerHTML=caseTypes.map((b,i)=>`<div class="car-card"><div class="car-name">${b.name}</div><div class="car-meta">${b.desc}</div><div class="card-bottom"><b>${b.price} 🪙</b><button class="primary" data-case="${i}" style="min-width:110px;padding:10px 14px;box-shadow:none">ОТКРЫТЬ</button></div></div>`).join('');
@@ -422,7 +422,7 @@ $('caseList').addEventListener('click',e=>{
  if(money<box.price){toast('Не хватает монет');return;}
  caseBusy=true;document.querySelectorAll('[data-case]').forEach(b=>b.disabled=true);
  money-=box.price;const pool=cars.slice(box.from,box.to+1);
- const weights=pool.map(x=>x.rarity==='ЛЕГЕНДАРНАЯ'?0.04:x.rarity==='ЭПИЧЕСКАЯ'?0.35:x.rarity==='РЕДКАЯ'?3:100);
+ const caseIndex=Number(btn.dataset.case);const weights=pool.map(x=>{if(caseIndex===0)return x.rarity==='РЕДКАЯ'?4.0384615:1;if(caseIndex===1)return x.rarity==='ЭПИЧЕСКАЯ'?2.5128205:1;return x.rarity==='ЛЕГЕНДАРНАЯ'?2.6923077:1;});
  let roll=Math.random()*weights.reduce((a,b)=>a+b,0),pick=0;
  for(let i=0;i<pool.length;i++){roll-=weights[i];if(roll<=0){pick=i;break;}}
  const idx=box.from+pick,won=cars[idx],duplicate=owned.includes(idx);
