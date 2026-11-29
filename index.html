@@ -293,7 +293,7 @@ async function jobApi(path,data={}) {
 async function api(path,data={}) {
  const response=await fetch(API_BASE+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...data,initData:tg?.initData||''})});
  let result={};try{result=await response.json();}catch(e){}
- if(!response.ok||!result.ok)throw new Error((result.error||'Ошибка соединения с сервером')+(result.authReason?' ['+result.authReason+(result.authFields?' · '+result.authFields.join(','):'')+(result.hasSignature?' · signature':'')+']':''));
+ if(!response.ok||!result.ok)throw new Error((result.error||'Ошибка соединения с сервером')+(result.authReason?' ['+result.authReason+(result.authFields?' · '+result.authFields.join(','):'')+(result.hasSignature?' · signature':'')+(result.authDatePresent?' · auth_date':'')+(result.userPresent?' · user':'')+(result.verifyStatus?' · HTTP '+result.verifyStatus:'')+']':''));
  if(result.state)applyServerState(result.state);
  return result;
 }
