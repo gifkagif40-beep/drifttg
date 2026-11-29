@@ -227,7 +227,7 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
     <div class="pedals"><button class="pedal brake" data-control="brake">BRAKE</button><button class="pedal" data-control="gas">GAS<br>▲</button></div>
   </div>
 </section>
-<section id="upgrader" class="screen"><h2 class="section-title">АПГРЕЙДЕР</h2><div class="muted">Выбери машину и шанс улучшения. При успехе вырастут скорость и сцепление; при неудаче машина останется у тебя.</div><div class="upgrade-wheel-wrap"><div class="wheel-pointer"></div><div id="upgradeWheel"><div class="wheel-center">UPGRADE</div></div></div><div class="upgrade-panel"><label class="muted" for="upgradeCar">МАШИНА</label><select id="upgradeCar"></select><div class="muted">ШАНС УЛУЧШЕНИЯ</div><div class="chance-row"><button data-chance="25">25%</button><button data-chance="50" class="active">50%</button><button data-chance="75">75%</button></div><div style="display:flex;align-items:center;gap:12px;margin:12px 0"><input id="chanceSlider" type="range" min="1" max="100" step="1" value="50" style="flex:1;accent-color:var(--lime)"><input id="chanceNumber" type="number" min="1" max="100" step="1" value="50" style="width:72px;padding:9px 5px;text-align:center;border-radius:8px;border:1px solid #536575;background:#111a22;color:white;font-weight:900"><b style="color:var(--lime)">%</b></div><div class="muted" style="font-size:11px">Выбери любой шанс от 1 до 100%</div><div class="muted" id="upgradeCost">Цена попытки: 150 🪙</div><button class="primary" id="spinUpgrade" style="width:100%;margin-top:12px">КРУТИТЬ КОЛЕСО</button><div id="upgradeResult"></div></div><button class="secondary back" id="upgradeBack">← НАЗАД</button></section>
+<section id="upgrader" class="screen"><h2 class="section-title">АПГРЕЙДЕР</h2><div class="muted">Выбери машину и шанс. Сервер проверит попытку и сохранит улучшенные характеристики. При неудаче машина останется у тебя.</div><div class="upgrade-wheel-wrap"><div class="wheel-pointer"></div><div id="upgradeWheel"><div class="wheel-center">UPGRADE</div></div></div><div class="upgrade-panel"><label class="muted" for="upgradeCar">ТВОЯ МАШИНА</label><select id="upgradeCar"></select><div class="muted">ВЕРОЯТНОСТЬ УСПЕХА</div><div class="chance-row"><button data-chance="25">25%</button><button data-chance="50" class="active">50%</button><button data-chance="75">75%</button></div><div style="display:flex;align-items:center;gap:12px;margin:12px 0"><input id="chanceSlider" type="range" min="1" max="100" step="1" value="50" style="flex:1;accent-color:var(--lime)"><input id="chanceNumber" type="number" min="1" max="100" step="1" value="50" style="width:72px;padding:9px 5px;text-align:center;border-radius:8px;border:1px solid #536575;background:#111a22;color:white;font-weight:900"><b style="color:var(--lime)">%</b></div><div class="muted" style="font-size:11px">Стоимость попытки зависит от редкости машины.</div><div class="muted" id="upgradeCost">Цена попытки: 150 🪙</div><button class="primary" id="spinUpgrade" style="width:100%;margin-top:12px">УЛУЧШИТЬ МАШИНУ</button><div id="upgradeResult" aria-live="polite"></div></div><button class="secondary back" id="upgradeBack">← НАЗАД</button></section>
 <section id="garage" class="screen">
   <h2 class="section-title">ТВОЙ ГАРАЖ</h2><div class="muted">Выбери машину для следующего заезда.</div>
   <div class="cars" id="cars"></div><div class="garage-nav"><button id="garagePrev">◀</button><span class="garage-count" id="garageCount">0 / 0</span><button id="garageNext">▶</button></div><button class="secondary back" id="backHome">← НАЗАД</button>
@@ -527,25 +527,49 @@ function setUpgradeChance(value){
  if(upgradeBusy)return;
  upgradeChance=Math.max(1,Math.min(100,Math.round(Number(value)||1)));
  $('chanceSlider').value=upgradeChance;$('chanceNumber').value=upgradeChance;
+ $('upgradeWheel').style.background='conic-gradient(#8295ff 0 '+upgradeChance+'%,#252b4e '+upgradeChance+'% 100%)';
  document.querySelectorAll('[data-chance]').forEach(x=>x.classList.toggle('active',Number(x.dataset.chance)===upgradeChance));
 }
 $('chanceSlider').addEventListener('input',e=>setUpgradeChance(e.target.value));
 $('chanceNumber').addEventListener('change',e=>setUpgradeChance(e.target.value));
 document.querySelectorAll('[data-chance]').forEach(b=>b.addEventListener('click',()=>setUpgradeChance(b.dataset.chance)));
 $('spinUpgrade').addEventListener('click',async()=>{
- if(upgradeBusy)return;const i=Number($('upgradeCar').value);
- if(!owned.includes(i)){toast('Сначала выбери свою машину');return;}
- const fee=upgradeFee(i);if(money<fee){toast('Не хватает монет');return;}
- upgradeBusy=true;$('upgradeResult').textContent='КОЛЕСО КРУТИТСЯ...';
+ if(upgradeBusy)return;
+ const i=Number($('upgradeCar').value);
+ if(!owned.includes(i)||!cars[i]){toast('Сначала выбери свою машину');return;}
+ const fee=upgradeFee(i);
+ if(money<fee){toast('Не хватает монет');return;}
+ upgradeBusy=true;
+ const spinButton=$('spinUpgrade');
+ spinButton.disabled=true;spinButton.textContent='ПРОВЕРЯЕМ ПОПЫТКУ...';
+ $('upgradeCar').disabled=true;$('chanceSlider').disabled=true;$('chanceNumber').disabled=true;
+ document.querySelectorAll('[data-chance]').forEach(b=>b.disabled=true);
+ $('upgradeResult').textContent='ОТПРАВЛЯЕМ ПОПЫТКУ НА СЕРВЕР...';
  let result;
- try{result=await api('/api/upgrade',{carIndex:i,chance:upgradeChance,baseStats:{speed:cars[i].speed,grip:cars[i].grip}});}
- catch(e){upgradeBusy=false;$('upgradeResult').textContent=e.message;toast(e.message);return;}
- const wheel=$('upgradeWheel');wheel.style.transform='rotate(0deg)';void wheel.offsetWidth;
- wheel.style.transform='rotate('+(1440+Math.random()*720)+'deg)';
+ try{
+  // Existing authenticated endpoint and payload are intentionally unchanged.
+  result=await api('/api/upgrade',{carIndex:i,chance:upgradeChance,baseStats:{speed:cars[i].speed,grip:cars[i].grip}});
+ }catch(e){
+  $('upgradeResult').textContent='СЕРВЕР НЕ ПОДТВЕРДИЛ РЕЗУЛЬТАТ: '+e.message;
+  toast('Не удалось подтвердить апгрейд');
+  upgradeBusy=false;spinButton.disabled=false;spinButton.textContent='УЛУЧШИТЬ МАШИНУ';
+  $('upgradeCar').disabled=false;$('chanceSlider').disabled=false;$('chanceNumber').disabled=false;
+  document.querySelectorAll('[data-chance]').forEach(b=>b.disabled=false);
+  return;
+ }
+ const wheel=$('upgradeWheel'),successArc=upgradeChance*3.6;
+ const landing=result.won?360-successArc*(.12+Math.random()*.76):Math.random()*(360-successArc);
+ wheel.style.transition='none';wheel.style.transform='rotate(0deg)';void wheel.offsetWidth;
+ wheel.style.transition='transform 3s cubic-bezier(.12,.72,.12,1)';
+ wheel.style.transform='rotate('+(1800+Math.random()*720+landing)+'deg)';
+ $('upgradeResult').textContent='КОЛЕСО КРУТИТСЯ...';
  setTimeout(()=>{
-  if(result.won){$('upgradeResult').textContent='УСПЕХ! '+cars[i].name+' стала быстрее и лучше держит дорогу.';toast('Машина улучшена!');}
-  else{$('upgradeResult').textContent='НЕ ПОВЕЗЛО. Машина сохранена, попытка оплачена.';toast('Улучшение не удалось');}
-  upgradeBusy=false;updateUpgradeCost();renderGarage();
+  if(result.won){$('upgradeResult').textContent='УСПЕХ! Характеристики '+cars[i].name+' улучшены и сохранены.';toast('Апгрейд успешно сохранён!');}
+  else{$('upgradeResult').textContent='ПРОИГРЫШ. Машина осталась в гараже.';toast('Попытка не удалась');}
+  upgradeBusy=false;spinButton.disabled=false;spinButton.textContent='УЛУЧШИТЬ МАШИНУ';
+  $('upgradeCar').disabled=false;$('chanceSlider').disabled=false;$('chanceNumber').disabled=false;
+  document.querySelectorAll('[data-chance]').forEach(b=>b.disabled=false);
+  updateUpgradeCost();renderGarage();
  },3050);
 });
 
