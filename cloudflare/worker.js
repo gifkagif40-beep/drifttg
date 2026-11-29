@@ -37,6 +37,16 @@ function state(p){return {telegramId:p.telegram_id,username:p.username,balance:p
 const rarity=i=>i>=140?3:i>=115?2:i>=75?1:0;
 const sellValue=i=>Math.floor(([1800,4200,9000,18000][rarity(i)])*.85);
 const upgradeFee=i=>[180,450,850,1400][rarity(i)];
+const PASS_LEVELS=125,PASS_XP_PER_LEVEL=7000,PASS_DAILY_CAP=35000;
+async function passRow(db,id){
+ await db.prepare("CREATE TABLE IF NOT EXISTS battle_pass (telegram_id TEXT PRIMARY KEY,xp_total INTEGER NOT NULL DEFAULT 0,daily_xp INTEGER NOT NULL DEFAULT 0,daily_date TEXT,premium INTEGER NOT NULL DEFAULT 0,claimed_free_json TEXT NOT NULL DEFAULT '[]',claimed_vip_json TEXT NOT NULL DEFAULT '[]')").run();
+ await db.prepare("INSERT OR IGNORE INTO battle_pass(telegram_id) VALUES(?)").bind(id).run();
+ let r=await db.prepare("SELECT * FROM battle_pass WHERE telegram_id=?").bind(id).first();
+ const today=new Date().toISOString().slice(0,10);
+ if(r.daily_date!==today){await db.prepare("UPDATE battle_pass SET daily_xp=0,daily_date=? WHERE telegram_id=?").bind(today,id).run();r.daily_xp=0;r.daily_date=today;}
+ return r;
+}
+function passView(r){const level=Math.min(PASS_LEVELS,Math.floor(r.xp_total/PASS_XP_PER_LEVEL));return {xp:r.xp_total,level,xpIntoLevel:level>=PASS_LEVELS?0:r.xp_total%PASS_XP_PER_LEVEL,dailyXp:r.daily_xp,dailyCap:PASS_DAILY_CAP,premium:!!r.premium,claimedFree:JSON.parse(r.claimed_free_json||"[]"),claimedVip:JSON.parse(r.claimed_vip_json||"[]")};}
 function randomInt(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max;}
 function randomFloat(){return randomInt(1000000)/1000000;}
 async function fresh(db,id){return state(await db.prepare("SELECT * FROM players WHERE telegram_id=?").bind(id).first());}
@@ -52,7 +62,7 @@ export default {async fetch(request,env){
  const db=env.DB,id=String(user.id);let p=await getPlayer(db,user);
  if(url.pathname==="/api/state"&&(request.method==="GET"||request.method==="POST"))return json({ok:true,state:state(p)});
  if(url.pathname==="/api/profile"&&request.method==="POST"){
-  const owned=JSON.parse(p.owned_json),requested=Math.max(0,Math.min(149,Math.floor(Number(body.selectedCar)||0)));
+  const owned=JSON.parse(p.owned_json),requested=Math.max(0,Math.min(156,Math.floor(Number(body.selectedCar)||0)));
   const selected=owned.includes(requested)?requested:(owned[0]||0);
   const best=Math.max(Number(p.best)||0,Math.max(0,Math.floor(Number(body.best)||0)));
   await db.prepare("UPDATE players SET selected_car=?,best=?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(selected,best,id).run();
@@ -83,7 +93,7 @@ export default {async fetch(request,env){
   return json({ok:true,carIndex:pick,duplicate,refund,state:await fresh(db,id)});
  }
  if(url.pathname==="/api/sell"&&request.method==="POST"){
-  const i=Math.floor(Number(body.carIndex)),owned=JSON.parse(p.owned_json);if(!Number.isInteger(i)||i<0||i>149||!owned.includes(i))return json({error:"Этой машины нет в гараже"},400);
+  const i=Math.floor(Number(body.carIndex)),owned=JSON.parse(p.owned_json);if(!Number.isInteger(i)||i<0||i>156||!owned.includes(i))return json({error:"Этой машины нет в гараже"},400);
   if(owned.length<=1)return json({error:"Нельзя продать последнюю машину"},400);
   const next=owned.filter(x=>x!==i),selected=p.selected_car===i?next[0]:p.selected_car;
   await db.prepare("UPDATE players SET balance=balance+?,owned_json=?,selected_car=?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(sellValue(i),JSON.stringify(next),selected,id).run();
@@ -130,7 +140,10 @@ export default {async fetch(request,env){
   const score=Math.max(0,Math.floor(Number(body.score)||0)),reward=Math.max(100,Math.min(1500,Math.floor(score/3)));
   await db.prepare("DELETE FROM game_sessions WHERE telegram_id=? AND kind='race' AND token=?").bind(id,body.token).run();
   await db.prepare("UPDATE players SET balance=balance+?,best=MAX(best,?),updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(reward,score,id).run();
-  return json({ok:true,reward,state:await fresh(db,id)});
+  let pass=await passRow(db,id),passGain=0;
+  if(body.mode!=="traffic"&&score>0){passGain=Math.min(score,Math.max(0,PASS_DAILY_CAP-Number(pass.daily_xp||0)));if(passGain)await db.prepare("UPDATE battle_pass SET xp_total=xp_total+?,daily_xp=daily_xp+?,daily_date=? WHERE telegram_id=?").bind(passGain,passGain,new Date().toISOString().slice(0,10),id).run();}
+  pass=await passRow(db,id);
+  return json({ok:true,reward,passGain,pass:passView(pass),state:await fresh(db,id)});
  }
  return json({error:"Not found"},404);
 }};
