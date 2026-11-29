@@ -17,13 +17,26 @@ const response = (data, status = 200, origin = "") => new Response(JSON.stringif
     "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type",
     "cache-control": "no-store", vary: "Origin" }
 });
-async function authenticate(body) {
-  const initData = String(body.initData || "");
-  if (!initData || initData.length > 8192) return null;
-  const r = await fetch(AUTH_API + "/api/state", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData }) });
-  if (!r.ok) return null;
-  const j = await r.json().catch(() => null);
-  return j?.ok && j?.state?.telegramId ? String(j.state.telegramId) : null;
+async function hmac(key, data) {
+  const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, data));
+}
+const hex = bytes => [...bytes].map(x => x.toString(16).padStart(2, "0")).join("");
+async function authenticate(body, env) {
+  const raw = String(body.initData || ""), token = env.BOT_TOKEN;
+  if (!raw || !token || raw.length > 8192) return null;
+  const params = new URLSearchParams(raw), hash = params.get("hash");
+  if (!hash) return null;
+  params.delete("hash");
+  const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\\n");
+  const secret = await hmac(new TextEncoder().encode("WebAppData"), new TextEncoder().encode(token));
+  if (hex(await hmac(secret, new TextEncoder().encode(check))) !== hash) return null;
+  const authDate = Number(params.get("auth_date") || 0);
+  if (!authDate || Math.abs(Date.now() / 1000 - authDate) > 86400) return null;
+  try {
+    const user = JSON.parse(params.get("user") || "null");
+    return user && user.id ? String(user.id) : null;
+  } catch { return null; }
 }
 async function bot(env, method, payload) {
   if (!env.BOT_TOKEN) throw new Error("BOT_TOKEN secret is not configured");
@@ -83,7 +96,7 @@ export default {
       "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "Origin" } });
     if (request.method !== "POST") return response({ ok: false, error: "Method not allowed" }, 405, origin);
     const body = await request.json().catch(() => ({}));
-    const telegramId = await authenticate(body);
+    const telegramId = await authenticate(body, env);
     if (!telegramId) return response({ ok: false, error: "Открой игру через Telegram и попробуй снова." }, 401, origin);
     if (url.pathname === "/api/premium/create-invoice") {
       const payload = "wr_premium_" + crypto.randomUUID();
