@@ -39,7 +39,6 @@ async function authenticate(body, env) {
   const params = new URLSearchParams(raw), hash = params.get("hash");
   if (!hash) return { id: null, reason: "HASH_MISSING", fields: [...params.keys()] };
   params.delete("hash");
-  params.delete("signature"); // Telegram may include this Ed25519 field; it is excluded from the bot-token HMAC check.
   const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\n");
   const secret = await hmac(new TextEncoder().encode("WebAppData"), new TextEncoder().encode(token));
   const actual = hex(await hmac(secret, new TextEncoder().encode(check)));
