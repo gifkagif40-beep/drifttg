@@ -88,7 +88,7 @@ async function webhook(request, env) {
     return new Response("OK");
   }
   const incoming = update.message;
-  const startMatch = String(incoming?.text || "").match(/^\/start(?:@\\w+)?\\s+drag_([a-f0-9-]{8,40})/i);
+  const startMatch = String(incoming?.text || "").match(/^\/start(?:@\w+)?\s+drag_([a-f0-9-]{8,40})/i);
   if (startMatch) {
     const roomId = startMatch[1];
     const room = await env.DB.prepare("SELECT creator_id, stake, status FROM drag_races WHERE id=?").bind(roomId).first().catch(() => null);
@@ -99,7 +99,7 @@ async function webhook(request, env) {
     const appUrl = "https://gifkagif40-beep.github.io/drifttg/?drag=" + encodeURIComponent(roomId);
     await bot(env, "sendMessage", {
       chat_id: incoming.chat.id,
-      text: "🏁 Тебя вызывают на дрег-заезд в WINTER RACE!\\nСтавка: " + Number(room.stake).toLocaleString("ru-RU") + " монет. Прими вызов, чтобы начать гонку.",
+      text: "🏁 Тебя вызывают на дрег-заезд в WINTER RACE!\nСтавка: " + Number(room.stake).toLocaleString("ru-RU") + " монет. Прими вызов, чтобы начать гонку.",
       reply_markup: { inline_keyboard: [[{ text: "🏎 ПРИНЯТЬ ВЫЗОВ", web_app: { url: appUrl } }]] }
     });
     return new Response("OK");
