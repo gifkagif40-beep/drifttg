@@ -101,6 +101,37 @@ export default {async fetch(request,env){
   await db.prepare("UPDATE players SET balance=balance-?,car_stats_json=?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(fee,JSON.stringify(stats),id).run();
   return json({ok:true,won,fee,state:await fresh(db,id)});
  }
+ if(url.pathname==="/api/job/start"&&request.method==="POST"){
+  if(Number(p.job_until)>Date.now())return json({error:"Заказ пока недоступен"},409);
+  const token=crypto.randomUUID(),now=Date.now();
+  await db.prepare("INSERT OR REPLACE INTO game_sessions(telegram_id,kind,token,started_at) VALUES(?,?,?,?)").bind(id,"job",token,now).run();
+  return json({ok:true,token});
+ }
+ if(url.pathname==="/api/job/cancel"&&request.method==="POST"){
+  await db.prepare("DELETE FROM game_sessions WHERE telegram_id=? AND kind='job'").bind(id).run();return json({ok:true});
+ }
+ if(url.pathname==="/api/job/finish"&&request.method==="POST"){
+  const session=await db.prepare("SELECT token,started_at FROM game_sessions WHERE telegram_id=? AND kind='job'").bind(id).first();
+  if(!session||session.token!==body.token)return json({error:"Смена не найдена"},409);
+  if(Date.now()-session.started_at<34000)return json({error:"Смена ещё не завершена"},400);
+  const score=Math.max(0,Math.min(100,Math.floor(Number(body.score)||0))),reward=score===0?100:Math.min(1800,300+score*90),until=Date.now()+30*60*1000;
+  const r=await db.prepare("UPDATE players SET balance=balance+?,job_until=?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=? AND job_until<=?").bind(reward,until,id,Date.now()).run();
+  await db.prepare("DELETE FROM game_sessions WHERE telegram_id=? AND kind='job' AND token=?").bind(id,body.token).run();
+  if(!r.meta.changes)return json({error:"Заказ пока недоступен"},409);
+  return json({ok:true,reward,state:await fresh(db,id)});
+ }
+ if(url.pathname==="/api/race/start"&&request.method==="POST"){
+  const token=crypto.randomUUID();await db.prepare("INSERT OR REPLACE INTO game_sessions(telegram_id,kind,token,started_at) VALUES(?,?,?,?)").bind(id,"race",token,Date.now()).run();return json({ok:true,token});
+ }
+ if(url.pathname==="/api/race/finish"&&request.method==="POST"){
+  const session=await db.prepare("SELECT token,started_at FROM game_sessions WHERE telegram_id=? AND kind='race'").bind(id).first();
+  if(!session||session.token!==body.token)return json({error:"Заезд не найден"},409);
+  if(Date.now()-session.started_at<85000)return json({error:"Заезд ещё не завершён"},400);
+  const score=Math.max(0,Math.floor(Number(body.score)||0)),reward=Math.max(100,Math.min(1500,Math.floor(score/3)));
+  await db.prepare("DELETE FROM game_sessions WHERE telegram_id=? AND kind='race' AND token=?").bind(id,body.token).run();
+  await db.prepare("UPDATE players SET balance=balance+?,best=MAX(best,?),updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(reward,score,id).run();
+  return json({ok:true,reward,state:await fresh(db,id)});
+ }
  if(url.pathname==="/api/job"&&request.method==="POST"){
   if(Number(p.job_until)>Date.now())return json({error:"Заказ пока недоступен"},409);
   const score=Math.max(0,Math.min(100,Math.floor(Number(body.score)||0))),reward=score===0?100:Math.min(1800,300+score*90),until=Date.now()+30*60*1000;
