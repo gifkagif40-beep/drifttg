@@ -667,7 +667,7 @@ async function startGame(mode='drift'){
  catch(e){toast(e.message);return;}
  resize();raceMode=mode;Object.keys(input).forEach(k=>input[k]=false);
  car.x=mode==='traffic'?47:0;car.y=0;car.angle=mode==='traffic'?-Math.PI/2:0;car.vx=0;car.vy=0;car.score=0;car.drift=0;car.combo=1;
- trafficCars=mode==='traffic'?Array.from({length:12},(_,i)=>spawnTraffic(650+i*300)):[];
+ trafficCars=mode==='traffic'?Array.from({length:6},(_,i)=>spawnTraffic(850+i*650)):[];
  $('score').parentElement.querySelector('.hudlabel').textContent=mode==='traffic'?'OVERTAKES':'SCORE';
  particles=[];paused=false;running=true;last=performance.now();roundStart=last;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
@@ -829,12 +829,12 @@ function update(dt){
 function render(){
  drawGround();drawTrafficRoad();
  const cameraZoom=raceMode==='traffic'?.72:.90;
- if(raceMode==='traffic')trafficCars.forEach(v=>drawCar(W/2+(v.x-car.x)*cameraZoom,H/2+(v.y-car.y)*cameraZoom,v.angle,v.color,.92*cameraZoom,v.modelIndex));
+ if(raceMode==='traffic')trafficCars.forEach(v=>{const dx=v.x-car.x,dy=v.y-car.y;if(Math.abs(dy)<1500&&Math.abs(dx)<650)drawCar(W/2+dx*cameraZoom,H/2+dy*cameraZoom,v.angle+Math.PI/2,v.color,.92*cameraZoom,v.modelIndex);});
  const sx=W/2,sy=H/2;
  particles.forEach(p=>{
    ctx.fillStyle=`rgba(210,220,220,${p.life*0.45})`;ctx.beginPath();ctx.arc(W/2+(p.x-car.x)*cameraZoom+Math.cos(p.a)*10,H/2+(p.y-car.y)*cameraZoom+Math.sin(p.a)*10,8*(1-p.life*.5),0,Math.PI*2);ctx.fill();
  });
- drawCar(sx,sy,car.angle,cars[selected].color,raceMode==='traffic'?.92*cameraZoom:1.15,selected);
+ drawCar(sx,sy,car.angle+(raceMode==='traffic'?Math.PI/2:0),cars[selected].color,raceMode==='traffic'?.92*cameraZoom:1.15,selected);
  if(car.drift>.15){ctx.fillStyle='#c8ff4d';ctx.font='900 12px system-ui';ctx.fillText('DRIFT +'+Math.floor(car.score),18,H-120)}
 }
 let roundStart=0,pauseStart=0;
