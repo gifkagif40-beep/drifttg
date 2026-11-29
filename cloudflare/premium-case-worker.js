@@ -33,19 +33,23 @@ async function hmac(key, data) {
 const hex = bytes => [...bytes].map(x => x.toString(16).padStart(2, "0")).join("");
 async function authenticate(body, env) {
   const raw = String(body.initData || ""), token = env.BOT_TOKEN;
-  if (!raw || !token || raw.length > 8192) return null;
+  if (!raw) return { id: null, reason: "EMPTY_INIT_DATA" };
+  if (!token) return { id: null, reason: "BOT_TOKEN_MISSING" };
+  if (raw.length > 8192) return { id: null, reason: "INIT_DATA_TOO_LONG" };
   const params = new URLSearchParams(raw), hash = params.get("hash");
-  if (!hash) return null;
+  if (!hash) return { id: null, reason: "HASH_MISSING", fields: [...params.keys()] };
   params.delete("hash");
   const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\n");
   const secret = await hmac(new TextEncoder().encode("WebAppData"), new TextEncoder().encode(token));
-  if (hex(await hmac(secret, new TextEncoder().encode(check))) !== hash) return null;
+  const actual = hex(await hmac(secret, new TextEncoder().encode(check)));
+  if (actual !== hash) return { id: null, reason: "HASH_MISMATCH", fields: [...params.keys()], hasSignature: params.has("signature"), authDatePresent: params.has("auth_date"), userPresent: params.has("user") };
   const authDate = Number(params.get("auth_date") || 0);
-  if (!authDate || Math.abs(Date.now() / 1000 - authDate) > 86400) return null;
+  if (!authDate) return { id: null, reason: "AUTH_DATE_MISSING" };
+  if (Math.abs(Date.now() / 1000 - authDate) > 86400) return { id: null, reason: "AUTH_DATE_EXPIRED" };
   try {
     const user = JSON.parse(params.get("user") || "null");
-    return user && user.id ? String(user.id) : null;
-  } catch { return null; }
+    return user && user.id ? { id: String(user.id), reason: "OK" } : { id: null, reason: "USER_MISSING" };
+  } catch { return { id: null, reason: "USER_JSON_INVALID" }; }
 }
 async function bot(env, method, payload) {
   if (!env.BOT_TOKEN) throw new Error("BOT_TOKEN secret is not configured");
@@ -120,8 +124,9 @@ export default {
     }
     if (url.pathname === "/internal/verify" && request.method === "POST") {
       const body = await request.json().catch(() => ({}));
-      const telegramId = await authenticate(body, env);
-      if (!telegramId) return response({ ok: false, error: "Telegram authentication failed" }, 401, "");
+      const auth = await authenticate(body, env);
+      if (!auth.id) return response({ ok: false, error: "Telegram authentication failed", reason: auth.reason, fields: auth.fields || undefined, hasSignature: auth.hasSignature, authDatePresent: auth.authDatePresent, userPresent: auth.userPresent }, 401, "");
+      const telegramId = auth.id;
       let user = {};
       try { user = JSON.parse(new URLSearchParams(String(body.initData || "")).get("user") || "{}"); } catch {}
       return response({ ok: true, user: { id: telegramId, username: String(user.username || "") } }, 200, "");
