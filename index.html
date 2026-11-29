@@ -231,9 +231,17 @@ function applyServerState(st){
 }
 async function initOnline(){
  const gate=$('onlineGate');
- const telegramId=String(tg?.initDataUnsafe?.user?.id||'');
  if(!tg||!tg.initData){gate.style.display='flex';$('onlineGateText').textContent='Открой WINTER RACE через Telegram-бота, чтобы играть и сохранять прогресс.';return;}
- catch(e){gate.style.display='flex';$('onlineGateText').textContent='Не удалось подключиться к серверу: '+e.message+' Перезапусти Mini App позже.';}
+ try{
+  const r=await api('/api/state');
+  applyServerState(r.state);
+  onlineReady=true;
+  gate.style.display='none';
+  renderGarage();renderCases();updateEconomyPanel();
+ }catch(e){
+  gate.style.display='flex';
+  $('onlineGateText').textContent='Не удалось подключиться к серверу: '+e.message+' Перезапусти Mini App позже.';
+ }
 }
 let musicCtx=null,musicMaster=null,musicTimer=null,musicStep=0,musicOn=false;
 const musicChords=[[130.81,164.81,196,246.94],[110,130.81,164.81,196],[87.31,110,130.81,164.81],[98,123.47,146.83,196]];
