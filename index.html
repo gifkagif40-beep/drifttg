@@ -633,7 +633,6 @@ $('caseList').addEventListener('click',async e=>{
   renderCases();$('caseDrop').innerHTML='<div class="case-win">'+(duplicate?'ДУБЛИКАТ · ':'ВЫПАЛА МАШИНА! · ')+won.name+'</div><div class="muted">'+won.rarity+'</div>'+carSVG(won.color,won.id??cars.indexOf(won));
   caseBusy=false;document.querySelectorAll('[data-case]').forEach(b=>b.disabled=false);
  },9200);
- });
 });
 function releaseMouse(id){const key=heldMouse.get(id);if(key){heldMouse.delete(id);refreshControl(key);}}
 window.addEventListener('pointerup',e=>releaseMouse(e.pointerId));
