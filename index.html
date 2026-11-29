@@ -650,7 +650,7 @@ async function startGame(mode='drift'){
  try{const session=await api('/api/race/start');raceToken=session.token;}
  catch(e){toast(e.message);return;}
  resize();raceMode=mode;Object.keys(input).forEach(k=>input[k]=false);
- car.x=0;car.y=0;car.angle=0;car.vx=0;car.vy=0;car.score=0;car.drift=0;car.combo=1;
+ car.x=0;car.y=mode==='traffic'?38:0;car.angle=0;car.vx=0;car.vy=0;car.score=0;car.drift=0;car.combo=1;
  trafficCars=mode==='traffic'?Array.from({length:12},(_,i)=>spawnTraffic(650+i*300)):[];
  $('score').parentElement.querySelector('.hudlabel').textContent=mode==='traffic'?'OVERTAKES':'SCORE';
  particles=[];paused=false;running=true;last=performance.now();roundStart=last;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
