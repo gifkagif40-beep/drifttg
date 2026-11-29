@@ -745,7 +745,7 @@ async function openPremiumCase(){
  if(caseBusy){
   if(pendingPremiumInvoice&&pendingPremiumHandler&&typeof tg?.openInvoice==='function'){
    try{tg.openInvoice(pendingPremiumInvoice.invoiceLink,pendingPremiumHandler);}
-   catch(e){toast('Не удалось открыть окно Telegram. Нажми ещё раз.');}
+   catch(e){toast('Telegram не открыл счёт: '+(e?.message||String(e)||'неизвестная ошибка'));}
   }
   return;
  }
