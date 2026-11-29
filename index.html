@@ -281,7 +281,6 @@ const API_BASE='https://winter-race-api.gifkagif40.workers.dev';
 const JOB_API_BASE='https://winter-race-jobs.gifkagif40.workers.dev';
 const PREMIUM_API_BASE='https://winter-race-premium.gifkagif40.workers.dev';
 const TRANSFER_API='https://winter-race-transfer.gifkagif40.workers.dev';
-const LEADERBOARD_API=API_BASE+'/api/leaderboard';
 let onlineState=null,onlineReady=false,raceToken=null,jobToken=null;
 async function jobApi(path,data={}) {
  const response=await fetch(JOB_API_BASE+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...data,initData:tg?.initData||''})});
@@ -365,7 +364,7 @@ function renderRank(list,kind){
 }
 async function renderLeaderboard(){
  $('moneyRanking').textContent='Загружаем рейтинг...';$('fleetRanking').textContent='Загружаем рейтинг...';$('leaderboardUpdated').textContent='';
- try{const response=await fetch(LEADERBOARD_API,{method:'GET',cache:'no-store'});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось загрузить рейтинг');$('moneyRanking').innerHTML=renderRank(data.money,'money');$('fleetRanking').innerHTML=renderRank(data.fleet,'fleet');$('leaderboardUpdated').textContent='Обновлено: '+new Date(data.updatedAt||Date.now()).toLocaleString('ru-RU');}
+ try{const data=await api('/api/leaderboard');$('moneyRanking').innerHTML=renderRank(data.money,'money');$('fleetRanking').innerHTML=renderRank(data.fleet,'fleet');$('leaderboardUpdated').textContent='Обновлено: '+new Date(data.updatedAt||Date.now()).toLocaleString('ru-RU');}
  catch(e){const msg=escapeHTML(e.message||'Ошибка загрузки');$('moneyRanking').innerHTML='<div class="rank-empty">'+msg+'</div>';$('fleetRanking').innerHTML='<div class="rank-empty">'+msg+'</div>';}
 }
 
