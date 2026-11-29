@@ -10,9 +10,10 @@ const CARS = [
   { index: 154, name: "Nissan 370Z Tsargradtsev", weight: 40 }
 ];
 const ORIGINS = new Set(["https://gifkagif40-beep.github.io", "https://winter-race-new.pages.dev"]);
+const allowedOrigin = origin => ORIGINS.has(origin) || /^https:\/\/[a-z0-9-]+\.winter-race-new\.pages\.dev$/.test(origin);
 const response = (data, status = 200, origin = "") => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8",
-    "access-control-allow-origin": ORIGINS.has(origin) ? origin : "https://winter-race-new.pages.dev",
+    "access-control-allow-origin": allowedOrigin(origin) ? origin : "https://winter-race-new.pages.dev",
     "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type",
     "cache-control": "no-store", vary: "Origin" }
 });
