@@ -28,7 +28,7 @@ async function authenticate(body, env) {
   const params = new URLSearchParams(raw), hash = params.get("hash");
   if (!hash) return null;
   params.delete("hash");
-  const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\\n");
+  const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\n");
   const secret = await hmac(new TextEncoder().encode("WebAppData"), new TextEncoder().encode(token));
   if (hex(await hmac(secret, new TextEncoder().encode(check))) !== hash) return null;
   const authDate = Number(params.get("auth_date") || 0);
