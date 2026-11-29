@@ -729,7 +729,11 @@ async function animateCaseBatch(box,results){
 }
 
 async function premiumApi(path,data={}) {
- const r=await fetch(PREMIUM_API_BASE+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...data,initData:tg?.initData||''})});
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+ let r;
+ try{r=await fetch(PREMIUM_API_BASE+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...data,initData:tg?.initData||''}),signal:controller.signal});}
+ catch(e){if(e.name==='AbortError')throw new Error('Сервер оплаты не ответил за 15 секунд. Попробуй ещё раз.');throw e;}
+ finally{clearTimeout(timer);}
  const j=await r.json().catch(()=>({}));
  if(!r.ok||!j.ok)throw new Error(j.error||'Не удалось связаться с платёжным сервером');
  return j;
