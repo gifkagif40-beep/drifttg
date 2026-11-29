@@ -417,7 +417,7 @@ function setupJobFrost(){
 }
 function jobErase(x,y){
  if(!jobRunning||!jobFrostCtx)return;
- const c=jobFrostCtx;c.save();c.globalCompositeOperation='destination-out';c.lineCap='round';c.lineJoin='round';c.lineWidth=48;c.beginPath();c.arc(x,y,24,0,Math.PI*2);c.fill();c.restore();
+ const c=jobFrostCtx;c.save();c.globalCompositeOperation='destination-out';c.translate(x,y);c.rotate(-Math.PI/7);c.fillRect(-27,-7,54,14);c.restore();
 }
 function jobPoint(e){const r=jobFrostCanvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
 function jobProgress(){
