@@ -278,8 +278,8 @@ function carSVG(color,index=0){
  `<path d="M${left+8} 18h5v15h-5z M${right-13} 18h5v15h-5z" fill="#fff" opacity=".12"/>`;
  const roofGlass=p.type==='wagon'?'<path d="M32 52H64V99H32Z" fill="#5f85a9" opacity=".65"/>':'';
  const stripe=/gt500|boss 302|mach 1|viper acr|gt3|gt2|f40/.test(name.toLowerCase())?'<path d="M45 8h6v132h-6z" fill="#f3f1ff" opacity=".28"/>':'';
- return `<svg viewBox="0 0 96 154" width="100%" height="100%" role="img" aria-label="${name}, пиксельный вид сверху" style="max-width:112px;image-rendering:pixelated">
- <g shape-rendering="crispEdges">
+ return `<svg viewBox="0 0 96 120" width="100%" height="100%" role="img" aria-label="${name}, пиксельный вид сверху" style="max-width:112px;image-rendering:pixelated">
+ <g transform="translate(0 14.865) scale(1 .59)" shape-rendering="crispEdges">
  <path d="M${left-8} 35h7v24h-7z M${right+1} 35h7v24h-7z M${left-8} 96h7v24h-7z M${right+1} 96h7v24h-7z" fill="#080a12"/>
  <path d="${body}" fill="${color}" stroke="#080a14" stroke-width="2.5" stroke-linejoin="miter"/>
  <path d="M${left+4} 12h${w-8}v5h-${w-8}z" fill="#fff" opacity=".2"/>
