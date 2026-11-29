@@ -290,6 +290,20 @@ $('menuAlbum').addEventListener('click',()=>{$('quickMenu').style.display='none'
 $('menuLeaderboard').addEventListener('click',()=>{$('quickMenu').style.display='none';showScreen('leaderboard');});
 $('leaderboardBtn').addEventListener('click',()=>showScreen('leaderboard'));
 $('leaderboardBack').addEventListener('click',()=>showScreen('home'));
+$('goJourney').addEventListener('click',()=>{$('modeSelect').classList.add('show');});
+$('modeCancel').addEventListener('click',()=>{$('modeSelect').classList.remove('show');});
+$('play').addEventListener('click',()=>{$('modeSelect').classList.remove('show');startGame('drift');});
+$('trafficPlay').addEventListener('click',()=>{$('modeSelect').classList.remove('show');startGame('traffic');});
+$('garageBtn').addEventListener('click',()=>showScreen('garage'));
+$('casesBtn').addEventListener('click',()=>showScreen('cases'));
+$('albumBtn').addEventListener('click',()=>showScreen('album'));
+$('backHome').addEventListener('click',()=>showScreen('home'));
+$('casesBack').addEventListener('click',()=>showScreen('home'));
+$('albumBack').addEventListener('click',()=>showScreen('home'));
+$('garagePrev').addEventListener('click',()=>moveGarage(-1));
+$('garageNext').addEventListener('click',()=>moveGarage(1));
+$('upgradeBack').addEventListener('click',()=>showScreen('home'));
+$('exitRace').addEventListener('click',()=>{running=false;paused=false;cancelAnimationFrame(raf);showScreen('home');});
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function renderRank(list,kind){
  if(!Array.isArray(list)||!list.length)return '<div class="rank-empty">Пока нет игроков в рейтинге.</div>';
