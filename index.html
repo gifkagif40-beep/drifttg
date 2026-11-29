@@ -675,6 +675,7 @@ function spawnTraffic(distance){const lane=Math.floor(Math.random()*4),oncoming=
 async function startGame(mode='drift'){
  try{const session=await api('/api/race/start');raceToken=session.token;}
  catch(e){toast(e.message);return;}
+ showScreen('game');
  resize();raceMode=mode;Object.keys(input).forEach(k=>input[k]=false);
  car.x=mode==='traffic'?47:0;car.y=0;car.angle=mode==='traffic'?-Math.PI/2:0;car.vx=0;car.vy=0;car.score=0;car.drift=0;car.combo=1;
  trafficCars=mode==='traffic'?Array.from({length:6},(_,i)=>spawnTraffic(850+i*650)):[];
