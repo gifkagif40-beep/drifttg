@@ -59,20 +59,24 @@ export default {async fetch(request,env){
  const origin=request.headers.get("Origin");
  const url=new URL(request.url);
  if(url.pathname==="/api/health")return json({ok:true,botTokenConfigured:!!env.BOT_TOKEN,databaseConfigured:!!env.DB});
- if(url.pathname==="/api/leaderboard"&&request.method==="GET"){
-  try{
-   const {results=[]}=await env.DB.prepare("SELECT username,balance,owned_json FROM players").all();
-   const carValue=i=>{const r=i>=140?3:i>=115?2:i>=75?1:0;return i===156?350000:i===155?100000:Math.floor([1800,4200,9000,18000][r]*.85);};
-   const players=results.map(p=>{let owned=[];try{owned=JSON.parse(p.owned_json||"[0]");}catch{owned=[0];}if(!Array.isArray(owned))owned=[0];return {username:String(p.username||""),balance:Number(p.balance)||0,cars:owned.length,fleetValue:owned.reduce((sum,n)=>sum+carValue(Number(n)||0),0)};});
-   return json({ok:true,money:[...players].sort((a,b)=>b.balance-a.balance||b.fleetValue-a.fleetValue).slice(0,3),fleet:[...players].sort((a,b)=>b.cars-a.cars||b.fleetValue-a.fleetValue||b.balance-a.balance).slice(0,3),updatedAt:Date.now()});
-  }catch(e){return json({ok:false,error:"Leaderboard unavailable"},503);}
- }
  if(!url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
  let body={};if(request.method==="POST"){try{body=await request.json();}catch{return json({error:"Invalid JSON"},400);}}
  const auth=await verifyInitData(body.initData||url.searchParams.get("initData"),env.BOT_TOKEN);
  if(!auth || !auth.user || !auth.user.id)return json({error:"Telegram authentication failed. Open the game from its Telegram bot.",authReason:(auth?.reason||"INVALID_AUTH_USER")+(auth?.premiumBody?" · "+auth.premiumBody:auth?.verifyError?" · "+auth.verifyError:""),authDiagnostic:auth?.premiumBody||auth?.verifyError||null,authFields:auth?.fields,hasSignature:auth?.hasSignature,authDatePresent:auth?.authDatePresent,userPresent:auth?.userPresent,verifyStatus:auth?.verifyStatus},401);
  const user=auth.user;
  const db=env.DB,id=String(user.id);let p=await getPlayer(db,user);
+ if(url.pathname==="/api/leaderboard"&&request.method==="POST"){
+  try{
+   const {results=[]}=await db.prepare("SELECT username,balance,owned_json FROM players").all();
+   const carValue=i=>i===156?350000:i===155?100000:Math.floor([1800,4200,9000,18000][i>=140?3:i>=115?2:i>=75?1:0]*.85);
+   const players=results.map(row=>{
+    let owned=[];try{owned=JSON.parse(row.owned_json||"[0]");}catch{owned=[0];}
+    if(!Array.isArray(owned))owned=[0];
+    return {username:String(row.username||""),balance:Number(row.balance)||0,cars:owned.length,fleetValue:owned.reduce((sum,n)=>sum+carValue(Number(n)||0),0)};
+   });
+   return json({ok:true,money:[...players].sort((a,b)=>b.balance-a.balance||b.fleetValue-a.fleetValue).slice(0,3),fleet:[...players].sort((a,b)=>b.cars-a.cars||b.fleetValue-a.fleetValue||b.balance-a.balance).slice(0,3),updatedAt:Date.now()});
+  }catch(error){return json({ok:false,error:"Не удалось получить рейтинг"},503);}
+ }
  if(url.pathname==="/api/state"&&(request.method==="GET"||request.method==="POST"))return json({ok:true,state:state(p)});
  if(url.pathname==="/api/profile"&&request.method==="POST"){
   const owned=JSON.parse(p.owned_json),requested=Math.max(0,Math.min(156,Math.floor(Number(body.selectedCar)||0)));
