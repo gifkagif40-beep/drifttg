@@ -267,7 +267,7 @@ function updateEconomyPanel(){
  const claimed=last===today,jobUntil=Number(localStorage.getItem('drift_job_until')||0),remaining=Math.max(0,jobUntil-Date.now());
  $('dailyClaim').disabled=claimed;$('dailyClaim').textContent=claimed?'✓ БОНУС ПОЛУЧЕН':'🎁 ЗАБРАТЬ БОНУС';
  $('jobClaim').disabled=remaining>0;$('jobClaim').textContent=remaining>0?'ЗАКАЗ ЧЕРЕЗ '+Math.ceil(remaining/60000)+' МИН':'🔧 РАБОТАТЬ 35 СЕК';
- $('economyStatus').textContent=claimed?'Серия входов: '+streak+' дн. Завтра возвращайся за следующим бонусом.':'Ежедневная награда: '+(500+Math.min(streak,6)*250)+' 🪙 · Серия: '+streak+' дн. Мини-работа длится 35 секунд и приносит до 1 800 🪙 раз в 10 минут.';
+ $('economyStatus').textContent=claimed?'Серия входов: '+streak+' дн. Завтра возвращайся за следующим бонусом.':'Ежедневная награда: '+(500+Math.min(streak,6)*250)+' 🪙 · Серия: '+streak+' дн. Мини-работа длится 35 секунд и приносит до 1 800 🪙 раз в 30 минут.';
 }
 $('dailyClaim').addEventListener('click',()=>{
  const today=localDayStamp(),last=Number(localStorage.getItem('drift_daily_last')||0);
@@ -289,7 +289,7 @@ function finishJob(){
  $('jobTarget').style.display='none';$('jobExit').textContent='ЗАКРЫТЬ';
  const reward=jobScore===0?100:Math.min(1800,300+jobScore*90);
  $('jobMessage').textContent='Смена окончена! Собрано: '+jobScore+'. Награда: +'+reward+' 🪙';
- money+=reward;localStorage.setItem('drift_job_until',String(Date.now()+10*60*1000));save();updateEconomyPanel();toast('Работа завершена: +'+reward+' 🪙');
+ money+=reward;localStorage.setItem('drift_job_until',String(Date.now()+30*60*1000));save();updateEconomyPanel();toast('Работа завершена: +'+reward+' 🪙');
 }
 function startJob(){
  const until=Number(localStorage.getItem('drift_job_until')||0);
