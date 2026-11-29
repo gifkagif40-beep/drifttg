@@ -165,6 +165,8 @@ button:active{filter:brightness(1.2)}
 
 #jobGame{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 30%,#272b59f5,#080b1bf7);touch-action:manipulation}#jobGame.show{display:flex}.job-box{width:100%;max-width:440px;text-align:center;background:#171b35;border:1px solid #656db0;border-radius:20px;padding:18px;box-shadow:0 20px 70px #000b}.job-stats{display:flex;justify-content:space-between;margin:12px 0;font-weight:1000}.job-arena{height:min(48vh,330px);min-height:230px;position:relative;overflow:hidden;border:1px solid #6875c5;border-radius:15px;background:radial-gradient(circle at 50% 50%,#303966,#11162f);touch-action:manipulation}.job-target{position:absolute;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:linear-gradient(145deg,#aebcff,#8267ef);box-shadow:0 0 25px #9b8cff99;transform:translate(-50%,-50%);animation:jobPop .18s ease-out}.job-target:active{transform:translate(-50%,-50%) scale(.85)}@keyframes jobPop{from{scale:.5;opacity:.3}to{scale:1;opacity:1}}.job-hint{font-size:12px;color:#b8bee8;margin:10px 0}.job-close{margin-top:12px;width:100%}
 
+.mode-select{position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;padding:22px;background:#070916ed;backdrop-filter:blur(12px)}.mode-select.show{display:flex}.mode-card{width:100%;max-width:360px;padding:25px 20px;text-align:center;border-radius:22px;border:1px solid #6874ad;background:linear-gradient(145deg,#282d56,#191a35);box-shadow:0 20px 70px #000b}.mode-card h2{font-size:27px;margin:10px 0 6px;font-weight:1000}.mode-card p{color:#adb5dd;font-size:13px;margin:0 0 20px}.mode-choice{display:block;width:100%;margin:10px 0;min-height:54px}.mode-cancel{margin-top:8px;padding:12px 24px;background:transparent;color:#aeb6e2;font-weight:900}
+
 .promo-row{display:flex;gap:7px}.promo-row input{min-width:0;flex:1;padding:11px 12px;border-radius:10px;border:1px solid #59639b;background:#10142a;color:#fff;font:inherit;font-size:12px;font-weight:800;text-transform:uppercase;outline:none}.promo-row input:focus{border-color:#a99aff;box-shadow:0 0 0 2px #a99aff25}.promo-row button{padding:10px 13px;min-width:0;border-radius:10px;font-size:11px;font-weight:1000}.promo-note{font-size:10px;color:var(--muted);line-height:1.35;min-height:14px}
 header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
 .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:auto;flex:0 0 auto;min-width:0}
@@ -200,9 +202,19 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
     <path d="M36 64 48 57 48 77 36 84Z" fill="#111820"/><path d="M160 35 175 43 175 61 160 53Z" fill="#111820"/>
   </svg>
   <div class="sub">Садись за руль, проходи повороты боком и набирай очки за длинные заносы.</div>
-  <div class="home-actions"><button class="primary" id="play">НАЧАТЬ ДРИФТ</button><button class="secondary" id="trafficPlay">🚗 РЕЖИМ «ШАШКИ»</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="albumBtn">АЛЬБОМ</button><button class="secondary" id="upgradeBtn">АПГРЕЙДЕР</button><button class="secondary" id="leaderboardBtn">🏆 ТОП ИГРОКОВ</button></div>
+  <div class="home-actions"><button class="primary" id="goJourney">В ПУТЬ</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="albumBtn">АЛЬБОМ</button><button class="secondary" id="upgradeBtn">АПГРЕЙДЕР</button><button class="secondary" id="leaderboardBtn">🏆 ТОП ИГРОКОВ</button></div>
   <div class="economy-panel"><div class="economy-title">БОНУСЫ И ЗАРАБОТОК</div><div class="economy-actions"><button class="primary" id="dailyClaim">🎁 ЕЖЕДНЕВНЫЙ БОНУС</button><button class="secondary" id="jobClaim">🔧 ВЗЯТЬ ЗАКАЗ</button></div><div class="economy-note" id="economyStatus">Заходи каждый день за бонусом и выполняй заказы, чтобы заработать монеты.</div></div>
 </section>
+<div id="modeSelect" class="mode-select" aria-hidden="true">
+  <div class="mode-card">
+    <div class="kicker">ВЫБЕРИ ЗАЕЗД</div>
+    <h2>Куда отправимся?</h2>
+    <p>Выбери режим и погнали!</p>
+    <button class="primary mode-choice" id="play">🏁 НАЧАТЬ ДРИФТ</button>
+    <button class="secondary mode-choice" id="trafficPlay">🚗 НАЧАТЬ ШАШКОВАТЬ</button>
+    <button class="mode-cancel" id="modeCancel">НАЗАД</button>
+  </div>
+</div>
 <section id="game" class="screen">
   <canvas id="world"></canvas>
   <div class="hud">
@@ -582,7 +594,11 @@ $('cars').addEventListener('click', e=>{
 });
 let garageTouchX=0;$('cars').addEventListener('touchstart',e=>{garageTouchX=e.changedTouches[0].clientX;},{passive:true});$('cars').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-garageTouchX;if(Math.abs(dx)>45)moveGarage(dx<0?1:-1);},{passive:true});
 $('cars').addEventListener('click',e=>{const sell=e.target.closest('[data-sell-car]');if(sell){e.stopPropagation();askSellCar(Number(sell.dataset.sellCar));return;}const up=e.target.closest('[data-upgrade-car]');if(up){e.stopPropagation();openUpgrader(Number(up.dataset.upgradeCar));}});
-$('play').addEventListener('click',()=>{showScreen('game');startGame('drift')}); $('trafficPlay').addEventListener('click',()=>{showScreen('game');startGame('traffic')});
+$('goJourney').addEventListener('click',()=>{$('modeSelect').classList.add('show');$('modeSelect').setAttribute('aria-hidden','false')});
+function closeModeSelect(){$('modeSelect').classList.remove('show');$('modeSelect').setAttribute('aria-hidden','true')}
+$('modeCancel').addEventListener('click',closeModeSelect);
+$('modeSelect').addEventListener('click',e=>{if(e.target===$('modeSelect'))closeModeSelect()});
+$('play').addEventListener('click',()=>{closeModeSelect();showScreen('game');startGame('drift')}); $('trafficPlay').addEventListener('click',()=>{closeModeSelect();showScreen('game');startGame('traffic')});
 $('garageBtn').addEventListener('click',()=>{renderGarage();showScreen('garage')});
 $('casesBtn').addEventListener('click',()=>showScreen('cases'));
 $('albumBtn').addEventListener('click',()=>showScreen('album'));
