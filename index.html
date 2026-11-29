@@ -194,7 +194,20 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
  header .logo{font-size:13px;letter-spacing:.5px}
  .header-actions{gap:4px}
  .header-actions .coins{padding:6px 7px;font-size:11px}
-}</style>
+}
+/* New mechanic shift minigame */
+.repair-board{position:absolute;inset:0;padding:22px 15px;display:flex;flex-direction:column;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 10%,#394477,#151a35 72%)}
+.repair-label{font-size:10px;letter-spacing:2px;font-weight:1000;color:#b7baff}
+.repair-prompt{font-size:clamp(20px,5vw,27px);line-height:1.2;font-weight:1000;max-width:320px;margin:0 auto;color:#fff}
+.repair-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;max-width:390px;margin:0 auto}
+.repair-option{min-width:0;min-height:125px;padding:12px 5px;border-radius:15px;border:1px solid #6675b8;background:linear-gradient(150deg,#303b70,#202747);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:10px;font-weight:1000;letter-spacing:.4px;overflow-wrap:anywhere}
+.repair-icon{font-size:38px;line-height:1.1}
+.repair-option.correct{border-color:#75e3bd;background:linear-gradient(145deg,#225c59,#203b50);transform:scale(.96)}
+.repair-option.wrong{border-color:#ff829c;background:linear-gradient(145deg,#69354f,#342744);transform:translateX(3px)}
+.repair-progress{height:7px;width:100%;max-width:390px;margin:0 auto;border-radius:20px;background:#ffffff20;overflow:hidden}
+#jobProgressFill{height:100%;width:0;background:linear-gradient(90deg,#718bff,#b28aff);transition:width .2s}
+.repair-foot{font-size:11px;color:#b7bddf}
+</style>
 </head>
 <body>
 <div id="onlineGate" style="position:fixed;inset:0;z-index:9999;background:#0b0d1a;display:none;align-items:center;justify-content:center;padding:28px;text-align:center"><div style="max-width:340px"><div style="font-size:28px;font-weight:1000;margin-bottom:12px">WINTER RACE</div><div id="onlineGateText" style="color:#c4c9e8;line-height:1.6">Подключение к серверу...</div></div></div>
@@ -377,63 +390,95 @@ $('dailyClaim').addEventListener('click',async()=>{
  try{const r=await api('/api/daily');toast('Ежедневный бонус: +'+r.reward+' 🪙');}
  catch(e){toast(e.message);updateEconomyPanel();}
 });
-let jobTimer=null,jobSpawnTimer=null,jobAutoFinishTimer=null,jobStartedAt=0,jobSeconds=35,jobScore=0,jobRunning=false,jobDrawing=false,jobFrostCtx=null,jobFrostCanvas=null,jobCheckTimer=null,jobMode="frost";
-function clearJobItems(){if(jobCheckTimer){clearInterval(jobCheckTimer);jobCheckTimer=null;}if(jobSpawnTimer){clearInterval(jobSpawnTimer);jobSpawnTimer=null;}$('jobSnowLayer').querySelectorAll('.job-fall').forEach(node=>node.remove());jobDrawing=false;}
-function jobPenalty(reason){if(!jobRunning)return;jobScore=Math.max(0,jobScore-2);$('jobScore').textContent=jobScore;$('jobMessage').textContent=reason+' Зарплата уменьшена на 2 детали.';$('jobMessage').classList.add('job-penalty');}
-function spawnJobItem(){if(!jobRunning||jobMode!=='snow')return;const layer=$('jobSnowLayer'),oil=Math.random()<.24,item=document.createElement('button');item.type='button';item.className='job-fall '+(oil?'oil':'snow');item.textContent=oil?'🛢️':'❄';item.setAttribute('aria-label',oil?'Масляная капля — опасно':'Поймать снежинку');item.style.left=(7+Math.random()*86)+'%';item.style.setProperty('--fall-time',(oil?(2+Math.random()):(1.7+Math.random()*1.1))+'s');let handled=false;const hit=e=>{if(handled||!jobRunning)return;if(e){e.preventDefault();e.stopPropagation();}handled=true;if(oil)jobPenalty('Ты задел масляную каплю!');else{jobScore++;$('jobScore').textContent=jobScore;$('jobMessage').textContent='Отлично! Снежинка поймана.';$('jobMessage').classList.remove('job-penalty');}item.remove();};item.addEventListener('pointerdown',hit,{passive:false});item.addEventListener('click',hit);item.addEventListener('animationend',()=>{if(handled)return;handled=true;if(oil)jobPenalty('Масло попало под ноги!');item.remove();});layer.appendChild(item);}
-function setupJobFrost(){
- const arena=$('jobArena'),canvas=$('jobFrost'),rect=arena.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
- canvas.width=Math.max(1,Math.floor(rect.width*dpr));canvas.height=Math.max(1,Math.floor(rect.height*dpr));
- canvas.style.width=rect.width+'px';canvas.style.height=rect.height+'px';
- const c=canvas.getContext('2d');jobFrostCtx=c;jobFrostCanvas=canvas;c.setTransform(dpr,0,0,dpr,0,0);
- const w=rect.width,h=rect.height;
- const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'rgba(235,249,255,.97)');g.addColorStop(.48,'rgba(180,211,239,.94)');g.addColorStop(1,'rgba(222,239,255,.97)');
- c.fillStyle=g;c.fillRect(0,0,w,h);
- for(let i=0;i<950;i++){const x=Math.random()*w,y=Math.random()*h,r=Math.random()*2.2+.3;c.fillStyle='rgba(255,255,255,'+(Math.random()*.48+.12)+')';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
- c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;
- for(let i=0;i<75;i++){const x=Math.random()*w,y=Math.random()*h;c.beginPath();c.moveTo(x,y);c.lineTo(x+(Math.random()-.5)*22,y+(Math.random()-.5)*22);c.stroke();}
- c.globalCompositeOperation='destination-out';
+let jobTimer=null,jobSeconds=35,jobScore=0,jobRunning=false,jobTarget=0,jobRound=0;
+const jobTasks=[
+ {icon:'🔧',name:'ИНСТРУМЕНТЫ',prompt:'Подтяни крепление двигателя'},
+ {icon:'🛞',name:'КОЛЕСО',prompt:'Проверь спущенное колесо'},
+ {icon:'🔋',name:'АККУМУЛЯТОР',prompt:'Запусти разряженный аккумулятор'}
+];
+function clearJobItems(){
+ if(jobTimer){clearInterval(jobTimer);jobTimer=null;}
 }
-function jobErase(x,y){
- if(!jobRunning||!jobFrostCtx)return;
- const c=jobFrostCtx;c.save();c.globalCompositeOperation='destination-out';c.lineCap='round';c.lineJoin='round';c.lineWidth=48;c.beginPath();c.arc(x,y,24,0,Math.PI*2);c.fill();c.restore();
+function renderJobRepair(){
+ const arena=$('jobArena');
+ arena.innerHTML='<div class="repair-board"><div class="repair-label">ЗАКАЗ №'+String(jobRound+1).padStart(2,'0')+'</div><div class="repair-prompt" id="jobPrompt">Загружаем заказ…</div><div class="repair-options" id="jobOptions"></div><div class="repair-progress"><div id="jobProgressFill"></div></div><div class="repair-foot">Выбери нужную деталь. Ошибка отнимает очко.</div></div>';
+ const options=$('jobOptions');
+ jobTasks.forEach((task,index)=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='repair-option';button.dataset.part=String(index);
+  button.innerHTML='<span class="repair-icon">'+task.icon+'</span><span>'+task.name+'</span>';
+  button.addEventListener('click',()=>chooseJobPart(index));
+  options.appendChild(button);
+ });
+ nextJobTask();
 }
-function jobPoint(e){const r=jobFrostCanvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
-function jobProgress(){
- if(!jobFrostCtx||!jobFrostCanvas)return 0;
- const c=jobFrostCtx,w=jobFrostCanvas.width,h=jobFrostCanvas.height,data=c.getImageData(0,0,w,h).data;
- let total=0,cleared=0;const step=24;
- for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){const a=data[(y*w+x)*4+3];total++;if(a<55)cleared++;}
- return Math.min(100,Math.floor(cleared/total*100));
-}
-function jobUpdateProgress(){
+function nextJobTask(){
  if(!jobRunning)return;
- const p=jobProgress();jobScore=p;$('jobScore').textContent=p;
- if(p>=98){
-  $('jobMessage').textContent='Стекло очищено! Завершаем смену…';
-  const wait=34000-(Date.now()-jobStartedAt);
-  if(wait<=0)finishJob();
-  else if(!jobAutoFinishTimer)jobAutoFinishTimer=setTimeout(finishJob,wait);
+ jobTarget=Math.floor(Math.random()*jobTasks.length);jobRound++;
+ const task=jobTasks[jobTarget];
+ $('jobPrompt').textContent=task.prompt;
+ $('jobArena').querySelector('.repair-label').textContent='ЗАКАЗ №'+String(jobRound).padStart(2,'0');
+ $('jobArena').querySelectorAll('.repair-option').forEach(button=>button.classList.remove('correct','wrong'));
+}
+function chooseJobPart(index){
+ if(!jobRunning)return;
+ const buttons=$('jobArena').querySelectorAll('.repair-option');
+ if(index===jobTarget){
+  jobScore++;buttons[index].classList.add('correct');
+  $('jobMessage').textContent='Готово! Отличная работа.';
+  $('jobMessage').classList.remove('job-penalty');
+  $('jobScore').textContent=jobScore;
+  $('jobProgressFill').style.width=Math.min(100,jobScore*3)+'%';
+  setTimeout(()=>{if(jobRunning)nextJobTask();},220);
+ }else{
+  jobScore=Math.max(0,jobScore-1);$('jobScore').textContent=jobScore;
+  buttons[index].classList.add('wrong');
+  $('jobMessage').textContent='Не та деталь! Проверь заказ ещё раз.';
+  $('jobMessage').classList.add('job-penalty');
+  setTimeout(()=>{if(jobRunning)buttons[index]?.classList.remove('wrong');},300);
  }
 }
-$('jobFrost').addEventListener('pointerdown',e=>{if(!jobRunning)return;e.preventDefault();jobDrawing=true;try{$('jobFrost').setPointerCapture(e.pointerId);}catch(_){}const p=jobPoint(e);jobErase(p.x,p.y);jobUpdateProgress();});
-$('jobFrost').addEventListener('pointermove',e=>{if(!jobDrawing||!jobRunning)return;e.preventDefault();const p=jobPoint(e);jobErase(p.x,p.y);});
-for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('jobFrost').addEventListener(ev,()=>{jobDrawing=false;});
 async function finishJob(){
- if(!jobRunning)return;jobRunning=false;clearInterval(jobTimer);jobTimer=null;if(jobAutoFinishTimer){clearTimeout(jobAutoFinishTimer);jobAutoFinishTimer=null;}if(jobMode==='frost')jobScore=jobProgress();clearJobItems();$('jobScore').textContent=jobScore;$('jobExit').textContent='ЗАКРЫТЬ';
- try{const r=await api('/api/job/finish',{token:jobToken,score:jobScore});jobToken=null;$('jobMessage').textContent=(jobMode==='frost'?'Стекло очищено на '+jobScore+'%.':'Собрано снежинок: '+jobScore+'.')+' Награда: +'+r.reward+' 🪙';toast('Работа завершена: +'+r.reward+' 🪙');}
- catch(e){$('jobMessage').textContent=e.message;toast(e.message);jobToken=null;}
+ if(!jobRunning)return;
+ jobRunning=false;clearJobItems();$('jobExit').textContent='ЗАКРЫТЬ';
+ $('jobMessage').textContent='Смена завершена. Подсчитываем оплату…';
+ try{
+  const r=await api('/api/job/finish',{token:jobToken,score:jobScore});
+  jobToken=null;
+  $('jobMessage').textContent='Смена завершена! Верно выполнено: '+jobScore+'. Награда: +'+r.reward+' 🪙';
+  toast('Работа завершена: +'+r.reward+' 🪙');
+ }catch(e){
+  $('jobMessage').textContent=e.message;toast(e.message);jobToken=null;
+ }
  updateEconomyPanel();
 }
 async function startJob(){
  if(Number(onlineState?.jobUntil)>Date.now()){toast('Заказ пока недоступен');updateEconomyPanel();return;}
  try{const session=await api('/api/job/start');jobToken=session.token;}
  catch(e){toast(e.message);updateEconomyPanel();return;}
- jobSeconds=35;jobScore=0;jobStartedAt=Date.now();if(jobAutoFinishTimer){clearTimeout(jobAutoFinishTimer);jobAutoFinishTimer=null;}jobRunning=true;jobMode=Math.random()<.5?'snow':'frost';$('jobScore').textContent='0';$('jobTime').textContent='35';$('jobMessage').textContent=jobMode==='snow'?'Лови снежинки ❄️ и избегай масла 🛢️!':'Води пальцем по стеклу и счищай иней!';$('jobMessage').classList.remove('job-penalty');$('jobExit').textContent='СДАТЬСЯ';$('jobGame').classList.add('show');clearJobItems();$('jobSnowLayer').style.display=jobMode==='snow'?'block':'none';$('jobFrostLayer').style.display=jobMode==='frost'?'block':'none';$('jobGame').querySelector('h2').textContent=jobMode==='snow'?'ЛОВИ СНЕЖИНКИ':'ОЧИСТИ ЛОБОВОЕ СТЕКЛО';$('jobScore').parentElement.innerHTML=jobMode==='snow'?'❄️ <b id="jobScore">0</b> снежинок':'🧊 Очищено: <b id="jobScore">0</b>%';if(jobMode==='snow'){spawnJobItem();jobSpawnTimer=setInterval(spawnJobItem,520);}else{setupJobFrost();jobCheckTimer=setInterval(jobUpdateProgress,500);}
- jobTimer=setInterval(()=>{jobSeconds--;$('jobTime').textContent=jobSeconds;if(jobSeconds<=0)finishJob();},1000);
+ jobSeconds=35;jobScore=0;jobRound=0;jobRunning=true;
+ $('jobTime').textContent='35';$('jobScore').textContent='0';
+ $('jobMessage').textContent='Выполняй заказы механика как можно точнее!';
+ $('jobMessage').classList.remove('job-penalty');$('jobExit').textContent='СДАТЬСЯ';
+ $('jobGame').classList.add('show');
+ $('jobGame').querySelector('.kicker').textContent='АВТОМАСТЕРСКАЯ · 35 СЕКУНД';
+ $('jobGame').querySelector('h2').textContent='СОБЕРИ И ПОЧИНИ';
+ $('jobGame').querySelector('.job-hint').textContent='Читай заказ и нажимай на подходящую деталь.';
+ $('jobScore').parentElement.innerHTML='🧰 Заказов выполнено: <b id="jobScore">0</b>';
+ renderJobRepair();
+ jobTimer=setInterval(()=>{
+  jobSeconds--;$('jobTime').textContent=jobSeconds;
+  if(jobSeconds<=0)finishJob();
+ },1000);
 }
 $('jobClaim').addEventListener('click',startJob);
-$('jobExit').addEventListener('click',()=>{if(jobRunning){jobRunning=false;clearInterval(jobTimer);jobTimer=null;if(jobAutoFinishTimer){clearTimeout(jobAutoFinishTimer);jobAutoFinishTimer=null;}clearJobItems();api('/api/job/cancel').catch(()=>{});jobToken=null;} $('jobGame').classList.remove('show');});
+$('jobExit').addEventListener('click',()=>{
+ if(jobRunning){
+  jobRunning=false;clearJobItems();
+  api('/api/job/cancel').catch(()=>{});jobToken=null;
+ }
+ $('jobGame').classList.remove('show');
+});
 setInterval(updateEconomyPanel,30000);
 updateEconomyPanel();
 function toast(msg) {
