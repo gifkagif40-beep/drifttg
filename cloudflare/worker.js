@@ -35,7 +35,7 @@ async function getPlayer(db,user){
 }
 function state(p){return {telegramId:p.telegram_id,username:p.username,balance:p.balance,best:p.best,selectedCar:p.selected_car,owned:JSON.parse(p.owned_json),carStats:JSON.parse(p.car_stats_json),dailyLast:p.daily_last,dailyStreak:p.daily_streak,jobUntil:p.job_until};}
 const rarity=i=>i>=140?3:i>=115?2:i>=75?1:0;
-const sellValue=i=>Math.floor(([1800,4200,9000,18000][rarity(i)])*.85);
+const sellValue=i=>i===155?100000:i===156?350000:Math.floor(([1800,4200,9000,18000][rarity(i)])*.85);
 const upgradeFee=i=>[180,450,850,1400][rarity(i)];
 const PASS_LEVELS=125,PASS_XP_PER_LEVEL=7000,PASS_DAILY_CAP=35000;
 async function passRow(db,id){
@@ -129,6 +129,16 @@ export default {async fetch(request,env){
   await db.prepare("DELETE FROM game_sessions WHERE telegram_id=? AND kind='job' AND token=?").bind(id,body.token).run();
   if(!r.meta.changes)return json({error:"Заказ пока недоступен"},409);
   return json({ok:true,reward,state:await fresh(db,id)});
+ }
+ if(url.pathname==="/api/pass/state"&&request.method==="POST"){return json({ok:true,pass:passView(await passRow(db,id))});}
+ if(url.pathname==="/api/pass/claim"&&request.method==="POST"){
+  const level=Math.floor(Number(body.level)),track=String(body.track||"free");
+  if(!Number.isInteger(level)||level<1||level>125||(track!=="free"&&track!=="vip"))return json({error:"Неверная награда"},400);
+  const r=await passRow(db,id),view=passView(r);if(level>view.level)return json({error:"Уровень ещё не открыт"},400);if(track==="vip"&&!r.premium)return json({error:"Сначала купи VIP-пропуск"},403);
+  const col=track==="free"?"claimed_free_json":"claimed_vip_json",claimed=JSON.parse(r[col]||"[]");if(claimed.includes(level))return json({error:"Награда уже получена"},409);claimed.push(level);
+  const car=level===125?(track==="free"?155:156):null,player=await db.prepare("SELECT owned_json FROM players WHERE telegram_id=?").bind(id).first(),owned=JSON.parse(player.owned_json||"[0]");if(car!==null&&!owned.includes(car))owned.push(car);
+  await db.batch([db.prepare("UPDATE battle_pass SET "+col+"=? WHERE telegram_id=?").bind(JSON.stringify(claimed),id),db.prepare("UPDATE players SET balance=balance+?,owned_json=?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(level===125?0:(track==="free"?2200:6000),JSON.stringify(owned),id)]);
+  return json({ok:true,reward:car!==null?{carIndex:car}:{coins:track==="free"?2200:6000},pass:passView(await passRow(db,id)),state:await fresh(db,id)});
  }
  if(url.pathname==="/api/race/start"&&request.method==="POST"){
   const token=crypto.randomUUID();await db.prepare("INSERT OR REPLACE INTO game_sessions(telegram_id,kind,token,started_at) VALUES(?,?,?,?)").bind(id,"race",token,Date.now()).run();return json({ok:true,token});
