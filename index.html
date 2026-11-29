@@ -766,6 +766,7 @@ async function openPremiumCase(){
   pendingPremiumInvoice=invoice;
   pendingPremiumHandler=async status=>{
    pendingPremiumInvoice=null;pendingPremiumHandler=null;
+   $('premiumDebugPanel')?.remove();
    if(status!=='paid'){toast(status==='cancelled'?'Оплата отменена.':'Платёж не завершён.');caseBusy=false;renderCases();return;}
    toast('Оплата получена. Проверяем награду...');
    let result=null;
