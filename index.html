@@ -750,18 +750,38 @@ async function premiumApi(path,data={}) {
  if(!r.ok||!j.ok)throw new Error(j.error||'Не удалось связаться с платёжным сервером');
  return j;
 }
-let pendingPremiumInvoice=null,pendingPremiumHandler=null,pendingPremiumOpening=false;
+let pendingPremiumInvoice=null,pendingPremiumHandler=null,pendingPremiumOpening=false,pendingPremiumOpeningTimer=null;
+function resetPremiumOpeningWatchdog(){
+ if(pendingPremiumOpeningTimer){clearTimeout(pendingPremiumOpeningTimer);pendingPremiumOpeningTimer=null;}
+}
+function armPremiumOpeningWatchdog(){
+ resetPremiumOpeningWatchdog();
+ pendingPremiumOpeningTimer=setTimeout(()=>{
+  pendingPremiumOpening=false;
+  pendingPremiumOpeningTimer=null;
+  if(pendingPremiumInvoice)toast('Telegram не показал окно оплаты. Нажми «Премиум-кейс» ещё раз — попробуем открыть тот же счёт.');
+ },10000);
+}
 async function openPremiumCase(){
  if(caseBusy){
   if(pendingPremiumInvoice&&pendingPremiumHandler&&typeof tg?.openInvoice==='function'){
-   if(pendingPremiumOpening){toast('Окно оплаты уже запрошено. Подожди его открытия или закрой его в Telegram.');return;}
+   if(pendingPremiumOpening){toast('Запрос уже отправлен. Если окно не появится, подожди 10 секунд и нажми ещё раз.');return;}
+   const link=String(pendingPremiumInvoice.invoiceLink||'');
+   if(!/^https:\/\/t\.me\/(?:\$|invoice\/)/i.test(link)){toast('Telegram вернул некорректную ссылку счёта. Создай счёт заново.');return;}
    pendingPremiumOpening=true;
-   try{tg.openInvoice(pendingPremiumInvoice.invoiceLink,pendingPremiumHandler);toast('Открываем окно оплаты Telegram…');}
-   catch(e){
+   try{
+    tg.openInvoice(link,pendingPremiumHandler);
+    armPremiumOpeningWatchdog();
+    toast('Открываем окно оплаты Telegram…');
+   }catch(e){
     if(e?.message==='WebAppInvoiceOpened'){
-     pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;caseBusy=false;renderCases();
-     premiumDebug('Telegram отклонил старый счёт как уже открытый. Счёт сброшен. Закрой это сообщение и нажми «Премиум-кейс» заново — игра создаст новый счёт. Не оплачивай старый счёт.');
-    }else{pendingPremiumOpening=false;premiumDebug('Ошибка openInvoice: '+(e?.name||'Error')+': '+(e?.message||String(e)));}
+     pendingPremiumOpening=true;
+     armPremiumOpeningWatchdog();
+     toast('Этот счёт уже открыт в Telegram. Закрой окно оплаты или подожди его ответа.');
+    }else{
+     pendingPremiumOpening=false;resetPremiumOpeningWatchdog();
+     premiumDebug('Ошибка openInvoice: '+(e?.name||'Error')+': '+(e?.message||String(e)));
+    }
    }
   }
   return;
@@ -771,8 +791,10 @@ async function openPremiumCase(){
  caseBusy=true;const btn=$('premiumCaseOpen');if(btn){btn.disabled=true;btn.textContent='СОЗДАЁМ СЧЁТ...';}
  try{
   const invoice=await premiumApi('/api/premium/create-invoice');
+  if(!invoice.invoiceLink||!/^https:\/\/t\.me\/(?:\$|invoice\/)/i.test(invoice.invoiceLink))throw new Error('Telegram вернул некорректную ссылку счёта.');
   pendingPremiumInvoice=invoice;
   pendingPremiumHandler=async status=>{
+   resetPremiumOpeningWatchdog();
    pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;
    $('premiumDebugPanel')?.remove();
    if(status!=='paid'){toast(status==='cancelled'?'Оплата отменена.':'Платёж не завершён.');caseBusy=false;renderCases();return;}
@@ -790,7 +812,7 @@ async function openPremiumCase(){
   };
   if(btn){btn.disabled=false;btn.textContent='СЧЁТ ГОТОВ — НАЖМИ, ЧТОБЫ ОПЛАТИТЬ';}
   toast('Счёт готов. Нажми кнопку ещё раз для открытия окна Telegram.');
- }catch(e){pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;premiumDebug('Не удалось создать счёт: '+(e?.message||String(e)));caseBusy=false;renderCases();}
+ }catch(e){resetPremiumOpeningWatchdog();pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;premiumDebug('Не удалось создать счёт: '+(e?.message||String(e)));caseBusy=false;renderCases();}
 }
 async function refreshPremiumSetupStatus(){
   if(Number(tg?.initDataUnsafe?.user?.id)!==7895631172)return;
