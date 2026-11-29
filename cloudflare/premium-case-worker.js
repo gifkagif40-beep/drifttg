@@ -1,0 +1,112 @@
+const AUTH_API = "https://winter-race-api.gifkagif40.workers.dev";
+const ADMIN_ID = "7895631172";
+const WEBHOOK_PATH = "/telegram-webhook";
+const CASE_PRICE = 25;
+const CARS = [
+  { index: 150, name: "Ferrari SF-24", weight: 5 },
+  { index: 151, name: "Subaru Impreza WRX STI Colin McRae", weight: 15 },
+  { index: 152, name: "Mitsubishi Lancer Evolution IX Tommi Makinen", weight: 15 },
+  { index: 153, name: "Nissan Silvia S15 Goichi", weight: 25 },
+  { index: 154, name: "Nissan 370Z Tsargradtsev", weight: 40 }
+];
+const ORIGINS = new Set(["https://gifkagif40-beep.github.io", "https://winter-race-new.pages.dev"]);
+const response = (data, status = 200, origin = "") => new Response(JSON.stringify(data), {
+  status, headers: { "content-type": "application/json; charset=utf-8",
+    "access-control-allow-origin": ORIGINS.has(origin) ? origin : "https://winter-race-new.pages.dev",
+    "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type",
+    "cache-control": "no-store", vary: "Origin" }
+});
+async function authenticate(body) {
+  const initData = String(body.initData || "");
+  if (!initData || initData.length > 8192) return null;
+  const r = await fetch(AUTH_API + "/api/state", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData }) });
+  if (!r.ok) return null;
+  const j = await r.json().catch(() => null);
+  return j?.ok && j?.state?.telegramId ? String(j.state.telegramId) : null;
+}
+async function bot(env, method, payload) {
+  if (!env.BOT_TOKEN) throw new Error("BOT_TOKEN secret is not configured");
+  const r = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/" + method, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw new Error(j.description || "Telegram Bot API error");
+  return j.result;
+}
+function chooseCar() {
+  const value = crypto.getRandomValues(new Uint32Array(1))[0] % 100;
+  let cursor = 0;
+  for (const car of CARS) { cursor += car.weight; if (value < cursor) return car; }
+  return CARS[CARS.length - 1];
+}
+async function webhook(request, env) {
+  if (!env.WEBHOOK_SECRET || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET) return new Response("Forbidden", { status: 403 });
+  const update = await request.json().catch(() => null);
+  if (!update) return new Response("Bad Request", { status: 400 });
+  if (update.pre_checkout_query) {
+    const q = update.pre_checkout_query;
+    const row = await env.DB.prepare("SELECT telegram_id, stars, status FROM premium_case_payments WHERE payload=?").bind(q.invoice_payload).first();
+    const ok = !!row && row.status === "pending" && row.telegram_id === String(q.from.id) && row.stars === CASE_PRICE && q.currency === "XTR" && q.total_amount === CASE_PRICE;
+    await bot(env, "answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok, ...(ok ? {} : { error_message: "Счёт недействителен или уже использован. Попробуйте открыть кейс заново." }) });
+    return new Response("OK");
+  }
+  const payment = update.message?.successful_payment;
+  if (payment) {
+    const payload = payment.invoice_payload;
+    const row = await env.DB.prepare("SELECT telegram_id, stars, status FROM premium_case_payments WHERE payload=?").bind(payload).first();
+    if (!row || row.status !== "pending" || row.telegram_id !== String(update.message.from.id) || payment.currency !== "XTR" || payment.total_amount !== CASE_PRICE) return new Response("Ignored");
+    const car = chooseCar();
+    const result = await env.DB.prepare("UPDATE premium_case_payments SET status='paid', telegram_charge_id=?, car_index=?, paid_at=CURRENT_TIMESTAMP WHERE payload=? AND status='pending'")
+      .bind(payment.telegram_payment_charge_id, car.index, payload).run();
+    if (!result.meta?.changes) return new Response("Already processed");
+    const player = await env.DB.prepare("SELECT owned_json FROM players WHERE telegram_id=?").bind(row.telegram_id).first();
+    if (!player) return new Response("Player not found", { status: 500 });
+    let owned = [];
+    try { owned = JSON.parse(player.owned_json || "[0]"); } catch {}
+    if (!Array.isArray(owned)) owned = [0];
+    if (!owned.includes(car.index)) owned.push(car.index);
+    await env.DB.prepare("UPDATE players SET owned_json=?, updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?")
+      .bind(JSON.stringify(owned), row.telegram_id).run();
+    return new Response("OK");
+  }
+  return new Response("OK");
+}
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url), origin = request.headers.get("Origin") || "";
+    if (url.pathname === WEBHOOK_PATH && request.method === "POST") return webhook(request, env);
+    if (origin && !ORIGINS.has(origin)) return response({ ok: false, error: "Origin not allowed" }, 403, origin);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
+      "access-control-allow-origin": ORIGINS.has(origin) ? origin : "https://winter-race-new.pages.dev",
+      "access-control-allow-methods": "POST, OPTIONS", "access-control-allow-headers": "content-type", vary: "Origin" } });
+    if (request.method !== "POST") return response({ ok: false, error: "Method not allowed" }, 405, origin);
+    const body = await request.json().catch(() => ({}));
+    const telegramId = await authenticate(body);
+    if (!telegramId) return response({ ok: false, error: "Открой игру через Telegram и попробуй снова." }, 401, origin);
+    if (url.pathname === "/api/premium/create-invoice") {
+      const payload = "wr_premium_" + crypto.randomUUID();
+      await env.DB.prepare("INSERT INTO premium_case_payments (payload, telegram_id, stars, status) VALUES (?, ?, ?, 'pending')")
+        .bind(payload, telegramId, CASE_PRICE).run();
+      try {
+        const link = await bot(env, "createInvoiceLink", {
+          title: "Премиум-кейс WINTER RACE", description: "Один случайный автомобиль из премиум-коллекции.",
+          payload, currency: "XTR", prices: [{ label: "Премиум-кейс", amount: CASE_PRICE }]
+        });
+        return response({ ok: true, invoiceLink: link }, 200, origin);
+      } catch (e) {
+        await env.DB.prepare("DELETE FROM premium_case_payments WHERE payload=? AND status='pending'").bind(payload).run();
+        return response({ ok: false, error: e.message }, 502, origin);
+      }
+    }
+    if (url.pathname === "/api/premium/setup-webhook") {
+      if (telegramId !== ADMIN_ID) return response({ ok: false, error: "Недостаточно прав." }, 403, origin);
+      if (!env.BOT_TOKEN || !env.WEBHOOK_SECRET) return response({ ok: false, error: "Сначала добавь BOT_TOKEN и WEBHOOK_SECRET в секреты Worker." }, 503, origin);
+      const current = await bot(env, "getWebhookInfo", {});
+      const expected = new URL(WEBHOOK_PATH, url.origin).toString();
+      if (current.url && current.url !== expected) return response({ ok: false, error: "У бота уже настроен другой webhook. Не менял его, чтобы не сломать существующие функции. Нужна интеграция с текущим обработчиком." }, 409, origin);
+      await bot(env, "setWebhook", { url: expected, secret_token: env.WEBHOOK_SECRET, allowed_updates: ["message", "pre_checkout_query"], drop_pending_updates: false });
+      return response({ ok: true, webhook: expected }, 200, origin);
+    }
+    return response({ ok: false, error: "Not found" }, 404, origin);
+  }
+};
