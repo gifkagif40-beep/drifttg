@@ -87,6 +87,23 @@ async function webhook(request, env) {
     await bot(env, "answerPreCheckoutQuery", { pre_checkout_query_id: q.id, ok, ...(ok ? {} : { error_message: "Счёт недействителен или уже использован. Попробуйте открыть кейс заново." }) });
     return new Response("OK");
   }
+  const incoming = update.message;
+  const startMatch = String(incoming?.text || "").match(/^\/start(?:@\\w+)?\\s+drag_([a-f0-9-]{8,40})/i);
+  if (startMatch) {
+    const roomId = startMatch[1];
+    const room = await env.DB.prepare("SELECT creator_id, stake, status FROM drag_races WHERE id=?").bind(roomId).first().catch(() => null);
+    if (!room || room.status !== "waiting" || room.creator_id === String(incoming.from.id)) {
+      await bot(env, "sendMessage", { chat_id: incoming.chat.id, text: "Это приглашение уже недействительно или создано тобой. Попроси друга отправить новое." });
+      return new Response("OK");
+    }
+    const appUrl = "https://gifkagif40-beep.github.io/drifttg/?drag=" + encodeURIComponent(roomId);
+    await bot(env, "sendMessage", {
+      chat_id: incoming.chat.id,
+      text: "🏁 Тебя вызывают на дрег-заезд в WINTER RACE!\\nСтавка: " + Number(room.stake).toLocaleString("ru-RU") + " монет. Прими вызов, чтобы начать гонку.",
+      reply_markup: { inline_keyboard: [[{ text: "🏎 ПРИНЯТЬ ВЫЗОВ", web_app: { url: appUrl } }]] }
+    });
+    return new Response("OK");
+  }
   const payment = update.message?.successful_payment;
   if (payment) {
     const payload = payment.invoice_payload;
@@ -149,6 +166,72 @@ export default {
     const auth = await authenticate(body, env);
     const telegramId = auth.id;
     if (!telegramId) return response({ ok: false, error: "Открой игру через Telegram и попробуй снова." }, 401, origin);
+    if (url.pathname.startsWith("/api/drag/")) {
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS drag_races (id TEXT PRIMARY KEY, creator_id TEXT NOT NULL, opponent_id TEXT, stake INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'waiting', creator_gas_ms INTEGER NOT NULL DEFAULT 0, creator_gas_since INTEGER, opponent_gas_ms INTEGER NOT NULL DEFAULT 0, opponent_gas_since INTEGER, winner_id TEXT, created_at INTEGER NOT NULL, started_at INTEGER)").run();
+      if (url.pathname === "/api/drag/create") {
+        const stake = Math.floor(Number(body.stake));
+        if (!Number.isInteger(stake) || stake < 1000 || stake > 500000) return response({ok:false,error:"Ставка должна быть от 1 000 до 500 000 монет."},400,origin);
+        const player = await env.DB.prepare("SELECT balance FROM players WHERE telegram_id=?").bind(telegramId).first();
+        if (!player || Number(player.balance) < stake) return response({ok:false,error:"Не хватает монет для такой ставки."},400,origin);
+        const roomId = crypto.randomUUID().replace(/-/g,"").slice(0,16);
+        await env.DB.prepare("INSERT INTO drag_races(id,creator_id,stake,status,created_at) VALUES(?,?,?,'waiting',?)").bind(roomId,telegramId,stake,Date.now()).run();
+        return response({ok:true,roomId,shareUrl:"https://t.me/Worldanarchybot?start=drag_"+roomId,stake},200,origin);
+      }
+      if (url.pathname === "/api/drag/join") {
+        const roomId=String(body.roomId||"").replace(/[^a-f0-9-]/gi,"").slice(0,40);
+        const room=await env.DB.prepare("SELECT * FROM drag_races WHERE id=?").bind(roomId).first();
+        if(!room||room.status!=="waiting")return response({ok:false,error:"Приглашение уже недействительно или заезд начался."},409,origin);
+        if(room.creator_id===telegramId)return response({ok:false,error:"Нельзя принять собственное приглашение."},400,origin);
+        const now=Date.now();
+        const lock=await env.DB.prepare("UPDATE drag_races SET status='joining',opponent_id=? WHERE id=? AND status='waiting'").bind(telegramId,roomId).run();
+        if(!lock.meta.changes)return response({ok:false,error:"Другой игрок уже принимает этот вызов."},409,origin);
+        const a=await env.DB.prepare("UPDATE players SET balance=balance-?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=? AND balance>=?").bind(room.stake,room.creator_id,room.stake).run();
+        if(!a.meta.changes){await env.DB.prepare("UPDATE drag_races SET status='waiting',opponent_id=NULL WHERE id=? AND status='joining'").bind(roomId).run();return response({ok:false,error:"У создателя уже недостаточно монет для ставки."},409,origin);}
+        const b=await env.DB.prepare("UPDATE players SET balance=balance-?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=? AND balance>=?").bind(room.stake,telegramId,room.stake).run();
+        if(!b.meta.changes){await env.DB.prepare("UPDATE players SET balance=balance+? WHERE telegram_id=?").bind(room.stake,room.creator_id).run();await env.DB.prepare("UPDATE drag_races SET status='waiting',opponent_id=NULL WHERE id=? AND status='joining'").bind(roomId).run();return response({ok:false,error:"У тебя недостаточно монет для этой ставки."},409,origin);}
+        await env.DB.prepare("UPDATE drag_races SET status='racing',started_at=? WHERE id=? AND status='joining'").bind(now,roomId).run();
+        return response({ok:true,roomId,stake:Number(room.stake),status:"racing"},200,origin);
+      }
+      if (url.pathname === "/api/drag/gas") {
+        const roomId=String(body.roomId||"");
+        const room=await env.DB.prepare("SELECT * FROM drag_races WHERE id=? AND status='racing'").bind(roomId).first();
+        if(!room)return response({ok:false,error:"Заезд не найден или уже завершён."},404,origin);
+        const creator=room.creator_id===telegramId,opponent=room.opponent_id===telegramId;
+        if(!creator&&!opponent)return response({ok:false,error:"Ты не участник этого заезда."},403,origin);
+        const msCol=creator?"creator_gas_ms":"opponent_gas_ms",sinceCol=creator?"creator_gas_since":"opponent_gas_since",now=Date.now();
+        if(body.pressed===true) await env.DB.prepare("UPDATE drag_races SET "+sinceCol+"=COALESCE("+sinceCol+",?) WHERE id=? AND status='racing'").bind(now,roomId).run();
+        else await env.DB.prepare("UPDATE drag_races SET "+msCol+"="+msCol+"+CASE WHEN "+sinceCol+" IS NULL THEN 0 ELSE MAX(0,?-"+sinceCol+") END,"+sinceCol+"=NULL WHERE id=? AND status='racing'").bind(now,roomId).run();
+        return response({ok:true},200,origin);
+      }
+      if (url.pathname === "/api/drag/state") {
+        const roomId=String(body.roomId||"");
+        let room=await env.DB.prepare("SELECT * FROM drag_races WHERE id=?").bind(roomId).first();
+        if(!room)return response({ok:false,error:"Заезд не найден."},404,origin);
+        const creator=room.creator_id===telegramId,opponent=room.opponent_id===telegramId;
+        if(!creator&&!opponent)return response({ok:false,error:"Ты не участник этого заезда."},403,origin);
+        const now=Date.now();
+        const gas=(sum,since)=>Number(sum||0)+(since?Math.max(0,now-Number(since)):0);
+        const c=gas(room.creator_gas_ms,room.creator_gas_since),o=gas(room.opponent_gas_ms,room.opponent_gas_since);
+        if(room.status==="racing"&&(c>=5000||o>=5000)){
+          const cFinish=c>=5000?now-(c-5000):Infinity,oFinish=o>=5000?now-(o-5000):Infinity;
+          const winner=cFinish===oFinish?null:(cFinish<oFinish?room.creator_id:room.opponent_id);
+          const settled=await env.DB.prepare("UPDATE drag_races SET status='finished',winner_id=? WHERE id=? AND status='racing'").bind(winner,roomId).run();
+          if(settled.meta.changes){
+            if(winner)await env.DB.prepare("UPDATE players SET balance=balance+?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(Number(room.stake)*2,winner).run();
+            else await env.DB.batch([env.DB.prepare("UPDATE players SET balance=balance+?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(room.stake,room.creator_id),env.DB.prepare("UPDATE players SET balance=balance+?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(room.stake,room.opponent_id)]);
+          }
+          room=await env.DB.prepare("SELECT * FROM drag_races WHERE id=?").bind(roomId).first();
+        }
+        const myGas=creator?c:o,otherGas=creator?o:c;
+        return response({ok:true,roomId,status:room.status,stake:Number(room.stake),isCreator:creator,myGasMs:Math.min(5000,myGas),opponentGasMs:Math.min(5000,otherGas),winnerId:room.winner_id||null,won:room.winner_id===telegramId,draw:room.status==="finished"&&!room.winner_id},200,origin);
+      }
+      if (url.pathname === "/api/drag/cancel") {
+        const roomId=String(body.roomId||"");
+        const r=await env.DB.prepare("UPDATE drag_races SET status='cancelled' WHERE id=? AND creator_id=? AND status='waiting'").bind(roomId,telegramId).run();
+        if(!r.meta.changes)return response({ok:false,error:"Нельзя отменить этот заезд."},409,origin);
+        return response({ok:true},200,origin);
+      }
+    }
     if(url.pathname.startsWith("/api/battle-pass/")){
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS battle_pass (telegram_id TEXT PRIMARY KEY,xp_total INTEGER NOT NULL DEFAULT 0,daily_xp INTEGER NOT NULL DEFAULT 0,daily_date TEXT,premium INTEGER NOT NULL DEFAULT 0,claimed_free_json TEXT NOT NULL DEFAULT '[]',claimed_vip_json TEXT NOT NULL DEFAULT '[]')").run();
       await env.DB.prepare("INSERT OR IGNORE INTO battle_pass(telegram_id) VALUES(?)").bind(telegramId).run();
