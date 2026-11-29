@@ -18,14 +18,14 @@ async function hmac(key,data){
 }
 const hex=b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function verifyInitData(raw, env) {
- if (!raw || raw.length > 8192) return null;
- try {
-  const r = await fetch("https://winter-race-premium.gifkagif40.workers.dev/internal/verify", {
-   method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData: raw })
-  });
-  const j = await r.json().catch(() => ({}));
-  return r.ok && j.ok && j.user && j.user.id ? j.user : null;
- } catch { return null; }
+  if (!raw || raw.length > 8192) return { user: null, reason: raw ? "INIT_DATA_TOO_LONG" : "EMPTY_INIT_DATA" };
+  try {
+   const r = await fetch("https://winter-race-premium.gifkagif40.workers.dev/internal/verify", {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ initData: raw })
+   });
+   const j = await r.json().catch(() => ({}));
+   return r.ok && j.ok && j.user && j.user.id ? { user: j.user, reason: "OK" } : { user: null, reason: j.reason || "PREMIUM_VERIFY_REJECTED", fields: j.fields, hasSignature: j.hasSignature, authDatePresent: j.authDatePresent, userPresent: j.userPresent };
+  } catch { return { user: null, reason: "PREMIUM_WORKER_UNREACHABLE" }; }
 }
 async function getPlayer(db,user){
  const id=String(user.id),username=String(user.username||"");
