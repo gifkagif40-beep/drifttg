@@ -447,7 +447,7 @@ function carSVG(color,index=0){
  const graphics=p.graphicStyle===0?`<path d="M${L+4} 48h3v34h-3z M${R-7} 48h3v34h-3z" fill="#fff" opacity=".22"/>`:p.graphicStyle===1?`<path d="M${L+3} 88h5v22h-5z M${R-8} 88h5v22h-5z" fill="#111" opacity=".22"/>`:p.graphicStyle===2?`<path d="M${L+5} 31h3v19h-3z M${R-8} 31h3v19h-3z" fill="#fff" opacity=".3"/>`:p.graphicStyle===3?`<path d="M${L+4} 116h${w-8}v2h-${w-8}z" fill="#fff" opacity=".3"/>`:p.graphicStyle===4?`<path d="M48 13v20h2v-20z M48 113v22h2v-22z" fill="#fff" opacity=".28"/>`:p.graphicStyle===5?`<path d="M${L+5} 54l5 8-5 8z M${R-5} 54l-5 8 5 8z" fill="#fff" opacity=".24"/>`:'';
  const roofDetail=p.roofStyle===0?`<path d="M${rl+5} 76h${r-10}v2h-${r-10}z" fill="#7fa3bb" opacity=".6"/>`:p.roofStyle===1?`<path d="M48 62v${Math.max(10,cb-67)}" stroke="#8299a8" stroke-width="1"/>`:p.roofStyle===2?`<path d="M${rl+5} 82h${r-10}v3h-${r-10}z" fill="#111" opacity=".4"/>`:p.roofStyle===3?`<path d="M${rl+5} 91h${r-10}v2h-${r-10}z" fill="#a9c5d5" opacity=".45"/>`:'';
  const roofGlass=p.roofGlass?'<path d="M33 87h30v18H33z" fill="#414b56" stroke="#111" stroke-width="2"/>':'';
- return `<svg viewBox="0 0 96 154" width="100%" height="130" role="img" aria-label="${name}, пиксельная модель сверху" style="max-width:130px;image-rendering:pixelated"><g transform="rotate(180 48 77)"><g transform="translate(48 77) scale(1.62 .72) translate(-48 -77)" shape-rendering="crispEdges">
+ return `<svg viewBox="0 0 96 154" width="96" height="154" role="img" aria-label="${name}, пиксельная модель сверху" style="max-width:130px;image-rendering:pixelated"><g transform="rotate(180 48 77)"><g transform="translate(48 77) scale(1.62 .72) translate(-48 -77)" shape-rendering="crispEdges">
  <path d="M${L-2} 31h2v25h-2z M${R} 31h2v25h-2z M${L-2} 101h2v25h-2z M${R} 101h2v25h-2z" fill="#555" stroke="#090909" stroke-width=".7"/>
  ${wing}${wheels}<path d="${body}" fill="${color}" stroke="#080808" stroke-width="1.5" stroke-linejoin="round"/>
  ${fenders}${hood}${hoodDetails}${stripe}${graphics}${glass}${roofDetail}${roofGlass}${mirrors}${vents}${skirt}
@@ -587,24 +587,28 @@ function resize(){
 }
 window.addEventListener('resize',()=>{if($('game').classList.contains('active'))resize()});
 const input={left:false,right:false,gas:false,brake:false};
+const heldPointers={left:new Set(),right:new Set(),gas:new Set(),brake:new Set()};
+function releasePointer(pointerId){
+ Object.keys(heldPointers).forEach(key=>{
+  heldPointers[key].delete(pointerId);
+  input[key]=heldPointers[key].size>0;
+ });
+}
 document.querySelectorAll('[data-control]').forEach(btn=>{
  const key=btn.dataset.control;
- const down=e=>{if(e.cancelable)e.preventDefault();input[key]=true;};
- const up=e=>{if(e.cancelable)e.preventDefault();input[key]=false;};
- // Keep the control active for the whole press. Do not clear it on pointerleave:
- // Telegram can emit pointerleave immediately after a touch begins.
- btn.addEventListener('pointerdown',e=>{down(e);try{btn.setPointerCapture(e.pointerId)}catch(_){}});
- btn.addEventListener('pointerup',up);
- btn.addEventListener('pointercancel',up);
- btn.addEventListener('lostpointercapture',up);
- if (!window.PointerEvent) {
-   btn.addEventListener('touchstart',down,{passive:false});
-   btn.addEventListener('touchend',up,{passive:false});
-   btn.addEventListener('touchcancel',up,{passive:false});
- }
- window.addEventListener('pointerup',up);
- window.addEventListener('pointercancel',up);
- window.addEventListener('blur',()=>{input[key]=false});
+ btn.addEventListener('pointerdown',e=>{
+  if(e.cancelable)e.preventDefault();
+  heldPointers[key].add(e.pointerId);
+  input[key]=true;
+  try{btn.setPointerCapture(e.pointerId)}catch(_){}
+ });
+});
+// Releasing one finger must not cancel another finger still holding a pedal.
+window.addEventListener('pointerup',e=>releasePointer(e.pointerId));
+window.addEventListener('pointercancel',e=>releasePointer(e.pointerId));
+window.addEventListener('blur',()=>{
+ Object.keys(heldPointers).forEach(key=>heldPointers[key].clear());
+ Object.keys(input).forEach(key=>input[key]=false);
 });
 window.addEventListener('keydown',e=>{
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
