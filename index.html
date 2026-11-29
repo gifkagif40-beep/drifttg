@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171a36">
-<title>DRIFT CITY — Telegram Mini App</title>
+<title>WINTER RACE — Telegram Mini App</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#0b0d1a;--panel:#171a2d;--muted:#969bb8;--lime:#8b9cff;--orange:#b28aff;--blue:#667cff;--violet:#a879ff}
@@ -68,7 +68,7 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 .chance-row{display:flex;gap:7px;margin:8px 0 13px}.chance-row button{flex:1;background:#334553;padding:11px 5px;border-radius:9px;font-weight:900}.chance-row button.active{background:var(--lime);color:#17200e}
 #upgradeResult{min-height:24px;margin:12px 0;color:var(--lime);font-weight:900;text-align:center}
 
-/* DRIFT CITY — clean blue/violet visual refresh */
+/* WINTER RACE — clean blue/violet visual refresh */
 #app{background:radial-gradient(ellipse at 50% 12%,#25234a 0,#12152b 42%,#0b0d1a 82%)}
 .logo b{color:#9ba8ff}
 .coins{background:linear-gradient(135deg,#25294b,#30234c);border:1px solid #55558b;box-shadow:0 5px 18px #05061166}
@@ -164,10 +164,10 @@ button:active{filter:brightness(1.2)}
 </head>
 <body>
 <div id="app">
-<header><div class="logo">DRIFT<b>CITY</b></div><div style="display:flex;align-items:center;pointer-events:auto"><button id="musicToggle" aria-pressed="false">♫ МУЗЫКА ВЫКЛ</button><div class="coins">🪙 <span id="coins">1200</span></div></div></header>
+<header><div class="logo">WINTER<b>RACE</b></div><div style="display:flex;align-items:center;pointer-events:auto"><button id="musicToggle" aria-pressed="false">♫ МУЗЫКА ВЫКЛ</button><div class="coins">🪙 <span id="coins">1200</span></div></div></header>
 <section id="home" class="screen active">
   <div class="kicker">ISOMETRIC STREET RACING</div>
-  <h1>DRIFT<br><span style="color:var(--lime)">CITY</span></h1>
+  <h1>WINTER<br><span style="color:var(--lime)">RACE</span></h1>
   <svg class="car-preview" viewBox="0 0 220 120" aria-label="Изометрическая машина">
     <ellipse cx="112" cy="94" rx="83" ry="15" fill="#0008"/>
     <path d="M32 63 91 28 185 50 125 88Z" fill="#c8ff4d"/><path d="M91 28 126 41 185 50 150 29Z" fill="#efffb7"/><path d="M32 63 91 28 91 43 32 78Z" fill="#83ad28"/>
@@ -196,7 +196,7 @@ button:active{filter:brightness(1.2)}
   <h2 class="section-title">ТВОЙ ГАРАЖ</h2><div class="muted">Выбери машину для следующего заезда.</div>
   <div class="cars" id="cars"></div><div class="garage-nav"><button id="garagePrev">◀</button><span class="garage-count" id="garageCount">0 / 0</span><button id="garageNext">▶</button></div><button class="secondary back" id="backHome">← НАЗАД</button>
 </section>
-<section id="cases" class="screen" style="padding:88px 18px 22px;overflow:auto;touch-action:pan-y"><h2 class="section-title">КЕЙСЫ</h2><div class="muted">150 реальных моделей. Открывай кейсы и собирай коллекцию.</div><div id="caseList" style="display:grid;gap:12px;margin:18px 0"></div><div id="caseDrop" style="text-align:center;min-height:32px;font-weight:900;color:var(--lime);margin:10px 0"></div><button class="secondary" id="casesBack">← НАЗАД</button></section><section id="album" class="screen"><h2 class="section-title">АЛЬБОМ МАШИН</h2><div class="muted">Все 150 машин, которые могут выпасть из кейсов. Зелёным отмечены уже полученные.</div><div id="albumCars"></div><button class="secondary" id="albumBack">← НАЗАД</button></section><div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">DRIFT!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
+<section id="cases" class="screen" style="padding:88px 18px 22px;overflow:auto;touch-action:pan-y"><h2 class="section-title">КЕЙСЫ</h2><div class="muted">150 реальных моделей. Открывай кейсы и собирай коллекцию.</div><div id="caseList" style="display:grid;gap:12px;margin:18px 0"></div><div id="caseDrop" style="text-align:center;min-height:32px;font-weight:900;color:var(--lime);margin:10px 0"></div><button class="secondary" id="casesBack">← НАЗАД</button></section><section id="album" class="screen"><h2 class="section-title">АЛЬБОМ МАШИН</h2><div class="muted">Все 150 машин, которые могут выпасть из кейсов. Зелёным отмечены уже полученные.</div><div id="albumCars"></div><button class="secondary" id="albumBack">← НАЗАД</button></section><div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">WINTER RACE!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
 <div id="toast"></div><div id="sellConfirm" role="dialog" aria-modal="true" aria-labelledby="sellConfirmTitle"><div class="sell-dialog"><h3 id="sellConfirmTitle">Продать машину?</h3><p id="sellConfirmText">Ты точно хочешь продать эту машину государству?</p><div class="sell-price" id="sellConfirmPrice"></div><div class="sell-dialog-actions"><button class="sell-no" id="sellCancel">ОТМЕНА</button><button class="sell-yes" id="sellAccept">ПРОДАТЬ</button></div></div></div>
 </div>
 <script>
