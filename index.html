@@ -256,7 +256,7 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
   <div class="hud">
     <div class="hudbox"><div class="hudlabel">SCORE</div><div class="hudvalue" id="score">0</div></div>
     <div class="hudbox"><div class="hudlabel">SPEED</div><div class="hudvalue"><span id="speed">0</span><small style="font-size:10px"> KM/H</small></div></div>
-    <div style="display:flex;gap:7px;pointer-events:auto"><button id="exitRace" class="secondary" style="padding:10px 12px;font-size:11px">В МЕНЮ</button><button id="pause">Ⅱ</button></div>
+    <div style="display:flex;gap:7px;pointer-events:auto"><button id="exitRace" class="secondary" style="padding:10px 12px;font-size:11px">ЗАВЕРШИТЬ</button><button id="pause">Ⅱ</button></div>
   </div>
   <div class="controls">
     <div class="steer"><button class="ctrl" data-control="left">◀</button><button class="ctrl" data-control="right">▶</button></div>
@@ -345,7 +345,7 @@ $('albumBack').addEventListener('click',()=>showScreen('home'));
 $('garagePrev').addEventListener('click',()=>moveGarage(-1));
 $('garageNext').addEventListener('click',()=>moveGarage(1));
 $('upgradeBack').addEventListener('click',()=>showScreen('home'));
-$('exitRace').addEventListener('click',()=>{running=false;paused=false;cancelAnimationFrame(raf);showScreen('home');});
+$('exitRace').addEventListener('click',()=>{if(running){paused=false;endGame();}});
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function renderRank(list,kind){
  if(!Array.isArray(list)||!list.length)return '<div class="rank-empty">Пока нет игроков в рейтинге.</div>';
@@ -1073,8 +1073,9 @@ function update(dt){
  if(raceMode==='traffic')updateTraffic(dt);
  if(!running)return;
  const slip=Math.abs(sideX)+Math.abs(sideY);
- if(raceMode==='drift'&&speed>55&&slip>18&&steer!==0){
-   car.score+=Math.floor(slip*dt*spec.speed);car.drift+=dt;
+ if(raceMode==='drift'&&speed>35&&slip>8&&steer!==0){
+   // Keep fractional points between frames; flooring each frame erased most drift scoring.
+   car.score+=slip*dt*spec.speed;car.drift+=dt;
    if(Math.random()<.45)particles.push({x:car.x,y:car.y,a:Math.random()*6.28,life:.45});
  }else car.drift=Math.max(0,car.drift-dt*1.5);
  particles.forEach(p=>p.life-=dt);particles=particles.filter(p=>p.life>0);
@@ -1113,22 +1114,15 @@ async function renderBattlePass(){
 async function claimPassReward(level,track){try{const r=await premiumApi("/api/battle-pass/claim",{level,track});await api("/api/state");toast(r.reward.carIndex!==undefined?"Получена машина: "+(r.reward.name||cars[r.reward.carIndex]?.name||"эксклюзив")+"!":"Получено +"+r.reward.coins+" монет");renderBattlePass();}catch(e){toast(e.message);}}
 async function buyBattlePassVip(){const b=$("passBuyVip");b.disabled=true;try{const r=await premiumApi("/api/battle-pass/send-invoice");toast("Счёт на 150 ⭐ отправлен в личный чат с ботом. Оплати его там.");let n=0;const t=setInterval(async()=>{n++;try{const x=await premiumApi("/api/battle-pass/payment-status",{payload:r.payload});if(x.paid){clearInterval(t);renderBattlePass();toast("VIP-пропуск активирован!");}}catch(e){}if(n>180){clearInterval(t);b.disabled=false;}},2000);}catch(e){toast(e.message);b.disabled=false;}}
 async function endGame(){
- running=false;cancelAnimationFrame(raf);
+ if(!running)return;
+ running=false;paused=false;cancelAnimationFrame(raf);
  const finalScore=Math.max(0,Math.floor(car.score));
  $('finalScore').textContent=finalScore+(raceMode==='traffic'?' обгонов/очков':' pts');
- let raceResult=null,passResult=null,raceError=null,passError=null;
- try{raceResult=await api('/api/race/finish',{token:raceToken,score:finalScore,mode:raceMode});}catch(e){raceError=e.message;}
+ try{
+   const result=await api('/api/race/finish',{token:raceToken,score:finalScore,mode:raceMode});
+   toast('Заезд сохранён: +'+result.reward+' 🪙'+(raceMode==='traffic'?'':' · батл-пасс +'+(Number(result.passGain)||0)+' XP'));
+ }catch(e){toast('Не удалось сохранить заезд: '+e.message);}
  raceToken=null;
- // Battle-pass XP is credited independently: a race-save/API error must not silently cancel it.
- try{passResult=await premiumApi('/api/battle-pass/credit',{score:finalScore,mode:raceMode});}catch(e){passError=e.message;}
- if(raceResult&&passResult){
-   const gained=Number(passResult.passGain)||0;
-   toast('Заезд завершён: +'+raceResult.reward+' 🪙'+(raceMode==='traffic'?'':' · батл-пасс +'+gained+' XP'));
- }else if(passResult){
-   toast('Батл-пасс: +'+(Number(passResult.passGain)||0)+' XP. '+(raceError?'Награда за заезд не начислена: '+raceError:''));
- }else if(passError){
-   toast('Очки не синхронизированы с батл-пассом: '+passError);
- }else if(raceError){toast(raceError);}
  $('result').classList.add('show');
 }
 $('again').addEventListener('click',()=>{$('result').classList.remove('show');startGame(raceMode)});
