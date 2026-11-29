@@ -108,6 +108,14 @@ async function webhook(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), origin = request.headers.get("Origin") || "";
+    if (url.pathname === "/internal/verify" && request.method === "POST") {
+      const body = await request.json().catch(() => ({}));
+      const telegramId = await authenticate(body, env);
+      if (!telegramId) return response({ ok: false, error: "Telegram authentication failed" }, 401, "");
+      let user = {};
+      try { user = JSON.parse(new URLSearchParams(String(body.initData || "")).get("user") || "{}"); } catch {}
+      return response({ ok: true, user: { id: telegramId, username: String(user.username || "") } }, 200, "");
+    }
     if (url.pathname === WEBHOOK_PATH && request.method === "POST") return webhook(request, env);
     if (origin && !allowedOrigin(origin)) return response({ ok: false, error: "Origin not allowed" }, 403, origin);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: {
