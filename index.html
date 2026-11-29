@@ -50,10 +50,10 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 #sellConfirm{position:absolute;inset:0;z-index:30;background:#05090ddf;display:none;align-items:center;justify-content:center;padding:22px}#sellConfirm.show{display:flex}.sell-dialog{width:100%;max-width:330px;background:#202c37;border:1px solid #536575;border-radius:18px;padding:22px;text-align:center;box-shadow:0 18px 55px #000b}.sell-dialog h3{margin:0 0 9px;font-size:21px}.sell-dialog p{color:#b4c0c9;font-size:13px;line-height:1.5}.sell-dialog .sell-price{font-size:25px;font-weight:1000;color:var(--lime);margin:14px 0}.sell-dialog-actions{display:flex;gap:9px}.sell-dialog-actions button{flex:1;padding:13px 8px;border-radius:10px;font-weight:1000}.sell-yes{background:#ff8b38;color:#25170d}.sell-no{background:#334553}
 @media(min-width:650px){.controls{padding:0 50px}.ctrl{width:76px;height:76px}.pedal{width:76px;height:88px}#albumCars{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-.case-reel{height:94px;overflow:hidden;border:1px solid #536575;border-radius:12px;background:#111a22;margin:12px auto;max-width:310px;position:relative}
-.case-reel:before,.case-reel:after{content:"";position:absolute;left:0;right:0;height:24px;z-index:2;pointer-events:none}.case-reel:before{top:0;background:linear-gradient(#111a22,transparent)}.case-reel:after{bottom:0;background:linear-gradient(transparent,#111a22)}
-.case-reel-track{display:flex;flex-direction:column;align-items:center;animation:caseRoll 1.8s cubic-bezier(.12,.72,.15,1) both}.case-reel-track span{height:42px;display:grid;place-items:center;font-size:13px;font-weight:900;white-space:nowrap}
-@keyframes caseRoll{0%{transform:translateY(-1450px);filter:blur(3px)}75%{filter:blur(1px)}100%{transform:translateY(-730px);filter:blur(0)}}
+.case-reel{height:94px;overflow:hidden;border:1px solid #818bff;border-radius:14px;background:linear-gradient(135deg,#11162c,#21183c);margin:14px auto;max-width:310px;position:relative;box-shadow:0 0 22px #7765ff35,inset 0 0 18px #8c75ff18}
+.case-reel:before,.case-reel:after{content:"";position:absolute;left:0;right:0;height:25px;z-index:2;pointer-events:none}.case-reel:before{top:0;background:linear-gradient(#11162c,transparent)}.case-reel:after{bottom:0;background:linear-gradient(transparent,#11162c)}
+.case-reel-track{display:flex;flex-direction:column;align-items:center;animation:caseRoll 5.4s cubic-bezier(.08,.72,.12,1) both}.case-reel-track span{height:42px;display:grid;place-items:center;font-size:13px;font-weight:900;white-space:nowrap;text-shadow:0 0 10px #9b8cff55}
+@keyframes caseRoll{0%{transform:translateY(-1580px);filter:blur(5px);opacity:.65}12%{filter:blur(2px);opacity:1}72%{filter:blur(1px)}91%{transform:translateY(-1498px)}96%{transform:translateY(-1480px)}100%{transform:translateY(-1486px);filter:blur(0)}}
 .case-win{color:var(--lime);font-size:15px;font-weight:1000;margin:8px}\n#caseDrop svg{display:block;height:180px;max-width:150px;margin:10px auto}
 .garage-actions{display:flex;gap:6px;margin-top:9px}.garage-actions button{flex:1;padding:8px 5px;border-radius:8px;font-size:9px;font-weight:1000;background:#334553}.garage-actions .sell-car{background:#49352c;color:#ffb27b}
 #upgrader{padding:88px 18px 22px;overflow:auto;touch-action:pan-y;text-align:center}
@@ -410,7 +410,7 @@ function renderAlbum(){
  $('albumCars').innerHTML=cars.map((c,i)=>{const has=owned.includes(i);const source=caseTypes.filter(b=>i>=b.from&&i<=b.to).map(b=>b.name.replace(' КЕЙС','')).join(' · ');return `<div class="car-card ${has?'owned-car':''}"><div class="car-art">${carSVG(c.color,i)}</div><div class="car-name">${has?'✓ ': '🔒 '}${c.name}</div><div class="car-meta">${c.rarity} · ${source}</div></div>`;}).join('');
 }
 
-const caseTypes=[{name:'УЛИЧНЫЙ КЕЙС',price:250,from:0,to:74,desc:'Обычные и редкие машины'},{name:'СПОРТ-КЕЙС',price:700,from:45,to:129,desc:'Редкие и эпические модели'},{name:'ЛЕГЕНДАРНЫЙ КЕЙС',price:1600,from:90,to:149,desc:'Шанс на самые редкие суперкары'}];
+const caseTypes=[{name:'УЛИЧНЫЙ КЕЙС',price:1200,from:0,to:74,desc:'Обычные машины · редкие выпадают значительно реже'},{name:'СПОРТ-КЕЙС',price:4500,from:45,to:129,desc:'Редкие модели · эпические — большая редкость'},{name:'ЛЕГЕНДАРНЫЙ КЕЙС',price:12000,from:90,to:149,desc:'Суперкары · легендарные выпадают крайне редко'}];
 function renderCases(){
  $('coins').textContent=money;
  $('caseList').innerHTML=caseTypes.map((b,i)=>`<div class="car-card"><div class="car-name">${b.name}</div><div class="car-meta">${b.desc}</div><div class="card-bottom"><b>${b.price} 🪙</b><button class="primary" data-case="${i}" style="min-width:110px;padding:10px 14px;box-shadow:none">ОТКРЫТЬ</button></div></div>`).join('');
@@ -422,11 +422,11 @@ $('caseList').addEventListener('click',e=>{
  if(money<box.price){toast('Не хватает монет');return;}
  caseBusy=true;document.querySelectorAll('[data-case]').forEach(b=>b.disabled=true);
  money-=box.price;const pool=cars.slice(box.from,box.to+1);
- const weights=pool.map(x=>x.rarity==='ЛЕГЕНДАРНАЯ'?2:x.rarity==='ЭПИЧЕСКАЯ'?5:x.rarity==='РЕДКАЯ'?12:25);
+ const weights=pool.map(x=>x.rarity==='ЛЕГЕНДАРНАЯ'?0.04:x.rarity==='ЭПИЧЕСКАЯ'?0.35:x.rarity==='РЕДКАЯ'?3:100);
  let roll=Math.random()*weights.reduce((a,b)=>a+b,0),pick=0;
  for(let i=0;i<pool.length;i++){roll-=weights[i];if(roll<=0){pick=i;break;}}
  const idx=box.from+pick,won=cars[idx],duplicate=owned.includes(idx);
- const reelNames=Array.from({length:18},(_,i)=>cars[(idx+i*7+Math.floor(Math.random()*cars.length))%cars.length].name);
+ const reelNames=Array.from({length:36},(_,i)=>cars[(idx+i*7+Math.floor(Math.random()*cars.length))%cars.length].name);
  reelNames.push(won.name);
  $('caseDrop').innerHTML='<div class="case-reel"><div class="case-reel-track">'+reelNames.map(n=>'<span>'+n+'</span>').join('')+'</div></div><div class="muted">ОТКРЫВАЕМ КЕЙС...</div>';
  setTimeout(()=>{
@@ -434,7 +434,7 @@ $('caseList').addEventListener('click',e=>{
   else{const refund=Math.floor(box.price*.35);money+=refund;toast('Дубликат! Возврат '+refund+' 🪙');}
   save();renderCases();$('caseDrop').innerHTML='<div class="case-win">'+(duplicate?'ДУБЛИКАТ · ':'ВЫПАЛА МАШИНА! · ')+won.name+'</div><div class="muted">'+won.rarity+'</div>'+carSVG(won.color,won.id??cars.indexOf(won));
   caseBusy=false;document.querySelectorAll('[data-case]').forEach(b=>b.disabled=false);
- },1900);
+ },5600);
 });
 $('cars').addEventListener('click', e=>{
  if(e.target.closest('[data-sell-car],[data-upgrade-car]'))return;
