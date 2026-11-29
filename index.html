@@ -269,7 +269,7 @@ const PREMIUM_API_BASE='https://winter-race-premium.gifkagif40.workers.dev';
 const TRANSFER_API='https://winter-race-transfer.gifkagif40.workers.dev';
 const LEADERBOARD_API='https://winter-race-leaderboard.gifkagif40-beep.workers.dev/api/leaderboard';
 let onlineState=null,onlineReady=false,raceToken=null,jobToken=null;
-async async function jobApi(path,data={}) {
+async function jobApi(path,data={}) {
  const response=await fetch(JOB_API_BASE+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...data,initData:tg?.initData||''})});
  let result={};try{result=await response.json();}catch(e){}
  if(!response.ok||!result.ok)throw new Error(result.error||'Ошибка соединения с сервером');
