@@ -238,7 +238,7 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
     <path d="M36 64 48 57 48 77 36 84Z" fill="#111820"/><path d="M160 35 175 43 175 61 160 53Z" fill="#111820"/>
   </svg>
   <div class="sub">Садись за руль, проходи повороты боком и набирай очки за длинные заносы.</div>
-  <div class="home-actions"><button class="primary" id="goJourney">В ПУТЬ</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="albumBtn">АЛЬБОМ</button><button class="secondary" id="upgradeBtn" disabled title="Временно отключён">АПГРЕЙДЕР · СКОРО</button><button class="secondary" id="leaderboardBtn">🏆 ТОП ИГРОКОВ</button><button class="secondary" id="battlePassBtn">❄️ БАТЛ-ПАСС</button></div>
+  <div class="home-actions"><button class="primary" id="goJourney">В ПУТЬ</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="albumBtn">АЛЬБОМ</button><button class="secondary" id="upgradeBtn" disabled title="Временно отключён">АПГРЕЙДЕР · СКОРО</button><button class="secondary" id="leaderboardBtn">🏆 ТОП ИГРОКОВ</button><button class="primary" id="dragRaceBtn">🏁 ДРЕГ С ДРУГОМ · ОНЛАЙН</button><button class="secondary" id="battlePassBtn">❄️ БАТЛ-ПАСС</button></div>
   <div class="economy-panel"><div class="economy-title">БОНУСЫ И ЗАРАБОТОК</div><div class="economy-actions"><button class="primary" id="dailyClaim">🎁 ЕЖЕДНЕВНЫЙ БОНУС</button><button class="secondary" id="jobClaim">🔧 ВЗЯТЬ ЗАКАЗ</button></div><div class="economy-note" id="economyStatus">Заходи каждый день за бонусом и выполняй заказы, чтобы заработать монеты.</div></div>
 </section>
 <div id="modeSelect" class="mode-select" aria-hidden="true">
@@ -268,7 +268,38 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
   <h2 class="section-title">ТВОЙ ГАРАЖ</h2><div class="muted">Выбери машину для следующего заезда.</div>
   <div class="cars" id="cars"></div><div class="garage-nav"><button id="garagePrev">◀</button><span class="garage-count" id="garageCount">0 / 0</span><button id="garageNext">▶</button></div><button class="secondary back" id="backHome">← НАЗАД</button>
 </section>
-<section id="cases" class="screen" style="padding:88px 18px 22px;overflow:auto;touch-action:pan-y"><h2 class="section-title">КЕЙСЫ</h2><div class="muted">155 реальных моделей. Открывай кейсы и собирай коллекцию.</div><div id="caseList" style="display:grid;gap:12px;margin:18px 0"></div><div id="caseDrop" style="text-align:center;min-height:32px;font-weight:900;color:var(--lime);margin:10px 0"></div><button class="secondary" id="casesBack">← НАЗАД</button></section><section id="album" class="screen"><h2 class="section-title">АЛЬБОМ МАШИН</h2><div class="muted">Все 155 машин, которые могут выпасть из кейсов. Зелёным отмечены уже полученные.</div><div id="albumCars"></div><button class="secondary" id="albumBack">← НАЗАД</button></section><section id="leaderboard" class="screen"><h2 class="section-title">🏆 ТОП ИГРОКОВ</h2><div class="muted">Общие рейтинги игроков WINTER RACE.</div><div class="rank-grid"><div class="rank-panel"><div class="rank-title">🪙 БОГАЧИ</div><div id="moneyRanking" class="rank-empty">Загружаем рейтинг...</div></div><div class="rank-panel"><div class="rank-title">🚘 КРУПНЕЙШИЙ АВТОПАРК</div><div id="fleetRanking" class="rank-empty">Загружаем рейтинг...</div></div></div><div id="leaderboardUpdated" class="muted" style="font-size:10px;margin:0 auto 14px;max-width:560px"></div><button class="secondary" id="leaderboardBack">← НАЗАД</button></section><section id="battlepass" class="screen" style="padding:82px 16px 24px;overflow:auto"><h2 class="section-title">❄️ ЗИМНИЙ БАТЛ-ПАСС</h2><div class="muted">125 уровней · 7 000 дрифт-очков за уровень · максимум 5 уровней в день.</div><div id="passProgress" class="rank-panel" style="margin:14px 0;padding:14px">Загрузка...</div><div id="passCountdown" class="rank-panel" style="margin:10px 0;padding:12px;text-align:center"></div><button class="primary" id="passBuyVip">⭐ КУПИТЬ VIP · 150 ЗВЁЗД</button><div class="pass-scroll-hint">← Листай уровни вправо →</div><div id="passRewards" class="pass-track"></div><button class="secondary" id="passBack">← НАЗАД</button></section><div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">WINTER RACE!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
+<section id="cases" class="screen" style="padding:88px 18px 22px;overflow:auto;touch-action:pan-y"><h2 class="section-title">КЕЙСЫ</h2><div class="muted">155 реальных моделей. Открывай кейсы и собирай коллекцию.</div><div id="caseList" style="display:grid;gap:12px;margin:18px 0"></div><div id="caseDrop" style="text-align:center;min-height:32px;font-weight:900;color:var(--lime);margin:10px 0"></div><button class="secondary" id="casesBack">← НАЗАД</button></section><section id="album" class="screen"><h2 class="section-title">АЛЬБОМ МАШИН</h2><div class="muted">Все 155 машин, которые могут выпасть из кейсов. Зелёным отмечены уже полученные.</div><div id="albumCars"></div><button class="secondary" id="albumBack">← НАЗАД</button></section><section id="dragrace" class="screen" style="padding:82px 18px 24px;overflow:auto;touch-action:pan-y">
+ <div style="max-width:520px;margin:0 auto">
+  <h2 class="section-title">🏁 ДРЕГ-РЕЙС С ДРУГОМ</h2>
+  <div class="muted" style="margin-bottom:16px">Прямая дистанция 400 м. Просто зажми газ и первым доберись до финиша.</div>
+  <div id="dragSetup" class="rank-panel" style="background:linear-gradient(145deg,#24294b,#171a32);border:1px solid #59628f;border-radius:16px;padding:16px">
+   <div class="economy-title">ТВОЯ СТАВКА</div>
+   <input id="dragStake" type="number" min="1000" max="500000" step="500" value="1000" style="width:100%;margin:10px 0;padding:14px;border-radius:12px;background:#10152b;color:#fff;border:1px solid #59628f;font-size:18px">
+   <div class="muted" style="font-size:11px">От 1 000 до 500 000 монет. Друг ставит столько же. Победитель забирает весь банк.</div>
+   <button class="primary" id="dragCreate" style="width:100%;margin-top:14px">СОЗДАТЬ ВЫЗОВ</button>
+  </div>
+  <div id="dragWaiting" style="display:none;background:linear-gradient(145deg,#24294b,#171a32);border:1px solid #59628f;border-radius:16px;padding:16px;margin-top:12px">
+   <div class="economy-title">📨 ПРИГЛАШЕНИЕ ГОТОВО</div>
+   <p class="muted">Отправь другу приглашение через Telegram. Когда он примет вызов, ставки спишутся и начнётся гонка.</p>
+   <button class="primary" id="dragInvite" style="width:100%">ОТПРАВИТЬ ДРУГУ В TELEGRAM</button>
+   <button class="secondary" id="dragCancel" style="width:100%;margin-top:8px">ОТМЕНИТЬ ВЫЗОВ</button>
+   <div id="dragWaitStatus" class="muted" style="margin-top:12px">Ожидаем друга…</div>
+  </div>
+  <div id="dragArena" style="display:none;background:linear-gradient(145deg,#24294b,#171a32);border:1px solid #59628f;border-radius:16px;padding:16px;margin-top:12px">
+   <div class="economy-title">400 МЕТРОВ · DRAG STRIP</div>
+   <div style="margin:15px 0 6px;font-size:12px">ТЫ</div><div style="height:14px;border-radius:20px;background:#090d1c;overflow:hidden"><div id="dragMyBar" style="height:100%;width:0%;background:linear-gradient(90deg,#7c83ff,#b69aff);border-radius:20px"></div></div>
+   <div style="margin:15px 0 6px;font-size:12px">СОПЕРНИК</div><div style="height:14px;border-radius:20px;background:#090d1c;overflow:hidden"><div id="dragOpponentBar" style="height:100%;width:0%;background:linear-gradient(90deg,#ff9d67,#ffcf78);border-radius:20px"></div></div>
+   <div id="dragRaceStatus" class="muted" style="text-align:center;margin:18px 0">Приготовься…</div>
+   <button id="dragGas" class="primary" style="width:100%;height:100px;font-size:28px;font-weight:1000;touch-action:none;user-select:none">УДЕРЖИВАЙ<br>ГАЗ ▲</button>
+   <div class="muted" style="font-size:10px;text-align:center;margin-top:8px">Отпусти кнопку, чтобы сбросить газ.</div>
+  </div>
+  <div id="dragBackResult" style="display:none;margin-top:14px;text-align:center">
+   <button class="secondary" id="dragAgain" style="width:100%">НОВЫЙ ЗАЕЗД</button>
+  </div>
+  <button class="secondary" id="dragBack" style="width:100%;margin-top:16px">← НАЗАД</button>
+ </div>
+</section>
+<section id="leaderboard" class="screen"><h2 class="section-title">🏆 ТОП ИГРОКОВ</h2><div class="muted">Общие рейтинги игроков WINTER RACE.</div><div class="rank-grid"><div class="rank-panel"><div class="rank-title">🪙 БОГАЧИ</div><div id="moneyRanking" class="rank-empty">Загружаем рейтинг...</div></div><div class="rank-panel"><div class="rank-title">🚘 КРУПНЕЙШИЙ АВТОПАРК</div><div id="fleetRanking" class="rank-empty">Загружаем рейтинг...</div></div></div><div id="leaderboardUpdated" class="muted" style="font-size:10px;margin:0 auto 14px;max-width:560px"></div><button class="secondary" id="leaderboardBack">← НАЗАД</button></section><section id="battlepass" class="screen" style="padding:82px 16px 24px;overflow:auto"><h2 class="section-title">❄️ ЗИМНИЙ БАТЛ-ПАСС</h2><div class="muted">125 уровней · 7 000 дрифт-очков за уровень · максимум 5 уровней в день.</div><div id="passProgress" class="rank-panel" style="margin:14px 0;padding:14px">Загрузка...</div><div id="passCountdown" class="rank-panel" style="margin:10px 0;padding:12px;text-align:center"></div><button class="primary" id="passBuyVip">⭐ КУПИТЬ VIP · 150 ЗВЁЗД</button><div class="pass-scroll-hint">← Листай уровни вправо →</div><div id="passRewards" class="pass-track"></div><button class="secondary" id="passBack">← НАЗАД</button></section><div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">WINTER RACE!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
 <div id="quickMenu" style="display:none;position:absolute;inset:0;z-index:40;background:#070916eF;padding:76px 18px 22px;overflow:auto;touch-action:pan-y"><div style="max-width:430px;margin:0 auto;background:linear-gradient(145deg,#24294b,#171a32);border:1px solid #59628f;border-radius:18px;padding:18px;box-shadow:0 18px 55px #000b"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h2 class="section-title" style="margin:0">МЕНЮ</h2><button class="secondary" id="menuClose" style="padding:8px 13px">✕</button></div><button class="secondary" id="menuAlbum" style="width:100%;margin-bottom:10px">🚘 АЛЬБОМ МАШИН</button><button class="secondary" id="menuLeaderboard" style="width:100%;margin-bottom:10px">🏆 ТОП ИГРОКОВ</button><div class="economy-title" style="margin:10px 0">🎟️ ПРОМОКОД</div><div class="promo-row"><input id="promoInput" type="text" maxlength="24" autocomplete="off" placeholder="ВВЕДИ ПРОМОКОД"><button class="secondary" id="promoApply">АКТИВИРОВАТЬ</button></div><div class="promo-note" id="promoStatus">Доступный код: WINTERSTART.</div><div class="economy-title" style="margin:18px 0 8px">💸 ПЕРЕВОД МОНЕТ</div><div class="transfer-row"><input id="transferUsername" type="text" maxlength="33" autocomplete="off" placeholder="@ник_игрока"><input id="transferAmount" type="number" min="10" max="500000" step="1" placeholder="Сумма"></div><button class="secondary" id="transferSend" style="width:100%;margin-top:9px">ПЕРЕВЕСТИ МОНЕТЫ</button><div class="promo-note" id="transferStatus" style="margin-top:7px">От 10 до 500 000 монет. Получатель должен хотя бы раз открыть игру.</div></div></div><div id="toast"></div><div id="jobGame" role="dialog" aria-modal="true"><div class="job-box"><div class="kicker">ЗИМНЯЯ ПОДРАБОТКА · 35 СЕКУНД</div><h2 style="margin:8px 0">СЛУЧАЙНАЯ РАБОТА</h2><div class="job-hint">Выполни мини-игру за 35 секунд. Задание выбирается случайно.</div><div class="job-stats"><span>⭐ Очки: <b id="jobScore">0</b></span><span>⏱ <b id="jobTime">35</b> сек</span></div><div class="job-arena" id="jobArena"><div class="job-snow-layer" id="jobSnowLayer"></div><div class="job-frost-layer" id="jobFrostLayer"><div class="job-windshield"><div class="job-dashboard"></div><canvas id="jobFrost" aria-label="Проведи пальцем, чтобы очистить иней"></canvas><div id="jobScraper" aria-hidden="true"><span class="scraper-grip"></span><span class="scraper-blade"></span></div><div class="job-glass-shine"></div></div></div></div><div class="job-hint" id="jobMessage">Проведи пальцем по замёрзшему стеклу ❄️</div><button class="secondary job-close" id="jobExit">СДАТЬСЯ</button></div></div><div id="sellConfirm" role="dialog" aria-modal="true" aria-labelledby="sellConfirmTitle"><div class="sell-dialog"><h3 id="sellConfirmTitle">Продать машину?</h3><p id="sellConfirmText">Ты точно хочешь продать эту машину государству?</p><div class="sell-price" id="sellConfirmPrice"></div><div class="sell-dialog-actions"><button class="sell-no" id="sellCancel">ОТМЕНА</button><button class="sell-yes" id="sellAccept">ПРОДАТЬ</button></div></div></div></div>
 </div>
 <script>
@@ -325,6 +356,9 @@ async function initOnline(){
   onlineReady=true;
   gate.style.display='none';
   renderGarage();renderCases();updateEconomyPanel();
+  const incomingDrag=new URLSearchParams(location.search).get('drag');
+  if(incomingDrag){history.replaceState(null,'',location.pathname);try{await dragOpenRoom(incomingDrag,true);}catch(e){toast(e.message);}}
+
   if(Number(tg?.initDataUnsafe?.user?.id)===7895631172){
    const setup=$('premiumSetup');if(setup){setup.style.display='block';refreshPremiumSetupStatus();}
   }
@@ -343,6 +377,15 @@ $('menuAlbum').addEventListener('click',()=>{$('quickMenu').style.display='none'
 $('menuLeaderboard').addEventListener('click',()=>{$('quickMenu').style.display='none';showScreen('leaderboard');});
 $('leaderboardBtn').addEventListener('click',()=>showScreen('leaderboard'));
 $('leaderboardBack').addEventListener('click',()=>showScreen('home'));
+$('dragRaceBtn').addEventListener('click',()=>{dragShow('dragSetup');showScreen('dragrace');});
+$('dragCreate').addEventListener('click',dragCreate);
+$('dragInvite').addEventListener('click',dragSendInvite);
+$('dragCancel').addEventListener('click',dragCancel);
+$('dragBack').addEventListener('click',()=>{dragStopPolling();if(dragPressed)dragSetGas(false);showScreen('home');});
+$('dragAgain').addEventListener('click',()=>{dragStopPolling();dragRoomId=null;dragShareUrl=null;dragFinished=false;$('dragGas').disabled=false;$('dragGas').textContent='УДЕРЖИВАЙ\\nГАЗ ▲';$('dragGas').style.opacity='1';dragShow('dragSetup');});
+$('dragGas').addEventListener('pointerdown',e=>{e.preventDefault();$('dragGas').setPointerCapture?.(e.pointerId);dragSetGas(true);});
+['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>$('dragGas').addEventListener(ev,()=>dragSetGas(false)));
+
 $('goJourney').addEventListener('click',()=>{$('modeSelect').classList.add('show');});
 $('modeCancel').addEventListener('click',()=>{$('modeSelect').classList.remove('show');});
 $('play').addEventListener('click',()=>{$('modeSelect').classList.remove('show');startGame('drift');});
@@ -369,7 +412,7 @@ async function renderLeaderboard(){
 }
 
 
-const screens = ['home','game','garage','cases','upgrader','album','leaderboard','battlepass'];
+const screens = ['home','game','garage','cases','upgrader','album','leaderboard','battlepass','dragrace'];
 function showScreen(name) {
   if (name === 'upgrader') { toast('Апгрейдер временно отключён. Вернёмся к нему позже.'); name = 'home'; }
   screens.forEach(s => $(s).classList.toggle('active', s === name));
@@ -772,6 +815,66 @@ async function animateCaseBatch(box,results){
  });
 }
 
+async function dragApi(path,data={}) {
+ const r=await fetch(PREMIUM_API_BASE+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...data,initData:tg?.initData||''})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok||!j.ok)throw new Error(j.error||'Не удалось связаться с сервером дрег-заезда');
+ return j;
+}
+let dragRoomId=null,dragShareUrl=null,dragPoll=null,dragPressed=false,dragFinished=false;
+function dragShow(part){
+ ['dragSetup','dragWaiting','dragArena','dragBackResult'].forEach(id=>$(id).style.display=id===part?'block':'none');
+}
+function dragStopPolling(){if(dragPoll){clearInterval(dragPoll);dragPoll=null;}}
+async function dragOpenRoom(roomId,join=false){
+ dragRoomId=roomId;dragFinished=false;dragPressed=false;dragShow('dragArena');showScreen('dragrace');
+ if(join){$('dragRaceStatus').textContent='Принимаем вызов…';await dragApi('/api/drag/join',{roomId});}
+ await dragRefresh();
+ dragStopPolling();dragPoll=setInterval(()=>dragRefresh().catch(e=>{$('dragRaceStatus').textContent=e.message;}),450);
+}
+async function dragRefresh(){
+ if(!dragRoomId||dragFinished)return;
+ const d=await dragApi('/api/drag/state',{roomId:dragRoomId});
+ $('dragMyBar').style.width=(d.myGasMs/50)+'%';
+ $('dragOpponentBar').style.width=(d.opponentGasMs/50)+'%';
+ if(d.status==='waiting'){
+  dragShow('dragWaiting');$('dragWaitStatus').textContent='Ожидаем, пока друг примет вызов…';
+ }else if(d.status==='racing'){
+  dragShow('dragArena');$('dragRaceStatus').textContent=d.myGasMs===0&&d.opponentGasMs===0?'ЖМИ ГАЗ И НЕ ОТПУСКАЙ!':'ГАЗ В ПОЛ!';
+ }else if(d.status==='finished'){
+  dragFinished=true;dragStopPolling();dragShow('dragBackResult');
+  $('dragRaceStatus').textContent=d.draw?'Ничья! Ставки возвращены.':d.won?'🏆 ПОБЕДА! Ты забрал '+(d.stake*2).toLocaleString('ru-RU')+' монет!':'😵 Ты проиграл. В следующий раз повезёт!';
+  $('dragBackResult').insertAdjacentText('afterbegin','');
+  $('dragArena').style.display='block';$('dragGas').disabled=true;
+  $('dragGas').textContent='ФИНИШ';$('dragGas').style.opacity='.6';
+ }
+}
+async function dragSetGas(pressed){
+ if(!dragRoomId||dragFinished||dragPressed===pressed)return;
+ dragPressed=pressed;
+ try{await dragApi('/api/drag/gas',{roomId:dragRoomId,pressed});}
+ catch(e){$('dragRaceStatus').textContent=e.message;dragPressed=false;}
+}
+async function dragCreate(){
+ try{
+  const stake=Math.floor(Number($('dragStake').value));
+  const d=await dragApi('/api/drag/create',{stake});
+  dragRoomId=d.roomId;dragShareUrl=d.shareUrl;dragFinished=false;
+  $('dragGas').disabled=false;$('dragGas').textContent='УДЕРЖИВАЙ\\nГАЗ ▲';$('dragGas').style.opacity='1';
+  dragShow('dragWaiting');showScreen('dragrace');
+  $('dragWaitStatus').textContent='Ставка: '+d.stake.toLocaleString('ru-RU')+' монет. Ожидаем друга…';
+  dragStopPolling();dragPoll=setInterval(()=>dragRefresh().catch(e=>{$('dragWaitStatus').textContent=e.message;}),900);
+ }catch(e){toast(e.message);}
+}
+function dragSendInvite(){
+ if(!dragShareUrl)return;
+ const share='https://t.me/share/url?url='+encodeURIComponent(dragShareUrl)+'&text='+encodeURIComponent('🏁 Вызываю тебя на дрег-заезд в WINTER RACE! Прими мой вызов.');
+ if(tg?.openTelegramLink)tg.openTelegramLink(share);else window.open(share,'_blank');
+}
+async function dragCancel(){
+ try{await dragApi('/api/drag/cancel',{roomId:dragRoomId});dragStopPolling();dragRoomId=null;dragShareUrl=null;dragShow('dragSetup');}
+ catch(e){toast(e.message);}
+}
 async function premiumApi(path,data={}) {
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  let r;
