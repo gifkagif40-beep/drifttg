@@ -271,7 +271,7 @@ function updateEconomyPanel(){
  $('jobClaim').disabled=remaining>0;$('jobClaim').textContent=remaining>0?'ЗАКАЗ ЧЕРЕЗ '+Math.ceil(remaining/60000)+' МИН':'🔧 РАБОТАТЬ 35 СЕК';
  $('economyStatus').textContent=claimed?'Серия входов: '+streak+' дн. Завтра возвращайся за следующим бонусом.':'Ежедневная награда: '+(500+Math.min(streak,6)*250)+' 🪙 · Серия: '+streak+' дн. Мини-работа длится 35 секунд и приносит до 1 800 🪙 раз в 30 минут.';
 }
-const promoRewards={WINTERSTART:5000,RACE2026:10000,FROST:2500};
+const promoRewards={WINTERSTART:5000};
 $('promoApply').addEventListener('click',()=>{
  const code=$('promoInput').value.trim().toUpperCase().replace(/\\s+/g,'');
  const redeemed=JSON.parse(localStorage.getItem('drift_redeemed_promos')||'[]');
