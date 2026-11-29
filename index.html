@@ -620,6 +620,7 @@ document.querySelectorAll('[data-control]').forEach(btn=>{
  window.addEventListener('blur',()=>{input[key]=false});
 });
 window.addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
  if(['ArrowLeft','a','A'].includes(e.key))input.left=true;
  if(['ArrowRight','d','D'].includes(e.key))input.right=true;
  if(['ArrowUp','w','W'].includes(e.key))input.gas=true;
@@ -724,7 +725,7 @@ function render(){
  drawGround();
  const sx=W/2,sy=H/2;
  particles.forEach(p=>{
-   ctx.fillStyle=`rgba(210,220,220,${p.life*0.45})`;ctx.beginPath();ctx.arc(W/2+p.x+Math.cos(p.a)*10,H/2-5+(p.y+Math.sin(p.a)*10)*.58,8*(1-p.life*.5),0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=`rgba(210,220,220,${p.life*0.45})`;ctx.beginPath();ctx.arc(W/2+(p.x-car.x)+Math.cos(p.a)*10,H/2+(p.y-car.y)+Math.sin(p.a)*10,8*(1-p.life*.5),0,Math.PI*2);ctx.fill();
  });
  drawCar(sx,sy,car.angle,cars[selected].color,1.15,selected);
  if(car.drift>.15){ctx.fillStyle='#c8ff4d';ctx.font='900 12px system-ui';ctx.fillText('DRIFT +'+Math.floor(car.score),18,H-120)}
