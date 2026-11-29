@@ -119,6 +119,13 @@ export default {
       if (row.status !== "paid" || !Number.isInteger(row.car_index)) return response({ ok: false, pending: true }, 202, origin);
       return response({ ok: true, carIndex: row.car_index }, 200, origin);
     }
+    if (url.pathname === "/api/premium/webhook-status") {
+      if (telegramId !== ADMIN_ID) return response({ ok: false, error: "Недостаточно прав." }, 403, origin);
+      if (!env.BOT_TOKEN) return response({ ok: false, error: "Не настроен BOT_TOKEN." }, 503, origin);
+      const current = await bot(env, "getWebhookInfo", {});
+      const expected = new URL(WEBHOOK_PATH, url.origin).toString();
+      return response({ ok: true, connected: current.url === expected, webhook: current.url || "" }, 200, origin);
+    }
     if (url.pathname === "/api/premium/setup-webhook") {
       if (telegramId !== ADMIN_ID) return response({ ok: false, error: "Недостаточно прав." }, 403, origin);
       if (!env.BOT_TOKEN || !env.WEBHOOK_SECRET) return response({ ok: false, error: "Сначала добавь BOT_TOKEN и WEBHOOK_SECRET в секреты Worker." }, 503, origin);
