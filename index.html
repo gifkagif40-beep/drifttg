@@ -35,10 +35,10 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 .pedals{display:flex;gap:10px;align-items:end}.pedal{width:64px;height:76px;border-radius:17px;background:#c8ff4d2b;border:1px solid #c8ff4d99;font-size:12px;font-weight:1000}.pedal.brake{height:60px;background:#ff8b382b;border-color:#ff8b3899}
 #garage{padding:90px 18px 22px;overflow:auto;touch-action:pan-y}
 .section-title{font-size:25px;font-weight:1000;font-style:italic;margin:0 0 5px}.muted{color:var(--muted);font-size:13px}
-.cars{display:flex;justify-content:center;gap:12px;margin:18px auto;max-width:430px;touch-action:pan-y}.cars .car-card{width:100%;max-width:430px;flex:0 0 100%;min-height:180px}.garage-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px auto 16px}.garage-nav button{background:#334553;border-radius:10px;padding:12px 20px;font-weight:1000}.garage-nav button:disabled{opacity:.3}.garage-count{font-size:12px;color:var(--muted);font-weight:900;min-width:54px;text-align:center}#album{padding:88px 18px 22px;overflow:auto;touch-action:pan-y}#albumCars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}#albumCars .car-card{min-height:130px}#albumCars .car-art{height:60px}#albumCars .car-card.owned-car{border-color:var(--lime)}
+.cars{display:flex;justify-content:center;gap:12px;margin:18px auto;max-width:430px;touch-action:pan-y}.cars .car-card{width:100%;max-width:430px;flex:0 0 100%;min-height:180px}.garage-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px auto 16px}.garage-nav button{background:#334553;border-radius:10px;padding:12px 20px;font-weight:1000}.garage-nav button:disabled{opacity:.3}.garage-count{font-size:12px;color:var(--muted);font-weight:900;min-width:54px;text-align:center}#album{padding:88px 18px 22px;overflow:auto;touch-action:pan-y}#albumCars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}#albumCars .car-card{min-height:130px}#albumCars .car-art{height:112px}#albumCars .car-card.owned-car{border-color:var(--lime)}
 .car-card{background:#202c37;border:1px solid #3b4a57;border-radius:15px;padding:12px;text-align:left;min-height:145px}
 .car-card.selected{border:2px solid var(--lime);padding:11px}
-.car-art{height:74px;display:grid;place-items:center}
+.car-art{height:154px;display:grid;place-items:center}
 .car-name{font-weight:900;font-size:14px}.car-meta{color:#9eacb8;font-size:11px;margin-top:3px}
 .card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:9px}
 .select-tag{font-size:10px;color:var(--lime);font-weight:900}
@@ -54,7 +54,7 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 .case-reel:before,.case-reel:after{content:"";position:absolute;left:0;right:0;height:24px;z-index:2;pointer-events:none}.case-reel:before{top:0;background:linear-gradient(#111a22,transparent)}.case-reel:after{bottom:0;background:linear-gradient(transparent,#111a22)}
 .case-reel-track{display:flex;flex-direction:column;align-items:center;animation:caseRoll 1.8s cubic-bezier(.12,.72,.15,1) both}.case-reel-track span{height:42px;display:grid;place-items:center;font-size:13px;font-weight:900;white-space:nowrap}
 @keyframes caseRoll{0%{transform:translateY(-1450px);filter:blur(3px)}75%{filter:blur(1px)}100%{transform:translateY(-730px);filter:blur(0)}}
-.case-win{color:var(--lime);font-size:15px;font-weight:1000;margin:8px}
+.case-win{color:var(--lime);font-size:15px;font-weight:1000;margin:8px}\n#caseDrop svg{display:block;height:180px;max-width:150px;margin:10px auto}
 .garage-actions{display:flex;gap:6px;margin-top:9px}.garage-actions button{flex:1;padding:8px 5px;border-radius:8px;font-size:9px;font-weight:1000;background:#334553}.garage-actions .sell-car{background:#49352c;color:#ffb27b}
 #upgrader{padding:88px 18px 22px;overflow:auto;touch-action:pan-y;text-align:center}
 .upgrade-wheel-wrap{width:230px;height:230px;margin:20px auto;position:relative}
@@ -232,69 +232,83 @@ function toast(msg) {
 function carProfile(index=0){
  const name=cars[index]?.name||'Sports Coupe',n=name.toLowerCase();
  let type='coupe';
- if(/wagon|avant|stagea|touring/.test(n))type='wagon';
- else if(/hatch|civic|golf|focus|cr-x|integra|clio|megane|mini|beat|city turbo|323/.test(n))type='hatch';
+ if(/wagon|avant|stagea|touring|estate/.test(n))type='wagon';
+ else if(/hatch|civic|golf|focus|cr-x|integra|clio|megane|mini|beat|city turbo|323|yaris/.test(n))type='hatch';
  else if(/mustang|camaro|challenger|charger|chevelle|cuda/.test(n))type='muscle';
- else if(/f40|ferrari|lamborghini|mclaren|bugatti|918|r8|nsx|gt3|gt2|720s|gallardo|huracan|aventador|corvette|viper/.test(n))type='super';
- else if(/sedan|evo|impreza|wrx|m3|m4|m5|rs[2346]|190e|500e|accord|legacy|galant|chaser|mark ii|cresta|crown|altezza|aristo|skyline|gt-r/.test(n))type='sedan';
- let h=0;for(let k=0;k<name.length;k++)h=(h*31+name.charCodeAt(k))>>>0;
- const r=(h%101)/100;
- let p={type,w:type==='muscle'?43:type==='super'?37:type==='hatch'?39:type==='wagon'?41:40,
- nose:type==='super'?25:type==='muscle'?36:31,tail:type==='super'?29:type==='muscle'?39:34,
- cabin:type==='super'?43:type==='hatch'?55:type==='wagon'?68:59,
- roofW:type==='super'?25:29,hood:type==='super'?30:38,spoiler:0,vents:0,hoodShape:0,glass:0};
- p.w+=Math.round((r-.5)*5);p.nose+=Math.round((r-.5)*5);p.tail+=Math.round((r-.5)*6);p.cabin+=Math.round((r-.5)*8);p.roofW+=Math.round((r-.5)*4);
- if(type==='wagon')p.cabin=75;
- if(/supra a80|supra mk4/.test(n)){p.w=44;p.nose=34;p.tail=40;p.cabin=57;p.roofW=31;p.spoiler=1;p.vents=2;}
- if(/skyline.*r34/.test(n)){p.w=44;p.nose=35;p.tail=39;p.cabin=58;p.roofW=32;p.spoiler=1;p.vents=2;}
- if(/skyline.*r32/.test(n)){p.w=42;p.nose=34;p.tail=37;p.cabin=57;p.roofW=31;p.spoiler=1;}
- if(/skyline.*r33/.test(n)){p.w=43;p.nose=35;p.tail=39;p.cabin=58;p.roofW=32;p.spoiler=1;}
- if(/rx-7 fd/.test(n)){p.w=40;p.nose=31;p.tail=38;p.cabin=54;p.roofW=27;p.spoiler=1;p.vents=2;}
- if(/rx-7 fc/.test(n)){p.w=41;p.nose=32;p.tail=37;p.cabin=56;p.roofW=28;p.spoiler=1;}
- if(/miata|mx-5|s2000|z4|718 spyder/.test(n)){p.w=37;p.nose=31;p.tail=34;p.cabin=47;p.roofW=25;}
- if(/lancer evolution|impreza wrx/.test(n)){p.w=43;p.nose=35;p.tail=38;p.cabin=58;p.roofW=31;p.spoiler=1;p.vents=2;}
- if(/911/.test(n)){p.w=42;p.nose=30;p.tail=42;p.cabin=52;p.roofW=30;p.hood=44;p.spoiler=/gt3|gt2/.test(n)?1:0;}
- if(/aventador|huracan sto/.test(n)){p.w=39;p.nose=24;p.tail=34;p.cabin=43;p.roofW=26;p.spoiler=1;p.vents=4;p.hood=28;}
- if(/f40/.test(n)){p.w=42;p.nose=29;p.tail=41;p.cabin=47;p.roofW=27;p.spoiler=1;p.vents=2;}
- if(/civic type r|focus rs|golf/.test(n)){p.w=41;p.nose=35;p.tail=37;p.cabin=68;p.roofW=32;p.spoiler=1;}
- if(/190e|500e/.test(n)){p.w=42;p.nose=35;p.tail=38;p.cabin=61;p.roofW=32;}
- if(/corvette/.test(n)){p.w=42;p.nose=29;p.tail=39;p.cabin=48;p.roofW=27;p.hood=44;}
- if(/viper/.test(n)){p.w=42;p.nose=30;p.tail=39;p.cabin=45;p.roofW=25;p.hood=45;}
- if(/charger|challenger|chevelle|mustang|camaro/.test(n)){p.w=44;p.nose=38;p.tail=41;p.cabin=58;p.roofW=33;p.hood=42;}
+ else if(/f40|ferrari|lamborghini|mclaren|bugatti|918|r8|nsx|gt3|gt2|720s|gallardo|huracan|aventador|corvette|viper|ford gt/.test(n))type='super';
+ else if(/sedan|evo|impreza|wrx|m3|m4|m5|rs[2346]|190e|500e|accord|legacy|galant|chaser|mark ii|cresta|crown|altezza|aristo|skyline/.test(n))type='sedan';
+ let h=0;for(let k=0;k<name.length;k++)h=(h*33+name.charCodeAt(k))>>>0;
+ const rand=(v)=>((h>>>v)%9)-4;
+ const p={type,w:type==='muscle'?43:type==='super'?38:type==='hatch'?39:type==='wagon'?41:41,
+ nose:type==='super'?24:type==='muscle'?34:29,tail:type==='super'?29:type==='muscle'?40:34,
+ cabin:type==='super'?44:type==='hatch'?61:type==='wagon'?76:57,
+ roofW:type==='super'?25:29,hood:type==='super'?34:39,
+ spoiler:0,vents:0,wideFenders:0,sideSkirt:1,roofGlass:0,
+ lamps:type==='super'?'slim':type==='muscle'?'round':'rect',
+ rear:type==='super'?'wide':'bar',stripe:0,mirror:1,bumper:0};
+ // Stable per-model geometry: every catalogue entry gets its own measured-looking proportions and details.
+ p.w+=rand(0);p.nose+=rand(3);p.tail+=rand(6);p.cabin+=rand(9);p.roofW+=rand(12);
+ p.hood+=rand(15);p.bumper=(h>>>18)%4;p.vents=(h>>>20)%3;
+ p.wideFenders=(h>>>23)%3;p.sideSkirt=(h>>>25)%2+1;
+ if(type==='wagon'){p.cabin=72+((h>>>4)%7);p.roofGlass=1;}
+ if(type==='hatch'){p.cabin=59+((h>>>5)%8);p.tail=35+((h>>>8)%5);}
+ if(type==='muscle'){p.w=44+((h>>>4)%3);p.hood=43;p.lamps='round';p.rear='bar';}
+ if(type==='super'){p.w=38+((h>>>4)%4);p.nose=23+((h>>>8)%5);p.cabin=41+((h>>>12)%7);p.roofW=24+((h>>>16)%4);p.lamps='slim';}
+ if(/supra a80|supra mk4/.test(n)){Object.assign(p,{w:43,nose:30,tail:39,cabin:54,roofW:29,hood:43,spoiler:1,vents:2,wideFenders:2,lamps:'slim'});}
+ if(/gr supra/.test(n)){Object.assign(p,{w:42,nose:27,tail:38,cabin:48,roofW:27,hood:40,spoiler:1,lamps:'slim'});}
+ if(/ae86/.test(n)){Object.assign(p,{w:39,nose:30,tail:34,cabin:64,roofW:31,lamps:'pop',rear:'bar'});}
+ if(/skyline.*r32/.test(n)){Object.assign(p,{w:42,nose:30,tail:37,cabin:55,roofW:30,spoiler:1,vents:2});}
+ if(/skyline.*r33/.test(n)){Object.assign(p,{w:43,nose:31,tail:38,cabin:56,roofW:31,spoiler:1,vents:2});}
+ if(/skyline.*r34/.test(n)){Object.assign(p,{w:44,nose:31,tail:39,cabin:55,roofW:31,spoiler:1,vents:3,wideFenders:2});}
+ if(/gt-r r35/.test(n)){Object.assign(p,{w:45,nose:29,tail:40,cabin:49,roofW:28,spoiler:1,vents:3,wideFenders:2});}
+ if(/silvia s13|180sx/.test(n)){Object.assign(p,{w:40,nose:28,tail:37,cabin:54,roofW:28,lamps:'pop',spoiler:0});}
+ if(/silvia s14/.test(n)){Object.assign(p,{w:41,nose:29,tail:38,cabin:54,roofW:29,lamps:'slim'});}
+ if(/silvia s15/.test(n)){Object.assign(p,{w:41,nose:28,tail:38,cabin:53,roofW:28,lamps:'slim',spoiler:1});}
+ if(/rx-7 fd/.test(n)){Object.assign(p,{w:40,nose:27,tail:38,cabin:49,roofW:27,spoiler:1,vents:2,lamps:'slim'});}
+ if(/rx-7 fc/.test(n)){Object.assign(p,{w:41,nose:29,tail:37,cabin:54,roofW:28,lamps:'pop'});}
+ if(/mx-5 na/.test(n)){Object.assign(p,{w:37,nose:27,tail:33,cabin:49,roofW:25,lamps:'pop'});}
+ if(/mx-5|miata|s2000|z4|718 spyder/.test(n)){p.w=37;p.nose=27;p.tail=33;p.cabin=46;p.roofW=25;}
+ if(/lancer evolution|impreza wrx/.test(n)){p.w=43;p.nose=31;p.tail=38;p.cabin=57;p.roofW=30;p.spoiler=1;p.vents=2;p.wideFenders=2;}
+ if(/911/.test(n)){p.w=42;p.nose=27;p.tail=41;p.cabin=49;p.roofW=29;p.hood=46;p.lamps='round';p.spoiler=/gt3|gt2/.test(n)?1:0;}
+ if(/aventador/.test(n)){Object.assign(p,{w:40,nose:22,tail:35,cabin:40,roofW:25,spoiler:1,vents:3,hood:30,lamps:'sharp',wideFenders:2});}
+ if(/huracan/.test(n)){Object.assign(p,{w:39,nose:24,tail:35,cabin:43,roofW:26,spoiler:/sto/.test(n)?1:0,vents:2,lamps:'sharp'});}
+ if(/f40/.test(n)){Object.assign(p,{w:42,nose:26,tail:40,cabin:44,roofW:27,spoiler:1,vents:2,hood:45});}
+ if(/civic type r|focus rs|golf/.test(n)){p.w=41;p.nose=30;p.tail=37;p.cabin=68;p.roofW=32;p.spoiler=1;}
+ if(/190e|500e/.test(n)){p.w=42;p.nose=31;p.tail=38;p.cabin=61;p.roofW=32;}
+ if(/corvette/.test(n)){p.w=42;p.nose=25;p.tail=39;p.cabin=46;p.roofW=27;p.hood=46;}
+ if(/viper/.test(n)){p.w=42;p.nose=25;p.tail=39;p.cabin=43;p.roofW=25;p.hood=48;}
+ if(/charger|challenger|chevelle|mustang|camaro/.test(n)){p.w=44;p.nose=34;p.tail=41;p.cabin=55;p.roofW=33;p.hood=46;}
+ if(/ferrari 458|488 pista|812/.test(n)){p.w=40;p.nose=24;p.tail=37;p.cabin=43;p.roofW=26;p.lamps='sharp';}
+ if(/mclaren 720/.test(n)){p.w=40;p.nose=23;p.tail=36;p.cabin=42;p.roofW=26;p.lamps='sharp';}
+ if(/bugatti/.test(n)){p.w=42;p.nose=27;p.tail=39;p.cabin=46;p.roofW=28;p.lamps='round';}
  p.spoiler=p.spoiler||(/sti|evolution|cosworth|gt3|gt2|z06|zr1|sto|svj|pista|acr|black series|type r/.test(n)?1:0);
- p.vents=p.vents||(/gt-r|evolution|sti|rx-7|gt3|gt2|amg gt|pista|svj/.test(n)?2:0);
+ p.stripe=/gt500|boss 302|mach 1|viper acr|gt3|gt2|f40|quattro s1/.test(n)?1:0;
  return p;
 }
 function carSVG(color,index=0){
- const name=cars[index]?.name||'Sports Coupe',p=carProfile(index),w=p.w,n=p.nose,t=p.tail,c=p.cabin,r=p.roofW;
- const left=48-w/2,right=48+w/2;
- const body=`M ${48-n/2} 5 L ${48+n/2} 5 L ${right-2} 22 L ${right} 43 L ${right-2} 119 L ${48+t/2} 148 L ${48-t/2} 148 L ${left+2} 119 L ${left} 43 L ${left+2} 22 Z`;
- const cabinTop=42,cabinBottom=Math.min(42+p.cabin,112),roofLeft=48-r/2,roofRight=48+r/2;
- const roof=`M ${roofLeft+3} ${cabinTop} L ${roofRight-3} ${cabinTop} L ${roofRight} ${cabinTop+12} L ${roofRight-1} ${cabinBottom-7} L ${roofRight-5} ${cabinBottom} L ${roofLeft+5} ${cabinBottom} L ${roofLeft+1} ${cabinBottom-7} L ${roofLeft} ${cabinTop+12} Z`;
- const wing=p.spoiler?`<path d="M ${left-4} 27H${right+4}V32H${left-4}Z M${left+2} 21H${right-2}V26H${left+2}Z" fill="#111526" stroke="#080a13" stroke-width="2"/>`:'';
- const vents=p.vents?Array.from({length:p.vents},(_,j)=>{const y=65+j*7;return `<path d="M${left+7} ${y}h7v3h-7z M${right-14} ${y}h7v3h-7z" fill="#10182a"/>`;}).join(''):'';
- const popup=/ae86|mr2 sw20|celica gt-four|300zx z32|nsx na1|mx-5 na|rx-7 fc/.test(name.toLowerCase());
- const hood= p.hood>38?`<path d="M${48-p.hood/2} 15h${p.hood}v19h-${p.hood}z" fill="#fff" opacity=".10"/>`:
- `<path d="M${left+8} 18h5v15h-5z M${right-13} 18h5v15h-5z" fill="#fff" opacity=".12"/>`;
- const roofGlass=p.type==='wagon'?'<path d="M32 52H64V99H32Z" fill="#5f85a9" opacity=".65"/>':'';
- const stripe=/gt500|boss 302|mach 1|viper acr|gt3|gt2|f40/.test(name.toLowerCase())?'<path d="M45 8h6v132h-6z" fill="#f3f1ff" opacity=".28"/>':'';
- return `<svg viewBox="0 0 96 120" width="100%" height="100%" role="img" aria-label="${name}, пиксельный вид сверху" style="max-width:112px;image-rendering:pixelated">
- <g transform="translate(0 14.865) scale(1 .59)" shape-rendering="crispEdges">
- <path d="M${left-8} 35h7v24h-7z M${right+1} 35h7v24h-7z M${left-8} 96h7v24h-7z M${right+1} 96h7v24h-7z" fill="#080a12"/>
- <path d="${body}" fill="${color}" stroke="#080a14" stroke-width="2.5" stroke-linejoin="miter"/>
- <path d="M${left+4} 12h${w-8}v5h-${w-8}z" fill="#fff" opacity=".2"/>
- ${hood}
- <path d="${roof}" fill="#1b2941" stroke="#080a14" stroke-width="2"/>
- <path d="M${roofLeft+4} 46h${r-8}v10h-${r-8}z" fill="#9ac3df" opacity=".72"/>
- <path d="M${roofLeft+2} 61h${r-4}v${Math.max(12,cabinBottom-68)}h-${r-4}z" fill="#385a7b"/>
- <path d="M${roofLeft+5} 64h${r-10}v${Math.max(8,cabinBottom-75)}h-${r-10}z" fill="#9ac3df" opacity=".25"/>
- <path d="M${roofLeft+3} ${cabinBottom-5}h${r-6}v5h-${r-6}z" fill="#111a2b"/>
- <path d="M${left+3} 8h7v5h-7z M${right-10} 8h7v5h-7z" fill="#f2f1e8"/>
- <path d="M${left+3} 139h8v5h-8z M${right-11} 139h8v5h-8z" fill="#ff536d"/>
- <path d="M${left-5} 45h5v14h-5z M${right} 45h5v14h-5z M${left-5} 103h5v14h-5z M${right} 103h5v14h-5z" fill="#10131f"/>
- ${p.spoiler?wing:''}${vents}${stripe}
- ${popup?'<path d="M32 29h8v7h-8z M56 29h8v7h-8z" fill="#151d2d"/>':''}
- <path d="M${left+5} 38h3v${cabinBottom-38}h-3z M${right-8} 38h3v${cabinBottom-38}h-3z" fill="#fff" opacity=".16"/>
+ const name=cars[index]?.name||'Car',p=carProfile(index),w=p.w,n=p.nose,t=p.tail,c=p.cabin,r=p.roofW;
+ const L=48-w/2,R=48+w/2,top=5,bottom=149,cb=Math.min(111,39+c),rl=48-r/2,rr=48+r/2;
+ const body=`M ${48-n/2} 5 L ${48+n/2} 5 Q ${R-1} 12 ${R} 29 L ${R+1} 105 Q ${R} 131 ${48+t/2} 149 L ${48-t/2} 149 Q ${L} 131 ${L-1} 105 L ${L} 29 Q ${L+1} 12 ${48-n/2} 5 Z`;
+ const cabin=`M ${rl+3} 37 L ${rr-3} 37 L ${rr} 49 L ${rr-1} ${cb-7} L ${rr-5} ${cb} L ${rl+5} ${cb} L ${rl+1} ${cb-7} L ${rl} 49 Z`;
+ const wing=p.spoiler?`<path d="M ${L-7} 17 H ${R+7} V 22 H ${L-7} Z M ${L-3} 23 H ${L+2} V 29 H ${L-3} Z M ${R+3} 23 H ${R+8} V 29 H ${R+3} Z" fill="#17191d" stroke="#050505" stroke-width="2"/>`:'';
+ const wheelY=[39,104],wheels=wheelY.map(y=>`<path d="M${L-5} ${y-10}h7v21h-7z M${R-2} ${y-10}h7v21h-7z" fill="#090a0d" stroke="#050505" stroke-width="1"/><path d="M${L-3} ${y-6}h3v13h-3z M${R} ${y-6}h3v13h-3z" fill="#555"/>`).join('');
+ const fenders=[29,105].map(y=>`<path d="M${L+1} ${y-12}q-5 12 0 24 M${R-1} ${y-12}q5 12 0 24" fill="none" stroke="#090909" stroke-width="3"/>`).join('');
+ const mirrors=`<path d="M${L-5} 54h-5v7h6z M${R+5} 54h5v7h-6z" fill="#151515" stroke="#050505"/>`;
+ const glass=`<path d="M${rl+4} 43h${r-8}l3 13h-${r-14}z" fill="#22252a" stroke="#090909" stroke-width="2"/><path d="M${rl+2} 61h${r-4}v${Math.max(14,cb-76)}h-${r-4}z" fill="#292b30" stroke="#090909" stroke-width="2"/><path d="M${rl+5} 65h3v${Math.max(10,cb-78)}h-3z" fill="#555" opacity=".6"/><path d="M${rl+4} ${cb-5}h${r-8}v5h-${r-8}z" fill="#17191d"/>`;
+ const hood=`<path d="M${L+7} 16 Q48 10 ${R-7} 16 L${R-5} 34 Q48 39 ${L+5} 34 Z" fill="#000" opacity=".09" stroke="#111" stroke-width="1"/>`;
+ const lights=p.lamps==='round'?'<circle cx="34" cy="12" r="3" fill="#fff3c9" stroke="#111"/><circle cx="62" cy="12" r="3" fill="#fff3c9" stroke="#111"/>':p.lamps==='pop'?'<rect x="31" y="9" width="12" height="5" fill="#fff0c2" stroke="#111"/><rect x="53" y="9" width="12" height="5" fill="#fff0c2" stroke="#111"/>':`<path d="M${L+5} 10h${Math.max(5,n/3)}v4h-${Math.max(5,n/3)}z M${R-Math.max(5,n/3)-5} 10h${Math.max(5,n/3)}v4h-${Math.max(5,n/3)}z" fill="#fff2cb" stroke="#111"/>`;
+ const vents=p.vents?Array.from({length:p.vents},(_,j)=>`<path d="M${L+8} ${70+j*5}h6v2h-6z M${R-14} ${70+j*5}h6v2h-6z" fill="#101010"/>`).join(''):'';
+ const stripe=p.stripe?'<path d="M45 8h3v135h-3z M50 8h3v135h-3z" fill="#f3f0e8" opacity=".7"/>':'';
+ const rear=`<path d="M${48-t/2+3} 140h${t-6}v5h-${t-6}z" fill="#171719"/><path d="M${L+4} 135h8v4h-8z M${R-12} 135h8v4h-8z" fill="#e52b26" stroke="#111"/>`;
+ const skirt=p.sideSkirt? `<path d="M${L-1} 67h3v27h-3z M${R-2} 67h3v27h-3z" fill="#171719"/>`:'';
+ const hoodDetails=p.wideFenders? `<path d="M${L+3} 24h3v18h-3z M${R-6} 24h3v18h-3z" fill="#111" opacity=".7"/>`:'';
+ const roofGlass=p.roofGlass?'<path d="M33 87h30v18H33z" fill="#414b56" stroke="#111" stroke-width="2"/>':'';
+ return `<svg viewBox="0 0 96 154" width="100%" height="100%" role="img" aria-label="${name}, пиксельная модель сверху" style="max-width:130px;image-rendering:pixelated"><g shape-rendering="crispEdges">
+ <path d="M${L-8} 30h5v27h-5z M${R+3} 30h5v27h-5z M${L-8} 100h5v27h-5z M${R+3} 100h5v27h-5z" fill="#777" stroke="#090909" stroke-width="2"/>
+ ${wing}${wheels}<path d="${body}" fill="${color}" stroke="#080808" stroke-width="3" stroke-linejoin="round"/>
+ ${fenders}${hood}${hoodDetails}${stripe}${glass}${roofGlass}${mirrors}${vents}${skirt}
+ ${lights}<path d="M${L+5} 19h3v12h-3z M${R-8} 19h3v12h-3z" fill="#fff" opacity=".12"/>
+ ${rear}<path d="M${L+4} 146h${w-8}v3h-${w-8}z" fill="#555" stroke="#080808" stroke-width="2"/>
  </g></svg>`;
 }
 
