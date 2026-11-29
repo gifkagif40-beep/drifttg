@@ -57,8 +57,9 @@ export default {async fetch(request,env){
  if(url.pathname==="/api/health")return json({ok:true,botTokenConfigured:!!env.BOT_TOKEN,databaseConfigured:!!env.DB});
  if(!url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
  let body={};if(request.method==="POST"){try{body=await request.json();}catch{return json({error:"Invalid JSON"},400);}}
- const user=await verifyInitData(body.initData||url.searchParams.get("initData"),env.BOT_TOKEN);
- if(!user)return json({error:"Telegram authentication failed. Open the game from its Telegram bot."},401);
+ const auth=await verifyInitData(body.initData||url.searchParams.get("initData"),env.BOT_TOKEN);
+ if(!auth || !auth.user || !auth.user.id)return json({error:"Telegram authentication failed. Open the game from its Telegram bot.",authReason:auth?.reason||"INVALID_AUTH_USER"},401);
+ const user=auth.user;
  const db=env.DB,id=String(user.id);let p=await getPlayer(db,user);
  if(url.pathname==="/api/state"&&(request.method==="GET"||request.method==="POST"))return json({ok:true,state:state(p)});
  if(url.pathname==="/api/profile"&&request.method==="POST"){
