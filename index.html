@@ -229,8 +229,46 @@ function toast(msg) {
   $('toast').textContent = msg; $('toast').classList.add('show');
   clearTimeout(toast.timer); toast.timer = setTimeout(()=>$('toast').classList.remove('show'),1500);
 }
-function carSVG(color) {
- return `<svg viewBox="0 0 150 76" width="100%" height="72"><ellipse cx="75" cy="62" rx="54" ry="8" fill="#0008"/><path d="M15 43 60 17 135 35 90 62Z" fill="${color}"/><path d="M60 17 87 27 135 35 108 23Z" fill="#fff" opacity=".45"/><path d="M50 42 70 29 104 37 84 50Z" fill="#243746"/><path d="M15 43 29 35 29 54 15 62Z M110 54 124 46 124 63 110 70Z" fill="#10151c"/><path d="M21 43 31 37 31 52 21 58Z M112 56 122 50 122 64 112 69Z" fill="#56616b"/></svg>`;
+function carSVG(color,index=0) {
+ const name=cars[index]?.name||'Sports Coupe';
+ const n=name.toLowerCase();
+ const type=/wagon|avant|estate|touring/.test(n)?'wagon':
+   /hatch|civic|golf|focus|cr-x|integra|clio|megane|mini|beat|city turbo/.test(n)?'hatch':
+   /mustang|camaro|challenger|charger|viper|chevelle|cuda|corvette/.test(n)?'muscle':
+   /f40|ferrari|lamborghini|mclaren|bugatti|918|r8|nsx|gt3|gt2|720s|gallardo|huracan|aventador/.test(n)?'super':
+   /sedan|evo|impreza|wrx|m3|m5|rs[2346]|190e|500e|accord|legacy|galant/.test(n)?'sedan':'coupe';
+ const body=type==='super'?'M48 5 L61 10 69 29 73 52 69 121 60 143 48 148 36 143 27 121 23 52 27 29 35 10Z':
+ type==='muscle'?'M34 7 H62 L69 22 73 47 73 119 67 139 60 146 H36 L29 139 23 119 23 47 27 22Z':
+ type==='hatch'?'M34 9 H62 L69 22 73 48 72 119 65 139 58 146 H38 L31 139 24 119 23 48 27 22Z':
+ type==='wagon'?'M32 6 H64 L70 23 72 49 72 127 66 143 H30 L24 127 24 49 26 23Z':
+ type==='sedan'?'M34 6 H62 L69 22 72 48 71 120 65 142 H31 L25 120 24 48 27 22Z':
+ 'M35 6 H61 L68 20 73 48 70 123 63 143 48 148 33 143 26 123 23 48 28 20Z';
+ const roof=type==='super'?'M36 40 L60 40 65 58 63 91 58 105 H38 L33 91 31 58Z':
+ type==='muscle'?'M33 40 H63 L66 59 V91 L61 107 H35 L30 91 V59Z':
+ type==='hatch'?'M32 38 H64 L66 54 V91 L60 108 H36 L30 91 V54Z':
+ type==='wagon'?'M31 38 H65 L66 111 H30Z':
+ 'M33 38 H63 L66 58 64 92 59 108 H37 L32 92 30 58Z';
+ const seed=(index*17+name.length*13)%7;
+ const stripe=seed%3===0?'<path d="M44 12H52V36H44Z M44 111H52V137H44Z" fill="#fff" opacity=".28"/>':'';
+ const spoiler=/sti|evolution|cosworth|gt3|gt2|z06|zr1|sto|svj|pista|acr|black series/i.test(name)?'<path d="M25 25H71V31H25Z M28 20H68V25H28Z" fill="#171a2d" stroke="#080a14" stroke-width="2"/>':'';
+ const details=seed%2===0?'<path d="M29 116H67V121H29Z" fill="#101321" opacity=".75"/>':'<path d="M31 119H65V123H31Z" fill="#dbe4ff" opacity=".45"/>';
+ return `<svg viewBox="0 0 96 154" width="100%" height="100%" role="img" aria-label="${name}, пиксельный вид сверху" style="max-width:112px;image-rendering:pixelated">
+ <g shape-rendering="crispEdges">
+ <path d="M17 37H25V57H17Z M71 37H79V57H71Z M17 98H25V118H17Z M71 98H79V118H71Z" fill="#080a12"/>
+ <path d="M20 39H25V54H20Z M71 39H76V54H71Z M20 100H25V115H20Z M71 100H76V115H71Z" fill="#59617e"/>
+ <path d="${body}" fill="${color}" stroke="#080a14" stroke-width="3" stroke-linejoin="miter"/>
+ <path d="M31 18H65L68 35H28Z" fill="#fff" opacity=".22"/>
+ <path d="${roof}" fill="#19243b" stroke="#080a14" stroke-width="2"/>
+ <path d="M35 43H61L63 57H33Z" fill="#8bb6d7" opacity=".78"/>
+ <path d="M33 61H63V88H33Z" fill="#243b5a"/>
+ <path d="M35 64H61V84H35Z" fill="#6f9bbd" opacity=".45"/>
+ <path d="M34 93H62L59 104H37Z" fill="#18243a"/>
+ <path d="M29 12H37V18H29Z M59 12H67V18H59Z" fill="#e8eaff"/>
+ <path d="M28 134H38V140H28Z M58 134H68V140H58Z" fill="#ff536d"/>
+ <path d="M22 48H27V61H22Z M69 48H74V61H69Z M22 105H27V118H22Z M69 105H74V118H69Z" fill="#080a12"/>
+ ${stripe}${spoiler}${details}
+ <path d="M30 28H66V31H30Z" fill="#fff" opacity=".16"/>
+ </g></svg>`;
 }
 
 function carSellValue(i){const c=cars[i];const base=c.rarity==='ЛЕГЕНДАРНАЯ'?18000:c.rarity==='ЭПИЧЕСКАЯ'?9000:c.rarity==='РЕДКАЯ'?4200:1800;return Math.floor(base*.85);}
@@ -280,12 +318,12 @@ function renderGarage() {
   if(!list.length){$('cars').innerHTML='<div class="muted">У тебя пока нет машин. Открой кейс!</div>';$('garageCount').textContent='0 / 0';$('garagePrev').disabled=true;$('garageNext').disabled=true;return;}
   let pos=list.indexOf(selected);if(pos<0)pos=0;garageIndex=Math.max(0,Math.min(garageIndex,list.length-1));if(!list.includes(selected))garageIndex=pos;
   const i=list[garageIndex],c=cars[i],active=selected===i;
-  $('cars').innerHTML=`<div class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · SPEED ${Math.round(c.speed*100)}% · GRIP ${Math.round(c.grip*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':'НАЖМИ, ЧТОБЫ ВЫБРАТЬ'}</span><span>${garageIndex+1}/${list.length}</span></div><div class="garage-actions"><button data-upgrade-car="${i}">АПГРЕЙД</button><button class="sell-car" data-sell-car="${i}">ПРОДАТЬ · ${carSellValue(i).toLocaleString("ru-RU")} 🪙</button></div></div>`;
+  $('cars').innerHTML=`<div class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color,i)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · SPEED ${Math.round(c.speed*100)}% · GRIP ${Math.round(c.grip*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':'НАЖМИ, ЧТОБЫ ВЫБРАТЬ'}</span><span>${garageIndex+1}/${list.length}</span></div><div class="garage-actions"><button data-upgrade-car="${i}">АПГРЕЙД</button><button class="sell-car" data-sell-car="${i}">ПРОДАТЬ · ${carSellValue(i).toLocaleString("ru-RU")} 🪙</button></div></div>`;
   $('garageCount').textContent=(garageIndex+1)+' / '+list.length;$('garagePrev').disabled=list.length<2;$('garageNext').disabled=list.length<2;
 }
 function moveGarage(dir){const list=owned.filter(i=>cars[i]);if(!list.length)return;garageIndex=(garageIndex+dir+list.length)%list.length;renderGarage();}
 function renderAlbum(){
- $('albumCars').innerHTML=cars.map((c,i)=>{const has=owned.includes(i);const source=caseTypes.filter(b=>i>=b.from&&i<=b.to).map(b=>b.name.replace(' КЕЙС','')).join(' · ');return `<div class="car-card ${has?'owned-car':''}"><div class="car-art">${carSVG(c.color)}</div><div class="car-name">${has?'✓ ': '🔒 '}${c.name}</div><div class="car-meta">${c.rarity} · ${source}</div></div>`;}).join('');
+ $('albumCars').innerHTML=cars.map((c,i)=>{const has=owned.includes(i);const source=caseTypes.filter(b=>i>=b.from&&i<=b.to).map(b=>b.name.replace(' КЕЙС','')).join(' · ');return `<div class="car-card ${has?'owned-car':''}"><div class="car-art">${carSVG(c.color,i)}</div><div class="car-name">${has?'✓ ': '🔒 '}${c.name}</div><div class="car-meta">${c.rarity} · ${source}</div></div>`;}).join('');
 }
 
 const caseTypes=[{name:'УЛИЧНЫЙ КЕЙС',price:250,from:0,to:74,desc:'Обычные и редкие машины'},{name:'СПОРТ-КЕЙС',price:700,from:45,to:129,desc:'Редкие и эпические модели'},{name:'ЛЕГЕНДАРНЫЙ КЕЙС',price:1600,from:90,to:149,desc:'Шанс на самые редкие суперкары'}];
@@ -310,7 +348,7 @@ $('caseList').addEventListener('click',e=>{
  setTimeout(()=>{
   if(!duplicate){owned.push(idx);toast('Новая машина в коллекции!');}
   else{const refund=Math.floor(box.price*.35);money+=refund;toast('Дубликат! Возврат '+refund+' 🪙');}
-  save();renderCases();$('caseDrop').innerHTML='<div class="case-win">'+(duplicate?'ДУБЛИКАТ · ':'ВЫПАЛА МАШИНА! · ')+won.name+'</div><div class="muted">'+won.rarity+'</div>'+carSVG(won.color);
+  save();renderCases();$('caseDrop').innerHTML='<div class="case-win">'+(duplicate?'ДУБЛИКАТ · ':'ВЫПАЛА МАШИНА! · ')+won.name+'</div><div class="muted">'+won.rarity+'</div>'+carSVG(won.color,won.id??cars.indexOf(won));
   caseBusy=false;document.querySelectorAll('[data-case]').forEach(b=>b.disabled=false);
  },1900);
 });
