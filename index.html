@@ -125,6 +125,7 @@ html,body{background:#090b18;color:#f4f3ff}
 #app{background:radial-gradient(ellipse at 50% 8%,#29234f 0%,#171a36 38%,#090b18 82%)}
 header .logo{color:#f3f2ff}.logo b{color:#b69aff}
 .coins{background:linear-gradient(135deg,#252b55,#382653);border:1px solid #6267a5;color:#f4f2ff}
+#leaderboard{padding:90px 18px 22px;overflow:auto;touch-action:pan-y}#leaderboard .rank-grid{display:grid;grid-template-columns:1fr;gap:12px;max-width:560px;margin:18px auto}#leaderboard .rank-panel{background:linear-gradient(145deg,#24294b,#171a32);border:1px solid #59628f;border-radius:16px;padding:14px;box-shadow:0 10px 28px #05071666}#leaderboard .rank-title{font-size:13px;font-weight:1000;letter-spacing:1px;color:#c1b2ff;margin-bottom:10px}#leaderboard .rank-row{display:flex;align-items:center;gap:10px;padding:10px 7px;border-top:1px solid #ffffff12}#leaderboard .rank-number{font-size:18px;width:28px;font-weight:1000;color:#b8a5ff}#leaderboard .rank-user{min-width:0;flex:1;font-size:13px;font-weight:900;overflow-wrap:anywhere}#leaderboard .rank-value{font-size:12px;text-align:right;font-weight:900;color:#d3d5ff}#leaderboard .rank-sub{font-size:10px;color:#a6add0;margin-top:3px}#leaderboard .rank-empty{font-size:12px;color:#a6add0;padding:12px 4px}@media(min-width:650px){#leaderboard .rank-grid{grid-template-columns:1fr 1fr}}
 .kicker{color:#b6a2ff}
 #home h1{background:linear-gradient(110deg,#f8f7ff 8%,#a9b8ff 52%,#c7a0ff 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
 #home h1 span{color:transparent!important}
@@ -199,7 +200,7 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
     <path d="M36 64 48 57 48 77 36 84Z" fill="#111820"/><path d="M160 35 175 43 175 61 160 53Z" fill="#111820"/>
   </svg>
   <div class="sub">Садись за руль, проходи повороты боком и набирай очки за длинные заносы.</div>
-  <div class="home-actions"><button class="primary" id="play">НАЧАТЬ ДРИФТ</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="albumBtn">АЛЬБОМ</button><button class="secondary" id="upgradeBtn">АПГРЕЙДЕР</button></div>
+  <div class="home-actions"><button class="primary" id="play">НАЧАТЬ ДРИФТ</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="albumBtn">АЛЬБОМ</button><button class="secondary" id="upgradeBtn">АПГРЕЙДЕР</button><button class="secondary" id="leaderboardBtn">🏆 ТОП ИГРОКОВ</button></div>
   <div class="economy-panel"><div class="economy-title">БОНУСЫ И ЗАРАБОТОК</div><div class="economy-actions"><button class="primary" id="dailyClaim">🎁 ЕЖЕДНЕВНЫЙ БОНУС</button><button class="secondary" id="jobClaim">🔧 ВЗЯТЬ ЗАКАЗ</button></div><div class="economy-note" id="economyStatus">Заходи каждый день за бонусом и выполняй заказы, чтобы заработать монеты.</div></div>
 </section>
 <section id="game" class="screen">
@@ -219,8 +220,8 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
   <h2 class="section-title">ТВОЙ ГАРАЖ</h2><div class="muted">Выбери машину для следующего заезда.</div>
   <div class="cars" id="cars"></div><div class="garage-nav"><button id="garagePrev">◀</button><span class="garage-count" id="garageCount">0 / 0</span><button id="garageNext">▶</button></div><button class="secondary back" id="backHome">← НАЗАД</button>
 </section>
-<section id="cases" class="screen" style="padding:88px 18px 22px;overflow:auto;touch-action:pan-y"><h2 class="section-title">КЕЙСЫ</h2><div class="muted">150 реальных моделей. Открывай кейсы и собирай коллекцию.</div><div id="caseList" style="display:grid;gap:12px;margin:18px 0"></div><div id="caseDrop" style="text-align:center;min-height:32px;font-weight:900;color:var(--lime);margin:10px 0"></div><button class="secondary" id="casesBack">← НАЗАД</button></section><section id="album" class="screen"><h2 class="section-title">АЛЬБОМ МАШИН</h2><div class="muted">Все 150 машин, которые могут выпасть из кейсов. Зелёным отмечены уже полученные.</div><div id="albumCars"></div><button class="secondary" id="albumBack">← НАЗАД</button></section><div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">WINTER RACE!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
-<div id="quickMenu" style="display:none;position:absolute;inset:0;z-index:40;background:#070916eF;padding:76px 18px 22px;overflow:auto;touch-action:pan-y"><div style="max-width:430px;margin:0 auto;background:linear-gradient(145deg,#24294b,#171a32);border:1px solid #59628f;border-radius:18px;padding:18px;box-shadow:0 18px 55px #000b"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h2 class="section-title" style="margin:0">МЕНЮ</h2><button class="secondary" id="menuClose" style="padding:8px 13px">✕</button></div><button class="secondary" id="menuAlbum" style="width:100%;margin-bottom:10px">🚘 АЛЬБОМ МАШИН</button><div class="economy-title" style="margin:10px 0">🎟️ ПРОМОКОД</div><div class="promo-row"><input id="promoInput" type="text" maxlength="24" autocomplete="off" placeholder="ВВЕДИ ПРОМОКОД"><button class="secondary" id="promoApply">АКТИВИРОВАТЬ</button></div><div class="promo-note" id="promoStatus">Доступный код: WINTERSTART.</div><div class="economy-title" style="margin:18px 0 8px">💸 ПЕРЕВОД МОНЕТ</div><div class="transfer-row"><input id="transferUsername" type="text" maxlength="33" autocomplete="off" placeholder="@ник_игрока"><input id="transferAmount" type="number" min="10" max="500000" step="1" placeholder="Сумма"></div><button class="secondary" id="transferSend" style="width:100%;margin-top:9px">ПЕРЕВЕСТИ МОНЕТЫ</button><div class="promo-note" id="transferStatus" style="margin-top:7px">От 10 до 500 000 монет. Получатель должен хотя бы раз открыть игру.</div></div></div><div id="toast"></div><div id="jobGame" role="dialog" aria-modal="true"><div class="job-box"><div class="kicker">РАБОЧАЯ СМЕНА · 35 СЕКУНД</div><h2 style="margin:8px 0">СОБЕРИ ДЕТАЛИ</h2><div class="job-hint">Нажимай на появляющиеся снежинки-детали как можно быстрее!</div><div class="job-stats"><span>❄️ <b id="jobScore">0</b> деталей</span><span>⏱ <b id="jobTime">35</b> сек</span></div><div class="job-arena" id="jobArena"><button class="job-target" id="jobTarget" aria-label="Собрать деталь">❄</button></div><div class="job-hint" id="jobMessage">Собери как можно больше деталей за 35 секунд.</div><button class="secondary job-close" id="jobExit">ЗАКРЫТЬ</button></div></div><div id="sellConfirm" role="dialog" aria-modal="true" aria-labelledby="sellConfirmTitle"><div class="sell-dialog"><h3 id="sellConfirmTitle">Продать машину?</h3><p id="sellConfirmText">Ты точно хочешь продать эту машину государству?</p><div class="sell-price" id="sellConfirmPrice"></div><div class="sell-dialog-actions"><button class="sell-no" id="sellCancel">ОТМЕНА</button><button class="sell-yes" id="sellAccept">ПРОДАТЬ</button></div></div></div></div>
+<section id="cases" class="screen" style="padding:88px 18px 22px;overflow:auto;touch-action:pan-y"><h2 class="section-title">КЕЙСЫ</h2><div class="muted">150 реальных моделей. Открывай кейсы и собирай коллекцию.</div><div id="caseList" style="display:grid;gap:12px;margin:18px 0"></div><div id="caseDrop" style="text-align:center;min-height:32px;font-weight:900;color:var(--lime);margin:10px 0"></div><button class="secondary" id="casesBack">← НАЗАД</button></section><section id="album" class="screen"><h2 class="section-title">АЛЬБОМ МАШИН</h2><div class="muted">Все 150 машин, которые могут выпасть из кейсов. Зелёным отмечены уже полученные.</div><div id="albumCars"></div><button class="secondary" id="albumBack">← НАЗАД</button></section><section id="leaderboard" class="screen"><h2 class="section-title">🏆 ТОП ИГРОКОВ</h2><div class="muted">Общие рейтинги игроков WINTER RACE.</div><div class="rank-grid"><div class="rank-panel"><div class="rank-title">🪙 БОГАЧИ</div><div id="moneyRanking" class="rank-empty">Загружаем рейтинг...</div></div><div class="rank-panel"><div class="rank-title">🚘 КРУПНЕЙШИЙ АВТОПАРК</div><div id="fleetRanking" class="rank-empty">Загружаем рейтинг...</div></div></div><div id="leaderboardUpdated" class="muted" style="font-size:10px;margin:0 auto 14px;max-width:560px"></div><button class="secondary" id="leaderboardBack">← НАЗАД</button></section><div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">WINTER RACE!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
+<div id="quickMenu" style="display:none;position:absolute;inset:0;z-index:40;background:#070916eF;padding:76px 18px 22px;overflow:auto;touch-action:pan-y"><div style="max-width:430px;margin:0 auto;background:linear-gradient(145deg,#24294b,#171a32);border:1px solid #59628f;border-radius:18px;padding:18px;box-shadow:0 18px 55px #000b"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h2 class="section-title" style="margin:0">МЕНЮ</h2><button class="secondary" id="menuClose" style="padding:8px 13px">✕</button></div><button class="secondary" id="menuAlbum" style="width:100%;margin-bottom:10px">🚘 АЛЬБОМ МАШИН</button><button class="secondary" id="menuLeaderboard" style="width:100%;margin-bottom:10px">🏆 ТОП ИГРОКОВ</button><div class="economy-title" style="margin:10px 0">🎟️ ПРОМОКОД</div><div class="promo-row"><input id="promoInput" type="text" maxlength="24" autocomplete="off" placeholder="ВВЕДИ ПРОМОКОД"><button class="secondary" id="promoApply">АКТИВИРОВАТЬ</button></div><div class="promo-note" id="promoStatus">Доступный код: WINTERSTART.</div><div class="economy-title" style="margin:18px 0 8px">💸 ПЕРЕВОД МОНЕТ</div><div class="transfer-row"><input id="transferUsername" type="text" maxlength="33" autocomplete="off" placeholder="@ник_игрока"><input id="transferAmount" type="number" min="10" max="500000" step="1" placeholder="Сумма"></div><button class="secondary" id="transferSend" style="width:100%;margin-top:9px">ПЕРЕВЕСТИ МОНЕТЫ</button><div class="promo-note" id="transferStatus" style="margin-top:7px">От 10 до 500 000 монет. Получатель должен хотя бы раз открыть игру.</div></div></div><div id="toast"></div><div id="jobGame" role="dialog" aria-modal="true"><div class="job-box"><div class="kicker">РАБОЧАЯ СМЕНА · 35 СЕКУНД</div><h2 style="margin:8px 0">СОБЕРИ ДЕТАЛИ</h2><div class="job-hint">Нажимай на появляющиеся снежинки-детали как можно быстрее!</div><div class="job-stats"><span>❄️ <b id="jobScore">0</b> деталей</span><span>⏱ <b id="jobTime">35</b> сек</span></div><div class="job-arena" id="jobArena"><button class="job-target" id="jobTarget" aria-label="Собрать деталь">❄</button></div><div class="job-hint" id="jobMessage">Собери как можно больше деталей за 35 секунд.</div><button class="secondary job-close" id="jobExit">ЗАКРЫТЬ</button></div></div><div id="sellConfirm" role="dialog" aria-modal="true" aria-labelledby="sellConfirmTitle"><div class="sell-dialog"><h3 id="sellConfirmTitle">Продать машину?</h3><p id="sellConfirmText">Ты точно хочешь продать эту машину государству?</p><div class="sell-price" id="sellConfirmPrice"></div><div class="sell-dialog-actions"><button class="sell-no" id="sellCancel">ОТМЕНА</button><button class="sell-yes" id="sellAccept">ПРОДАТЬ</button></div></div></div></div>
 </div>
 <script>
 (() => {
@@ -230,6 +231,7 @@ if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#10151c'); tg.setBac
 const $ = id => document.getElementById(id);
 const API_BASE='https://winter-race-api.gifkagif40.workers.dev';
 const TRANSFER_API='https://winter-race-transfer.gifkagif40.workers.dev';
+const LEADERBOARD_API='https://winter-race-leaderboard.gifkagif40.workers.dev/api/leaderboard';
 let onlineState=null,onlineReady=false,raceToken=null,jobToken=null;
 async function api(path,data={}) {
  const response=await fetch(API_BASE+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...data,initData:tg?.initData||''})});
@@ -264,14 +266,28 @@ $('menuToggle').addEventListener('click',()=>{$('quickMenu').style.display='bloc
 $('menuClose').addEventListener('click',()=>{$('quickMenu').style.display='none';});
 $('quickMenu').addEventListener('click',e=>{if(e.target===$('quickMenu'))$('quickMenu').style.display='none';});
 $('menuAlbum').addEventListener('click',()=>{$('quickMenu').style.display='none';showScreen('album');});
+$('menuLeaderboard').addEventListener('click',()=>{$('quickMenu').style.display='none';showScreen('leaderboard');});
+$('leaderboardBtn').addEventListener('click',()=>showScreen('leaderboard'));
+$('leaderboardBack').addEventListener('click',()=>showScreen('home'));
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function renderRank(list,kind){
+ if(!Array.isArray(list)||!list.length)return '<div class="rank-empty">Пока нет игроков в рейтинге.</div>';
+ return list.map((p,i)=>{const username=p.username?'@'+escapeHTML(p.username):'Игрок без ника';const main=kind==='money'?Number(p.balance||0).toLocaleString('ru-RU')+' 🪙':Number(p.cars||0)+' машин';const sub=kind==='money'?'Автопарк: '+Number(p.cars||0)+' машин':'Стоимость: '+Number(p.fleetValue||0).toLocaleString('ru-RU')+' 🪙';return '<div class="rank-row"><div class="rank-number">'+['🥇','🥈','🥉'][i]+'</div><div class="rank-user">'+username+'<div class="rank-sub">'+sub+'</div></div><div class="rank-value">'+main+'</div></div>';}).join('');
+}
+async function renderLeaderboard(){
+ $('moneyRanking').textContent='Загружаем рейтинг...';$('fleetRanking').textContent='Загружаем рейтинг...';$('leaderboardUpdated').textContent='';
+ try{const response=await fetch(LEADERBOARD_API,{method:'GET',cache:'no-store'});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Не удалось загрузить рейтинг');$('moneyRanking').innerHTML=renderRank(data.money,'money');$('fleetRanking').innerHTML=renderRank(data.fleet,'fleet');$('leaderboardUpdated').textContent='Обновлено: '+new Date(data.updatedAt||Date.now()).toLocaleString('ru-RU');}
+ catch(e){const msg=escapeHTML(e.message||'Ошибка загрузки');$('moneyRanking').innerHTML='<div class="rank-empty">'+msg+'</div>';$('fleetRanking').innerHTML='<div class="rank-empty">'+msg+'</div>';}
+}
 
 
-const screens = ['home','game','garage','cases','upgrader','album'];
+const screens = ['home','game','garage','cases','upgrader','album','leaderboard'];
 function showScreen(name) {
   screens.forEach(s => $(s).classList.toggle('active', s === name));
   if (name === 'game') resize();
   if (name === 'cases') renderCases();
   if (name === 'album') renderAlbum();
+  if (name === 'leaderboard') renderLeaderboard();
 }
 let money = 0;
 let best = 0;
@@ -642,7 +658,7 @@ $('pause').addEventListener('click',()=>{
 const TRACK={halfW:2500,halfH:1650,margin:110};
 function drawGround(){
  ctx.fillStyle='#14251f';ctx.fillRect(0,0,W,H);
- ctx.save();ctx.translate(W/2-car.x,H/2-car.y);
+ ctx.save();ctx.translate(W/2-car.x,H/2-car.y);ctx.scale(.90,.90);
  ctx.fillStyle='#1b3027';ctx.fillRect(-TRACK.halfW-220,-TRACK.halfH-220,TRACK.halfW*2+440,TRACK.halfH*2+440);
  ctx.fillStyle='#626d76';ctx.fillRect(-TRACK.halfW-TRACK.margin,-TRACK.halfH-TRACK.margin,(TRACK.halfW+TRACK.margin)*2,(TRACK.halfH+TRACK.margin)*2);
  ctx.fillStyle='#303a43';ctx.fillRect(-TRACK.halfW,-TRACK.halfH,TRACK.halfW*2,TRACK.halfH*2);
@@ -653,6 +669,17 @@ function drawGround(){
  ctx.setLineDash([48,38]);ctx.strokeStyle='#e7e5d455';ctx.lineWidth=5;
  ctx.beginPath();ctx.moveTo(-TRACK.halfW+80,0);ctx.lineTo(TRACK.halfW-80,0);ctx.stroke();
  ctx.beginPath();ctx.moveTo(0,-TRACK.halfH+80);ctx.lineTo(0,TRACK.halfH-80);ctx.stroke();ctx.setLineDash([]);
+ ctx.restore();
+ // Winter drift park: pit buildings, parking bays, illuminated skid pad and trackside objects.
+ ctx.save();
+ const building=(x,y,w,h,roof)=>{ctx.fillStyle='#18202b';ctx.fillRect(x,y,w,h);ctx.fillStyle=roof;ctx.fillRect(x+12,y+12,w-24,h-24);ctx.strokeStyle='#8794ad';ctx.lineWidth=8;ctx.strokeRect(x,y,w,h);ctx.fillStyle='#9fb7ff';for(let k=0;k<Math.floor(w/85);k++)ctx.fillRect(x+28+k*85,y+24,34,8);};
+ building(-2200,-1350,720,330,'#27314a');building(1450,-1370,620,360,'#30304d');building(-2200,1000,620,330,'#25344a');
+ ctx.beginPath();ctx.arc(0,0,410,0,Math.PI*2);ctx.strokeStyle='#a18cff55';ctx.lineWidth=16;ctx.stroke();ctx.beginPath();ctx.arc(0,0,340,0,Math.PI*2);ctx.strokeStyle='#d5d9ff55';ctx.lineWidth=5;ctx.setLineDash([35,28]);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#242d3b';ctx.fillRect(-1900,-760,950,330);ctx.strokeStyle='#cbd3e455';ctx.lineWidth=5;for(let k=0;k<12;k++)ctx.strokeRect(-1870+k*76,-730,62,270);
+ ctx.fillStyle='#222b39';ctx.fillRect(980,850,1020,300);ctx.strokeStyle='#d6d8e855';for(let k=0;k<13;k++)ctx.strokeRect(1000+k*76,870,62,250);
+ for(let k=0;k<24;k++){const a=k*Math.PI*2/24,x=Math.cos(a)*520,y=Math.sin(a)*520;ctx.fillStyle=k%2?'#e7e7ef':'#8c78ff';ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();}
+ for(const [x,y] of [[-900,-900],[900,-900],[-900,900],[900,900],[0,-1180],[0,1180]]){ctx.fillStyle='#ff9b67';ctx.beginPath();ctx.moveTo(x,y-20);ctx.lineTo(x-15,y+16);ctx.lineTo(x+15,y+16);ctx.closePath();ctx.fill();}
+ for(const [x,y] of [[-2300,-300],[2300,-300],[-2300,600],[2300,600]]){ctx.fillStyle='#b8c5ff';ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.fill();ctx.fillStyle='#b8c5ff18';ctx.beginPath();ctx.arc(x,y,95,0,Math.PI*2);ctx.fill();}
  ctx.restore();
  ctx.lineWidth=22;ctx.strokeStyle='#e8e9e3';ctx.strokeRect(-TRACK.halfW+8,-TRACK.halfH+8,TRACK.halfW*2-16,TRACK.halfH*2-16);
  ctx.lineWidth=8;ctx.strokeStyle='#e34e49';ctx.strokeRect(-TRACK.halfW+8,-TRACK.halfH+8,TRACK.halfW*2-16,TRACK.halfH*2-16);
@@ -717,13 +744,18 @@ function update(dt){
  if(input.gas){car.vx+=dx*250*spec.accel*dt;car.vy+=dy*250*spec.accel*dt}
  if(input.brake){car.vx-=dx*190*spec.braking*dt;car.vy-=dy*190*spec.braking*dt}
  const steer=(input.right?1:0)-(input.left?1:0),speed=Math.hypot(car.vx,car.vy);
- if(speed>8)car.angle+=steer*dt*(1.2+Math.min(speed/100,2.4))*spec.handling*(forward>=0?1:-1);
+ const movingForward=forward>=0?1:-1;
+ if(speed>8&&steer!==0)car.angle+=steer*dt*(.72+Math.min(speed/220,1.35))*spec.handling*movingForward;
  const fx=Math.cos(car.angle),fy=Math.sin(car.angle);
  const fwd=car.vx*fx+car.vy*fy;
  const sideX=car.vx-fx*fwd,sideY=car.vy-fy*fwd;
- const grip=Math.min(.98,.22+spec.grip*.48);
- car.vx=(fx*fwd+sideX*(1-grip*dt*4))*Math.pow(.992,dt*60);
- car.vy=(fy*fwd+sideY*(1-grip*dt*4))*Math.pow(.992,dt*60);
+ // In drift mode the rear axle keeps sliding instead of scrubbing away all speed.
+ const driftMode=steer!==0&&speed>55;
+ const lateralGrip=driftMode?.045:.19;
+ const lateralKeep=Math.max(0,1-lateralGrip*dt*3.0);
+ const rollingKeep=Math.pow(input.gas?.9997:.9992,dt*60);
+ car.vx=(fx*fwd+sideX*lateralKeep)*rollingKeep;
+ car.vy=(fy*fwd+sideY*lateralKeep)*rollingKeep;
  const max=340*spec.speed,now=Math.hypot(car.vx,car.vy);
  if(now>max){car.vx*=max/now;car.vy*=max/now}
  car.x+=car.vx*dt;car.y+=car.vy*dt;
