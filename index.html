@@ -661,12 +661,12 @@ const car={x:0,y:0,angle:-Math.PI/2,vx:0,vy:0,score:0,drift:0,combo:1};
 let particles=[];
 let raceMode='drift',trafficCars=[];
 const trafficColors=['#e74f67','#e5e9f2','#45a7d8','#f2a640','#9a7bdb','#54c49a','#d7dce5'];
-function spawnTraffic(x){const lane=Math.floor(Math.random()*4),oncoming=lane===0||lane===3;return {x,y:[-112,-38,38,112][lane],angle:oncoming?Math.PI:0,speed:oncoming?145+Math.random()*75:75+Math.random()*65,color:trafficColors[Math.floor(Math.random()*trafficColors.length)],modelIndex:Math.floor(Math.random()*cars.length),passed:false};}
+function spawnTraffic(distance){const lane=Math.floor(Math.random()*4),oncoming=lane===0||lane===3;return {x:[-142,-47,47,142][lane],y:car.y-distance,angle:oncoming?Math.PI/2:-Math.PI/2,speed:oncoming?145+Math.random()*75:75+Math.random()*65,color:trafficColors[Math.floor(Math.random()*trafficColors.length)],modelIndex:Math.floor(Math.random()*cars.length),passed:false};}
 async function startGame(mode='drift'){
  try{const session=await api('/api/race/start');raceToken=session.token;}
  catch(e){toast(e.message);return;}
  resize();raceMode=mode;Object.keys(input).forEach(k=>input[k]=false);
- car.x=0;car.y=mode==='traffic'?38:0;car.angle=0;car.vx=0;car.vy=0;car.score=0;car.drift=0;car.combo=1;
+ car.x=mode==='traffic'?47:0;car.y=0;car.angle=mode==='traffic'?-Math.PI/2:0;car.vx=0;car.vy=0;car.score=0;car.drift=0;car.combo=1;
  trafficCars=mode==='traffic'?Array.from({length:12},(_,i)=>spawnTraffic(650+i*300)):[];
  $('score').parentElement.querySelector('.hudlabel').textContent=mode==='traffic'?'OVERTAKES':'SCORE';
  particles=[];paused=false;running=true;last=performance.now();roundStart=last;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -679,15 +679,16 @@ $('pause').addEventListener('click',()=>{
 const TRACK={halfW:2500,halfH:1650,margin:110};
 function drawTrafficRoad(){
  if(raceMode!=='traffic')return;
- const cameraZoom=raceMode==='traffic'?.72:.90;
+ const cameraZoom=.72,viewTop=car.y-2600,viewBottom=car.y+2600;
  ctx.save();ctx.translate(W/2-car.x*cameraZoom,H/2-car.y*cameraZoom);ctx.scale(cameraZoom,cameraZoom);
- // Four-lane traffic road runs left-to-right, parallel to the screen.
- ctx.fillStyle='#242a33';ctx.fillRect(-3200,-190,6400,380);
- ctx.fillStyle='#343d49';ctx.fillRect(-2400,-184,4800,368);
+ // Separate endless four-lane road running vertically, along the phone screen.
+ ctx.fillStyle='#14251f';ctx.fillRect(-W*2,viewTop-500,W*4,viewBottom-viewTop+1000);
+ ctx.fillStyle='#242a33';ctx.fillRect(-205,viewTop-500,410,viewBottom-viewTop+1000);
+ ctx.fillStyle='#343d49';ctx.fillRect(-195,viewTop-500,390,viewBottom-viewTop+1000);
  ctx.strokeStyle='#e8edf477';ctx.lineWidth=5;ctx.setLineDash([46,38]);
- for(const y of [-76,0,76]){ctx.beginPath();ctx.moveTo(-2400,y);ctx.lineTo(2400,y);ctx.stroke();}
+ for(const x of [-95,0,95]){ctx.beginPath();ctx.moveTo(x,viewTop-500);ctx.lineTo(x,viewBottom+500);ctx.stroke();}
  ctx.setLineDash([]);ctx.strokeStyle='#f4d36a';ctx.lineWidth=7;
- for(const y of [-190,190]){ctx.beginPath();ctx.moveTo(-2400,y);ctx.lineTo(2400,y);ctx.stroke();}
+ for(const x of [-195,195]){ctx.beginPath();ctx.moveTo(x,viewTop-500);ctx.lineTo(x,viewBottom+500);ctx.stroke();}
  ctx.restore();
 }
 function drawGround(){
@@ -777,11 +778,11 @@ function drawCar(x,y,angle,color,scale=1,index=selected){
 }
 function updateTraffic(dt){
  for(const v of trafficCars){
-  v.x+=Math.cos(v.angle)*v.speed*dt;
+  v.y+=Math.sin(v.angle)*v.speed*dt;
   const dx=v.x-car.x,dy=v.y-car.y,dist=Math.hypot(dx,dy);
   if(dist<58){car.score=Math.max(0,car.score);endGame();return;}
-  if(!v.passed&&Math.abs(dx)<125&&Math.abs(dy)<92&&dist>58){v.passed=true;car.score+=Math.round(100+Math.hypot(car.vx,car.vy)*.45);}
-  if(v.x<car.x-850){Object.assign(v,spawnTraffic(car.x+1250+Math.random()*1000));}
+  if(!v.passed&&Math.abs(dy)<125&&Math.abs(dx)<92&&dist>58){v.passed=true;car.score+=Math.round(100+Math.hypot(car.vx,car.vy)*.45);}
+  if(v.y<car.y-1800||v.y>car.y+850){Object.assign(v,spawnTraffic(1250+Math.random()*1000));}
  }
 }
 function update(dt){
@@ -805,11 +806,16 @@ function update(dt){
  const max=340*spec.speed,now=Math.hypot(car.vx,car.vy);
  if(now>max){car.vx*=max/now;car.vy*=max/now}
  car.x+=car.vx*dt;car.y+=car.vy*dt;
- const edgeX=TRACK.halfW-48,edgeY=TRACK.halfH-48;
- if(car.x>edgeX){car.x=edgeX;car.vx=-Math.abs(car.vx)*.48;}
- if(car.x< -edgeX){car.x=-edgeX;car.vx=Math.abs(car.vx)*.48;}
- if(car.y>edgeY){car.y=edgeY;car.vy=-Math.abs(car.vy)*.48;}
- if(car.y< -edgeY){car.y=-edgeY;car.vy=Math.abs(car.vy)*.48;}
+ if(raceMode==='traffic'){
+  if(car.x>155){car.x=155;car.vx=-Math.abs(car.vx)*.35;}
+  if(car.x< -155){car.x=-155;car.vx=Math.abs(car.vx)*.35;}
+ }else{
+  const edgeX=TRACK.halfW-48,edgeY=TRACK.halfH-48;
+  if(car.x>edgeX){car.x=edgeX;car.vx=-Math.abs(car.vx)*.48;}
+  if(car.x< -edgeX){car.x=-edgeX;car.vx=Math.abs(car.vx)*.48;}
+  if(car.y>edgeY){car.y=edgeY;car.vy=-Math.abs(car.vy)*.48;}
+  if(car.y< -edgeY){car.y=-edgeY;car.vy=Math.abs(car.vy)*.48;}
+ }
  if(raceMode==='traffic')updateTraffic(dt);
  if(!running)return;
  const slip=Math.abs(sideX)+Math.abs(sideY);
