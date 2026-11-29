@@ -680,7 +680,7 @@ let W=1,H=1,dpr=1;
 function resize(){
  const rect=canvas.getBoundingClientRect();
  W=Math.max(1,rect.width||window.innerWidth);H=Math.max(1,rect.height||window.innerHeight);
- dpr=Math.min(1.5,Math.max(1,window.devicePixelRatio||1));
+ dpr=1; // Low-resolution backing canvas keeps Telegram WebView responsive.
  const width=Math.round(W*dpr),height=Math.round(H*dpr);
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
  ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -688,6 +688,12 @@ function resize(){
 window.addEventListener('resize',()=>{if($('game').classList.contains('active'))resize();});
 const input={left:false,right:false,gas:false,brake:false};
 const heldPointers=new Map();
+let trafficTouch=null,trafficTouchTarget=0;
+canvas.style.touchAction='none';
+canvas.addEventListener('pointerdown',event=>{if(raceMode!=='traffic'||!running||paused)return;event.preventDefault();trafficTouch={id:event.pointerId,startX:event.clientX,baseX:car.x};trafficTouchTarget=car.x;try{canvas.setPointerCapture(event.pointerId);}catch(_){}});
+canvas.addEventListener('pointermove',event=>{if(!trafficTouch||event.pointerId!==trafficTouch.id)return;event.preventDefault();trafficTouchTarget=Math.max(-155,Math.min(155,trafficTouch.baseX+(event.clientX-trafficTouch.startX)/.72));});
+function clearTrafficTouch(event){if(trafficTouch&&(!event||event.pointerId===trafficTouch.id))trafficTouch=null;}
+canvas.addEventListener('pointerup',clearTrafficTouch);canvas.addEventListener('pointercancel',clearTrafficTouch);window.addEventListener('blur',()=>clearTrafficTouch());
 let running=false,paused=false,raf=0,last=0;
 function setControl(key,value){if(Object.prototype.hasOwnProperty.call(input,key))input[key]=value;}
 function releasePointer(pointerId){
@@ -732,7 +738,7 @@ async function startGame(mode='drift'){
  catch(e){toast(e.message);return;}
  showScreen('game');
  resize();raceMode=mode;Object.keys(input).forEach(k=>input[k]=false);
- car.x=mode==='traffic'?47:0;car.y=0;car.angle=mode==='traffic'?-Math.PI/2:0;car.vx=0;car.vy=0;car.score=0;car.drift=0;car.combo=1;
+ trafficTouch=null;trafficTouchTarget=mode==='traffic'?47:0;car.x=mode==='traffic'?47:0;car.y=0;car.angle=mode==='traffic'?-Math.PI/2:0;car.vx=0;car.vy=0;car.score=0;car.drift=0;car.combo=1;
  trafficCars=mode==='traffic'?Array.from({length:6},(_,i)=>spawnTraffic(850+i*650)):[];
  $('score').parentElement.querySelector('.hudlabel').textContent=mode==='traffic'?'OVERTAKES':'SCORE';
  particles=[];paused=false;running=true;last=performance.now();roundStart=last;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
@@ -835,11 +841,9 @@ function drawCar(x,y,angle,color,scale=1,index=selected){
  ctx.save();ctx.translate(x,y);
  ctx.rotate(angle-Math.PI/2);ctx.scale(scale,scale);
  ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,2,24,43,0,0,Math.PI*2);ctx.fill();
- drawCarFallback(color,index);
  if(img&&img.complete&&img.naturalWidth){
-  ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(img,-22,-55,44,110);
- }
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(img,-22,-55,44,110);
+ }else drawCarFallback(color,index);
  ctx.restore();
 }
 function updateTraffic(dt){
@@ -852,14 +856,15 @@ function updateTraffic(dt){
  }
 }
 function updateTrafficPlayer(dt){
- // Traffic mode is an endless forward run: acceleration is automatic, steering only changes lanes.
+ // Endless forward run; touch drag steers smoothly like Subway Surfers.
  const steer=(input.right?1:0)-(input.left?1:0);
  const forwardSpeed=255;
- car.x+=steer*265*dt;
+ if(trafficTouch){car.x+=(trafficTouchTarget-car.x)*Math.min(1,dt*13);}
+ else car.x+=steer*265*dt;
  car.x=Math.max(-155,Math.min(155,car.x));
- car.vx=steer*265;car.vy=-forwardSpeed;
+ car.vx=trafficTouch?(trafficTouchTarget-car.x)*13:steer*265;car.vy=-forwardSpeed;
  car.y-=forwardSpeed*dt;
- car.angle=-Math.PI/2+steer*.10;
+ car.angle=-Math.PI/2+(trafficTouch?Math.max(-.12,Math.min(.12,(trafficTouchTarget-car.x)*.001)):steer*.10);
  updateTraffic(dt);
  if(!running)return;
  $('score').textContent=Math.floor(car.score);
@@ -910,9 +915,9 @@ function update(dt){
 function render(){
  drawGround();drawTrafficRoad();
  const cameraZoom=raceMode==='traffic'?.72:.90;
- if(raceMode==='traffic')trafficCars.forEach(v=>{const dx=v.x-car.x,dy=v.y-car.y;if(Math.abs(dy)<1500&&Math.abs(dx)<650)drawCar(W/2+dx*cameraZoom,H/2+dy*cameraZoom,v.angle,v.color,.92*cameraZoom,v.modelIndex);});
+ if(raceMode==='traffic')trafficCars.forEach(v=>{const dx=v.x-car.x,dy=v.y-car.y;if(Math.abs(dy)<Math.max(650,H*1.15)&&Math.abs(dx)<330)drawCar(W/2+dx*cameraZoom,H/2+dy*cameraZoom,v.angle,v.color,.92*cameraZoom,v.modelIndex);});
  const sx=W/2,sy=H/2;
- particles.forEach(p=>{
+ if(raceMode!=='traffic')particles.forEach(p=>{
    ctx.fillStyle=`rgba(210,220,220,${p.life*0.45})`;ctx.beginPath();ctx.arc(W/2+(p.x-car.x)*cameraZoom+Math.cos(p.a)*10,H/2+(p.y-car.y)*cameraZoom+Math.sin(p.a)*10,8*(1-p.life*.5),0,Math.PI*2);ctx.fill();
  });
  drawCar(sx,sy,car.angle,cars[selected].color,raceMode==='traffic'?.92*cameraZoom:1.15,selected);
