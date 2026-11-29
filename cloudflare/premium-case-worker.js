@@ -41,7 +41,8 @@ async function authenticate(body, env) {
 async function bot(env, method, payload) {
   if (!env.BOT_TOKEN) throw new Error("BOT_TOKEN secret is not configured");
   const r = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/" + method, {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload)
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(10000)
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.ok) throw new Error(j.description || "Telegram Bot API error");
