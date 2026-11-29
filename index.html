@@ -465,6 +465,15 @@ function toast(msg) {
   $('toast').textContent = msg; $('toast').classList.add('show');
   clearTimeout(toast.timer); toast.timer = setTimeout(()=>$('toast').classList.remove('show'),1500);
 }
+function premiumDebug(message){
+ const old=$('premiumDebugPanel');if(old)old.remove();
+ const panel=document.createElement('div');panel.id='premiumDebugPanel';
+ panel.style.cssText='position:absolute;z-index:80;inset:12% 6% auto;background:#171a36;border:1px solid #8b9cff;border-radius:14px;padding:16px;color:#fff;font:12px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;max-height:72%;overflow:auto;box-shadow:0 12px 40px #000c';
+ const version=tg?.version||'нет данных',platform=tg?.platform||'нет данных';
+ const supported=typeof tg?.isVersionAtLeast==='function'?tg.isVersionAtLeast('6.1'):'метод недоступен';
+ panel.textContent='ДИАГНОСТИКА ОПЛАТЫ\\n'+message+'\\n\\nTelegram WebApp: '+(tg?'есть':'нет')+'\\nВерсия: '+version+'\\nПлатформа: '+platform+'\\nopenInvoice: '+typeof tg?.openInvoice+'\\nПоддержка 6.1+: '+supported+'\\n\\nНажми на это окно, чтобы закрыть.';
+ panel.addEventListener('click',()=>panel.remove());document.body.appendChild(panel);
+}
 function carProfile(index=0){
  const name=cars[index]?.name||'Sports Coupe',n=name.toLowerCase();
  let type='coupe';
@@ -749,7 +758,8 @@ async function openPremiumCase(){
   }
   return;
  }
- if(!tg||!tg.initData||typeof tg.openInvoice!=='function'){toast('Открой игру внутри Telegram, чтобы оплатить кейс звёздами.');return;}
+ if(!tg||!tg.initData||typeof tg.openInvoice!=='function'){premiumDebug('Игра не видит Telegram WebApp или метод openInvoice.');return;}
+ if(typeof tg.isVersionAtLeast==='function'&&!tg.isVersionAtLeast('6.1')){premiumDebug('Нужен Telegram с поддержкой Bot API 6.1 или новее.');return;}
  caseBusy=true;const btn=$('premiumCaseOpen');if(btn){btn.disabled=true;btn.textContent='СОЗДАЁМ СЧЁТ...';}
  try{
   const invoice=await premiumApi('/api/premium/create-invoice');
@@ -769,10 +779,9 @@ async function openPremiumCase(){
    toast('Премиум-машина добавлена в гараж!');
    caseBusy=false;renderCases();
   };
-  tg.openInvoice(invoice.invoiceLink,pendingPremiumHandler);
-  if(btn){btn.disabled=false;btn.textContent='СЧЁТ СОЗДАН — ОТКРЫТЬ ЕЩЁ РАЗ';}
-  toast('Счёт создан. Если окно оплаты не открылось, нажми кнопку ещё раз.');
- }catch(e){pendingPremiumInvoice=null;pendingPremiumHandler=null;toast(e.message);caseBusy=false;renderCases();}
+  if(btn){btn.disabled=false;btn.textContent='СЧЁТ ГОТОВ — НАЖМИ, ЧТОБЫ ОПЛАТИТЬ';}
+  toast('Счёт готов. Нажми кнопку ещё раз для открытия окна Telegram.');
+ }catch(e){pendingPremiumInvoice=null;pendingPremiumHandler=null;premiumDebug('Не удалось создать счёт: '+(e?.message||String(e)));caseBusy=false;renderCases();}
 }
 async function refreshPremiumSetupStatus(){
   const b=$('premiumSetup');if(!b||Number(tg?.initDataUnsafe?.user?.id)!==7895631172)return;
