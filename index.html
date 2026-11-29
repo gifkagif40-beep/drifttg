@@ -300,7 +300,9 @@ async function initOnline(){
   onlineReady=true;
   gate.style.display='none';
   renderGarage();renderCases();updateEconomyPanel();
-  if(Number(tg?.initDataUnsafe?.user?.id)===7895631172){const setup=$('premiumSetup');if(setup)setup.style.display='block';}
+  if(Number(tg?.initDataUnsafe?.user?.id)===7895631172){
+   const setup=$('premiumSetup');if(setup){setup.style.display='block';refreshPremiumSetupStatus();}
+  }
  }catch(e){
   gate.style.display='flex';
   $('onlineGateText').textContent='Не удалось подключиться к серверу: '+e.message+' Перезапусти Mini App позже.';
@@ -760,6 +762,14 @@ async function openPremiumCase(){
   });
  }catch(e){toast(e.message);caseBusy=false;renderCases();}
 }
+async function refreshPremiumSetupStatus(){
+  const b=$('premiumSetup');if(!b||Number(tg?.initDataUnsafe?.user?.id)!==7895631172)return;
+  try{
+   const status=await premiumApi('/api/premium/webhook-status');
+   if(status.connected){b.textContent='ПЛАТЕЖИ ПОДКЛЮЧЕНЫ';b.disabled=true;}
+   else{b.textContent='ПОДКЛЮЧИТЬ ПЛАТЕЖИ';b.disabled=false;}
+  }catch(e){b.textContent='ПРОВЕРИТЬ ПОДКЛЮЧЕНИЕ';b.disabled=false;}
+ }
 $('caseList').addEventListener('click',async e=>{
  if(e.target.closest('#premiumCaseOpen')){await openPremiumCase();return;}
  if(e.target.closest('#premiumSetup')){
