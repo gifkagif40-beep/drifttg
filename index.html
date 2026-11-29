@@ -160,6 +160,8 @@ button{transition:filter .15s,transform .15s,box-shadow .15s}
 button:active{filter:brightness(1.2)}
 @media(hover:hover){button:hover{filter:brightness(1.14)}}
 
+
+#jobGame{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 30%,#272b59f5,#080b1bf7);touch-action:manipulation}#jobGame.show{display:flex}.job-box{width:100%;max-width:440px;text-align:center;background:#171b35;border:1px solid #656db0;border-radius:20px;padding:18px;box-shadow:0 20px 70px #000b}.job-stats{display:flex;justify-content:space-between;margin:12px 0;font-weight:1000}.job-arena{height:min(48vh,330px);min-height:230px;position:relative;overflow:hidden;border:1px solid #6875c5;border-radius:15px;background:radial-gradient(circle at 50% 50%,#303966,#11162f);touch-action:manipulation}.job-target{position:absolute;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:linear-gradient(145deg,#aebcff,#8267ef);box-shadow:0 0 25px #9b8cff99;transform:translate(-50%,-50%);animation:jobPop .18s ease-out}.job-target:active{transform:translate(-50%,-50%) scale(.85)}@keyframes jobPop{from{scale:.5;opacity:.3}to{scale:1;opacity:1}}.job-hint{font-size:12px;color:#b8bee8;margin:10px 0}.job-close{margin-top:12px;width:100%}
 </style>
 </head>
 <body>
@@ -197,7 +199,7 @@ button:active{filter:brightness(1.2)}
   <div class="cars" id="cars"></div><div class="garage-nav"><button id="garagePrev">◀</button><span class="garage-count" id="garageCount">0 / 0</span><button id="garageNext">▶</button></div><button class="secondary back" id="backHome">← НАЗАД</button>
 </section>
 <section id="cases" class="screen" style="padding:88px 18px 22px;overflow:auto;touch-action:pan-y"><h2 class="section-title">КЕЙСЫ</h2><div class="muted">150 реальных моделей. Открывай кейсы и собирай коллекцию.</div><div id="caseList" style="display:grid;gap:12px;margin:18px 0"></div><div id="caseDrop" style="text-align:center;min-height:32px;font-weight:900;color:var(--lime);margin:10px 0"></div><button class="secondary" id="casesBack">← НАЗАД</button></section><section id="album" class="screen"><h2 class="section-title">АЛЬБОМ МАШИН</h2><div class="muted">Все 150 машин, которые могут выпасть из кейсов. Зелёным отмечены уже полученные.</div><div id="albumCars"></div><button class="secondary" id="albumBack">← НАЗАД</button></section><div id="result"><div class="result-panel"><div class="kicker">ЗАЕЗД ЗАВЕРШЁН</div><h2 style="font-size:36px;margin:10px 0">WINTER RACE!</h2><div class="muted">Твой результат</div><div id="finalScore" style="font-size:42px;font-weight:1000;color:var(--lime);margin:8px">0</div><button class="primary" id="again">ЕЩЁ ЗАЕЗД</button><div style="height:12px"></div><button class="secondary" id="toMenu">В МЕНЮ</button></div></div>
-<div id="toast"></div><div id="sellConfirm" role="dialog" aria-modal="true" aria-labelledby="sellConfirmTitle"><div class="sell-dialog"><h3 id="sellConfirmTitle">Продать машину?</h3><p id="sellConfirmText">Ты точно хочешь продать эту машину государству?</p><div class="sell-price" id="sellConfirmPrice"></div><div class="sell-dialog-actions"><button class="sell-no" id="sellCancel">ОТМЕНА</button><button class="sell-yes" id="sellAccept">ПРОДАТЬ</button></div></div></div>
+<div id="toast"></div><div id="jobGame" role="dialog" aria-modal="true"><div class="job-box"><div class="kicker">РАБОЧАЯ СМЕНА · 35 СЕКУНД</div><h2 style="margin:8px 0">СОБЕРИ ДЕТАЛИ</h2><div class="job-hint">Нажимай на появляющиеся снежинки-детали как можно быстрее!</div><div class="job-stats"><span>❄️ <b id="jobScore">0</b> деталей</span><span>⏱ <b id="jobTime">35</b> сек</span></div><div class="job-arena" id="jobArena"><button class="job-target" id="jobTarget" aria-label="Собрать деталь">❄</button></div><div class="job-hint" id="jobMessage">Собери как можно больше деталей за 35 секунд.</div><button class="secondary job-close" id="jobExit">ЗАКРЫТЬ</button></div></div><div id="sellConfirm" role="dialog" aria-modal="true" aria-labelledby="sellConfirmTitle"><div class="sell-dialog"><h3 id="sellConfirmTitle">Продать машину?</h3><p id="sellConfirmText">Ты точно хочешь продать эту машину государству?</p><div class="sell-price" id="sellConfirmPrice"></div><div class="sell-dialog-actions"><button class="sell-no" id="sellCancel">ОТМЕНА</button><button class="sell-yes" id="sellAccept">ПРОДАТЬ</button></div></div></div>
 </div>
 <script>
 (() => {
@@ -264,8 +266,8 @@ function updateEconomyPanel(){
  const today=localDayStamp(),last=Number(localStorage.getItem('drift_daily_last')||0),streak=Number(localStorage.getItem('drift_daily_streak')||0);
  const claimed=last===today,jobUntil=Number(localStorage.getItem('drift_job_until')||0),remaining=Math.max(0,jobUntil-Date.now());
  $('dailyClaim').disabled=claimed;$('dailyClaim').textContent=claimed?'✓ БОНУС ПОЛУЧЕН':'🎁 ЗАБРАТЬ БОНУС';
- $('jobClaim').disabled=remaining>0;$('jobClaim').textContent=remaining>0?'ЗАКАЗ ЧЕРЕЗ '+Math.ceil(remaining/60000)+' МИН':'🔧 ВЗЯТЬ ЗАКАЗ';
- $('economyStatus').textContent=claimed?'Серия входов: '+streak+' дн. Завтра возвращайся за следующим бонусом.':'Ежедневная награда: '+(500+Math.min(streak,6)*250)+' 🪙 · Серия: '+streak+' дн. Заказ приносит 900–1 500 🪙 раз в 10 минут.';
+ $('jobClaim').disabled=remaining>0;$('jobClaim').textContent=remaining>0?'ЗАКАЗ ЧЕРЕЗ '+Math.ceil(remaining/60000)+' МИН':'🔧 РАБОТАТЬ 35 СЕК';
+ $('economyStatus').textContent=claimed?'Серия входов: '+streak+' дн. Завтра возвращайся за следующим бонусом.':'Ежедневная награда: '+(500+Math.min(streak,6)*250)+' 🪙 · Серия: '+streak+' дн. Мини-работа длится 35 секунд и приносит до 1 800 🪙 раз в 10 минут.';
 }
 $('dailyClaim').addEventListener('click',()=>{
  const today=localDayStamp(),last=Number(localStorage.getItem('drift_daily_last')||0);
@@ -276,13 +278,29 @@ $('dailyClaim').addEventListener('click',()=>{
  localStorage.setItem('drift_daily_last',String(today));localStorage.setItem('drift_daily_streak',String(streak));
  save();updateEconomyPanel();toast('Ежедневный бонус: +'+reward+' 🪙');
 });
-$('jobClaim').addEventListener('click',()=>{
+let jobTimer=null,jobSeconds=35,jobScore=0,jobRunning=false;
+function moveJobTarget(){
+ const arena=$('jobArena'),target=$('jobTarget');
+ const pad=34,x=pad+Math.random()*Math.max(1,arena.clientWidth-pad*2),y=pad+Math.random()*Math.max(1,arena.clientHeight-pad*2);
+ target.style.left=x+'px';target.style.top=y+'px';
+}
+function finishJob(){
+ if(!jobRunning)return;jobRunning=false;clearInterval(jobTimer);jobTimer=null;
+ $('jobTarget').style.display='none';$('jobExit').textContent='ЗАКРЫТЬ';
+ const reward=jobScore===0?100:Math.min(1800,300+jobScore*90);
+ $('jobMessage').textContent='Смена окончена! Собрано: '+jobScore+'. Награда: +'+reward+' 🪙';
+ money+=reward;localStorage.setItem('drift_job_until',String(Date.now()+10*60*1000));save();updateEconomyPanel();toast('Работа завершена: +'+reward+' 🪙');
+}
+function startJob(){
  const until=Number(localStorage.getItem('drift_job_until')||0);
  if(until>Date.now()){toast('Заказ пока недоступен');updateEconomyPanel();return;}
- const reward=900+Math.floor(Math.random()*601);money+=reward;
- localStorage.setItem('drift_job_until',String(Date.now()+10*60*1000));
- save();updateEconomyPanel();toast('Заказ выполнен! +'+reward+' 🪙');
-});
+ jobSeconds=35;jobScore=0;jobRunning=true;$('jobScore').textContent='0';$('jobTime').textContent='35';$('jobMessage').textContent='Лови снежинки!';$('jobTarget').style.display='grid';$('jobExit').textContent='СДАТЬСЯ';$('jobGame').classList.add('show');moveJobTarget();
+ jobTimer=setInterval(()=>{jobSeconds--; $('jobTime').textContent=jobSeconds;if(jobSeconds<=0)finishJob();},1000);
+}
+$('jobClaim').addEventListener('click',startJob);
+$('jobTarget').addEventListener('click',()=>{if(!jobRunning)return;jobScore++;$('jobScore').textContent=jobScore;moveJobTarget();});
+$('jobExit').addEventListener('click',()=>{if(jobRunning){jobRunning=false;clearInterval(jobTimer);jobTimer=null;} $('jobGame').classList.remove('show');});
+
 setInterval(updateEconomyPanel,30000);
 updateEconomyPanel();
 function toast(msg) {
