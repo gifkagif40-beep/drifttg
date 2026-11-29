@@ -749,12 +749,17 @@ async function premiumApi(path,data={}) {
  if(!r.ok||!j.ok)throw new Error(j.error||'Не удалось связаться с платёжным сервером');
  return j;
 }
-let pendingPremiumInvoice=null,pendingPremiumHandler=null;
+let pendingPremiumInvoice=null,pendingPremiumHandler=null,pendingPremiumOpening=false;
 async function openPremiumCase(){
  if(caseBusy){
   if(pendingPremiumInvoice&&pendingPremiumHandler&&typeof tg?.openInvoice==='function'){
-   try{tg.openInvoice(pendingPremiumInvoice.invoiceLink,pendingPremiumHandler);}
-   catch(e){toast('Telegram не открыл счёт: '+(e?.message||String(e)||'неизвестная ошибка'));}
+   if(pendingPremiumOpening){premiumDebug('Telegram уже получил команду открыть этот счёт. Повторно отправлять тот же счёт нельзя. Закрой мини-приложение и открой игру заново, затем создай новый счёт.');return;}
+   pendingPremiumOpening=true;
+   try{tg.openInvoice(pendingPremiumInvoice.invoiceLink,pendingPremiumHandler);premiumDebug('Команда открытия счёта отправлена Telegram. Ожидай окно оплаты.');}
+   catch(e){
+    if(e?.message==='WebAppInvoiceOpened'){premiumDebug('Этот счёт уже зарегистрирован как открытый в Telegram. Не нажимай повторно. Закрой мини-приложение полностью и открой игру заново.');}
+    else{pendingPremiumOpening=false;premiumDebug('Ошибка openInvoice: '+(e?.name||'Error')+': '+(e?.message||String(e)));}
+   }
   }
   return;
  }
@@ -765,7 +770,7 @@ async function openPremiumCase(){
   const invoice=await premiumApi('/api/premium/create-invoice');
   pendingPremiumInvoice=invoice;
   pendingPremiumHandler=async status=>{
-   pendingPremiumInvoice=null;pendingPremiumHandler=null;
+   pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;
    $('premiumDebugPanel')?.remove();
    if(status!=='paid'){toast(status==='cancelled'?'Оплата отменена.':'Платёж не завершён.');caseBusy=false;renderCases();return;}
    toast('Оплата получена. Проверяем награду...');
@@ -782,7 +787,7 @@ async function openPremiumCase(){
   };
   if(btn){btn.disabled=false;btn.textContent='СЧЁТ ГОТОВ — НАЖМИ, ЧТОБЫ ОПЛАТИТЬ';}
   toast('Счёт готов. Нажми кнопку ещё раз для открытия окна Telegram.');
- }catch(e){pendingPremiumInvoice=null;pendingPremiumHandler=null;premiumDebug('Не удалось создать счёт: '+(e?.message||String(e)));caseBusy=false;renderCases();}
+ }catch(e){pendingPremiumInvoice=null;pendingPremiumHandler=null;pendingPremiumOpening=false;premiumDebug('Не удалось создать счёт: '+(e?.message||String(e)));caseBusy=false;renderCases();}
 }
 async function refreshPremiumSetupStatus(){
   const b=$('premiumSetup');if(!b||Number(tg?.initDataUnsafe?.user?.id)!==7895631172)return;
