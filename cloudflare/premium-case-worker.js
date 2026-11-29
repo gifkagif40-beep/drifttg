@@ -98,6 +98,13 @@ export default {
         return response({ ok: false, error: e.message }, 502, origin);
       }
     }
+    if (url.pathname === "/api/premium/result") {
+      const payload = String(body.payload || "");
+      const row = await env.DB.prepare("SELECT telegram_id, status, car_index FROM premium_case_payments WHERE payload=?").bind(payload).first();
+      if (!row || row.telegram_id !== telegramId) return response({ ok: false, error: "Платёж не найден." }, 404, origin);
+      if (row.status !== "paid" || !Number.isInteger(row.car_index)) return response({ ok: false, pending: true }, 202, origin);
+      return response({ ok: true, carIndex: row.car_index }, 200, origin);
+    }
     if (url.pathname === "/api/premium/setup-webhook") {
       if (telegramId !== ADMIN_ID) return response({ ok: false, error: "Недостаточно прав." }, 403, origin);
       if (!env.BOT_TOKEN || !env.WEBHOOK_SECRET) return response({ ok: false, error: "Сначала добавь BOT_TOKEN и WEBHOOK_SECRET в секреты Worker." }, 503, origin);
