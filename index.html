@@ -377,7 +377,7 @@ $('dailyClaim').addEventListener('click',async()=>{
  try{const r=await api('/api/daily');toast('Ежедневный бонус: +'+r.reward+' 🪙');}
  catch(e){toast(e.message);updateEconomyPanel();}
 });
-let jobTimer=null,jobSpawnTimer=null,jobSeconds=35,jobScore=0,jobRunning=false,jobDrawing=false,jobFrostCtx=null,jobFrostCanvas=null,jobCheckTimer=null,jobMode="frost";
+let jobTimer=null,jobSpawnTimer=null,jobAutoFinishTimer=null,jobStartedAt=0,jobSeconds=35,jobScore=0,jobRunning=false,jobDrawing=false,jobFrostCtx=null,jobFrostCanvas=null,jobCheckTimer=null,jobMode="frost";
 function clearJobItems(){if(jobCheckTimer){clearInterval(jobCheckTimer);jobCheckTimer=null;}if(jobSpawnTimer){clearInterval(jobSpawnTimer);jobSpawnTimer=null;}$('jobSnowLayer').querySelectorAll('.job-fall').forEach(node=>node.remove());jobDrawing=false;}
 function jobPenalty(reason){if(!jobRunning)return;jobScore=Math.max(0,jobScore-2);$('jobScore').textContent=jobScore;$('jobMessage').textContent=reason+' Зарплата уменьшена на 2 детали.';$('jobMessage').classList.add('job-penalty');}
 function spawnJobItem(){if(!jobRunning||jobMode!=='snow')return;const layer=$('jobSnowLayer'),oil=Math.random()<.24,item=document.createElement('button');item.type='button';item.className='job-fall '+(oil?'oil':'snow');item.textContent=oil?'🛢️':'❄';item.setAttribute('aria-label',oil?'Масляная капля — опасно':'Поймать снежинку');item.style.left=(7+Math.random()*86)+'%';item.style.setProperty('--fall-time',(oil?(2+Math.random()):(1.7+Math.random()*1.1))+'s');let handled=false;const hit=e=>{if(handled||!jobRunning)return;if(e){e.preventDefault();e.stopPropagation();}handled=true;if(oil)jobPenalty('Ты задел масляную каплю!');else{jobScore++;$('jobScore').textContent=jobScore;$('jobMessage').textContent='Отлично! Снежинка поймана.';$('jobMessage').classList.remove('job-penalty');}item.remove();};item.addEventListener('pointerdown',hit,{passive:false});item.addEventListener('click',hit);item.addEventListener('animationend',()=>{if(handled)return;handled=true;if(oil)jobPenalty('Масло попало под ноги!');item.remove();});layer.appendChild(item);}
@@ -409,13 +409,18 @@ function jobProgress(){
 function jobUpdateProgress(){
  if(!jobRunning)return;
  const p=jobProgress();jobScore=p;$('jobScore').textContent=p;
- if(p>=98){$('jobMessage').textContent='Стекло очищено! Завершаем работу…';finishJob();}
+ if(p>=98){
+  $('jobMessage').textContent='Стекло очищено! Завершаем смену…';
+  const wait=34000-(Date.now()-jobStartedAt);
+  if(wait<=0)finishJob();
+  else if(!jobAutoFinishTimer)jobAutoFinishTimer=setTimeout(finishJob,wait);
+ }
 }
 $('jobFrost').addEventListener('pointerdown',e=>{if(!jobRunning)return;e.preventDefault();jobDrawing=true;try{$('jobFrost').setPointerCapture(e.pointerId);}catch(_){}const p=jobPoint(e);jobErase(p.x,p.y);jobUpdateProgress();});
 $('jobFrost').addEventListener('pointermove',e=>{if(!jobDrawing||!jobRunning)return;e.preventDefault();const p=jobPoint(e);jobErase(p.x,p.y);});
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('jobFrost').addEventListener(ev,()=>{jobDrawing=false;});
 async function finishJob(){
- if(!jobRunning)return;jobRunning=false;clearInterval(jobTimer);jobTimer=null;if(jobMode==='frost')jobScore=jobProgress();clearJobItems();$('jobScore').textContent=jobScore;$('jobExit').textContent='ЗАКРЫТЬ';
+ if(!jobRunning)return;jobRunning=false;clearInterval(jobTimer);jobTimer=null;if(jobAutoFinishTimer){clearTimeout(jobAutoFinishTimer);jobAutoFinishTimer=null;}if(jobMode==='frost')jobScore=jobProgress();clearJobItems();$('jobScore').textContent=jobScore;$('jobExit').textContent='ЗАКРЫТЬ';
  try{const r=await api('/api/job/finish',{token:jobToken,score:jobScore});jobToken=null;$('jobMessage').textContent=(jobMode==='frost'?'Стекло очищено на '+jobScore+'%.':'Собрано снежинок: '+jobScore+'.')+' Награда: +'+r.reward+' 🪙';toast('Работа завершена: +'+r.reward+' 🪙');}
  catch(e){$('jobMessage').textContent=e.message;toast(e.message);jobToken=null;}
  updateEconomyPanel();
@@ -424,11 +429,11 @@ async function startJob(){
  if(Number(onlineState?.jobUntil)>Date.now()){toast('Заказ пока недоступен');updateEconomyPanel();return;}
  try{const session=await api('/api/job/start');jobToken=session.token;}
  catch(e){toast(e.message);updateEconomyPanel();return;}
- jobSeconds=35;jobScore=0;jobRunning=true;jobMode=Math.random()<.5?'snow':'frost';$('jobScore').textContent='0';$('jobTime').textContent='35';$('jobMessage').textContent=jobMode==='snow'?'Лови снежинки ❄️ и избегай масла 🛢️!':'Води пальцем по стеклу и счищай иней!';$('jobMessage').classList.remove('job-penalty');$('jobExit').textContent='СДАТЬСЯ';$('jobGame').classList.add('show');clearJobItems();$('jobSnowLayer').style.display=jobMode==='snow'?'block':'none';$('jobFrostLayer').style.display=jobMode==='frost'?'block':'none';$('jobGame').querySelector('h2').textContent=jobMode==='snow'?'ЛОВИ СНЕЖИНКИ':'ОЧИСТИ ЛОБОВОЕ СТЕКЛО';$('jobScore').parentElement.innerHTML=jobMode==='snow'?'❄️ <b id="jobScore">0</b> снежинок':'🧊 Очищено: <b id="jobScore">0</b>%';if(jobMode==='snow'){spawnJobItem();jobSpawnTimer=setInterval(spawnJobItem,520);}else{setupJobFrost();jobCheckTimer=setInterval(jobUpdateProgress,500);}
+ jobSeconds=35;jobScore=0;jobStartedAt=Date.now();if(jobAutoFinishTimer){clearTimeout(jobAutoFinishTimer);jobAutoFinishTimer=null;}jobRunning=true;jobMode=Math.random()<.5?'snow':'frost';$('jobScore').textContent='0';$('jobTime').textContent='35';$('jobMessage').textContent=jobMode==='snow'?'Лови снежинки ❄️ и избегай масла 🛢️!':'Води пальцем по стеклу и счищай иней!';$('jobMessage').classList.remove('job-penalty');$('jobExit').textContent='СДАТЬСЯ';$('jobGame').classList.add('show');clearJobItems();$('jobSnowLayer').style.display=jobMode==='snow'?'block':'none';$('jobFrostLayer').style.display=jobMode==='frost'?'block':'none';$('jobGame').querySelector('h2').textContent=jobMode==='snow'?'ЛОВИ СНЕЖИНКИ':'ОЧИСТИ ЛОБОВОЕ СТЕКЛО';$('jobScore').parentElement.innerHTML=jobMode==='snow'?'❄️ <b id="jobScore">0</b> снежинок':'🧊 Очищено: <b id="jobScore">0</b>%';if(jobMode==='snow'){spawnJobItem();jobSpawnTimer=setInterval(spawnJobItem,520);}else{setupJobFrost();jobCheckTimer=setInterval(jobUpdateProgress,500);}
  jobTimer=setInterval(()=>{jobSeconds--;$('jobTime').textContent=jobSeconds;if(jobSeconds<=0)finishJob();},1000);
 }
 $('jobClaim').addEventListener('click',startJob);
-$('jobExit').addEventListener('click',()=>{if(jobRunning){jobRunning=false;clearInterval(jobTimer);jobTimer=null;clearJobItems();api('/api/job/cancel').catch(()=>{});jobToken=null;} $('jobGame').classList.remove('show');});
+$('jobExit').addEventListener('click',()=>{if(jobRunning){jobRunning=false;clearInterval(jobTimer);jobTimer=null;if(jobAutoFinishTimer){clearTimeout(jobAutoFinishTimer);jobAutoFinishTimer=null;}clearJobItems();api('/api/job/cancel').catch(()=>{});jobToken=null;} $('jobGame').classList.remove('show');});
 setInterval(updateEconomyPanel,30000);
 updateEconomyPanel();
 function toast(msg) {
