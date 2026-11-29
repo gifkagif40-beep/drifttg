@@ -48,11 +48,11 @@ export default {
   if(url.pathname==="/api/profile" && request.method==="POST"){
     const selected=Math.max(0,Math.min(149,Number(body.selectedCar)||0));
     const best=Math.max(Number(p.best)||0,Math.max(0,Number(body.best)||0));
-    let owned=JSON.parse(p.owned_json);
-    if(Array.isArray(body.owned)) owned=[...new Set(body.owned.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<150))];
+    const owned=JSON.parse(p.owned_json);
+    const safeSelected=owned.includes(selected)?selected:(owned[0]||0);
     let stats=JSON.parse(p.car_stats_json);
     if(Array.isArray(body.carStats)) stats=body.carStats.slice(0,150).map(x=>({speed:Math.max(0,Math.min(100,Number(x.speed)||0)),grip:Math.max(0,Math.min(100,Number(x.grip)||0))}));
-    await env.DB.prepare("UPDATE players SET selected_car=?,best=?,owned_json=?,car_stats_json=?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(selected,best,JSON.stringify(owned.length?owned:[0]),JSON.stringify(stats),id).run();
+    await env.DB.prepare("UPDATE players SET selected_car=?,best=?,car_stats_json=?,updated_at=CURRENT_TIMESTAMP WHERE telegram_id=?").bind(safeSelected,best,JSON.stringify(stats),id).run();
     return json({ok:true,state:publicState(await env.DB.prepare("SELECT * FROM players WHERE telegram_id=?").bind(id).first())});
   }
   if(url.pathname==="/api/promo" && request.method==="POST"){
