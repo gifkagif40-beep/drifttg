@@ -32,24 +32,32 @@ async function hmac(key, data) {
 }
 const hex = bytes => [...bytes].map(x => x.toString(16).padStart(2, "0")).join("");
 async function authenticate(body, env) {
-  const raw = String(body.initData || ""), token = env.BOT_TOKEN;
+  const raw = String(body.initData || "");
   if (!raw) return { id: null, reason: "EMPTY_INIT_DATA" };
-  if (!token) return { id: null, reason: "BOT_TOKEN_MISSING" };
   if (raw.length > 8192) return { id: null, reason: "INIT_DATA_TOO_LONG" };
-  const params = new URLSearchParams(raw), hash = params.get("hash");
-  if (!hash) return { id: null, reason: "HASH_MISSING", fields: [...params.keys()] };
-  params.delete("hash");
-  const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\n");
-  const secret = await hmac(new TextEncoder().encode("WebAppData"), new TextEncoder().encode(token));
-  const actual = hex(await hmac(secret, new TextEncoder().encode(check)));
-  if (actual !== hash) return { id: null, reason: "HASH_MISMATCH", fields: [...params.keys()], hasSignature: params.has("signature"), authDatePresent: params.has("auth_date"), userPresent: params.has("user") };
+  const params = new URLSearchParams(raw);
+  const signature = params.get("signature");
+  if (!signature) return { id: null, reason: "SIGNATURE_MISSING" };
   const authDate = Number(params.get("auth_date") || 0);
   if (!authDate) return { id: null, reason: "AUTH_DATE_MISSING" };
   if (Math.abs(Date.now() / 1000 - authDate) > 86400) return { id: null, reason: "AUTH_DATE_EXPIRED" };
+  params.delete("hash");
+  params.delete("signature");
+  const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => k + "=" + v).join("\\n");
+  const data = new TextEncoder().encode("8835707909:WebAppData\\n" + check);
+  const publicKey = Uint8Array.from("e7bf03a2fa4602af4580703d88dda5bb59f32ed8b02a56c187fe7d34caed242d".match(/../g), x => parseInt(x, 16));
   try {
+    const encoded = signature.replace(/-/g, "+").replace(/_/g, "/");
+    const binary = atob(encoded + "=".repeat((4 - encoded.length % 4) % 4));
+    const signatureBytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey("raw", publicKey, { name: "Ed25519" }, false, ["verify"]);
+    const valid = await crypto.subtle.verify({ name: "Ed25519" }, key, signatureBytes, data);
+    if (!valid) return { id: null, reason: "SIGNATURE_INVALID" };
     const user = JSON.parse(params.get("user") || "null");
     return user && user.id ? { id: String(user.id), reason: "OK" } : { id: null, reason: "USER_MISSING" };
-  } catch { return { id: null, reason: "USER_JSON_INVALID" }; }
+  } catch (error) {
+    return { id: null, reason: "ED25519_VERIFY_ERROR" };
+  }
 }
 async function bot(env, method, payload) {
   if (!env.BOT_TOKEN) throw new Error("BOT_TOKEN secret is not configured");
