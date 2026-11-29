@@ -243,7 +243,7 @@ if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#10151c'); tg.setBac
 const $ = id => document.getElementById(id);
 const API_BASE='https://winter-race-api.gifkagif40.workers.dev';
 const TRANSFER_API='https://winter-race-transfer.gifkagif40.workers.dev';
-const LEADERBOARD_API='https://winter-race-leaderboard.gifkagif40.workers.dev/api/leaderboard';
+const LEADERBOARD_API='https://winter-race-leaderboard.gifkagif40-beep.workers.dev/api/leaderboard';
 let onlineState=null,onlineReady=false,raceToken=null,jobToken=null;
 async function api(path,data={}) {
  const response=await fetch(API_BASE+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...data,initData:tg?.initData||''})});
