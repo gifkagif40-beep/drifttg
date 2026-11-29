@@ -200,7 +200,7 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
     <path d="M36 64 48 57 48 77 36 84Z" fill="#111820"/><path d="M160 35 175 43 175 61 160 53Z" fill="#111820"/>
   </svg>
   <div class="sub">Садись за руль, проходи повороты боком и набирай очки за длинные заносы.</div>
-  <div class="home-actions"><button class="primary" id="play">НАЧАТЬ ДРИФТ</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="albumBtn">АЛЬБОМ</button><button class="secondary" id="upgradeBtn">АПГРЕЙДЕР</button><button class="secondary" id="leaderboardBtn">🏆 ТОП ИГРОКОВ</button></div>
+  <div class="home-actions"><button class="primary" id="play">НАЧАТЬ ДРИФТ</button><button class="secondary" id="trafficPlay">🚗 РЕЖИМ «ШАШКИ»</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="albumBtn">АЛЬБОМ</button><button class="secondary" id="upgradeBtn">АПГРЕЙДЕР</button><button class="secondary" id="leaderboardBtn">🏆 ТОП ИГРОКОВ</button></div>
   <div class="economy-panel"><div class="economy-title">БОНУСЫ И ЗАРАБОТОК</div><div class="economy-actions"><button class="primary" id="dailyClaim">🎁 ЕЖЕДНЕВНЫЙ БОНУС</button><button class="secondary" id="jobClaim">🔧 ВЗЯТЬ ЗАКАЗ</button></div><div class="economy-note" id="economyStatus">Заходи каждый день за бонусом и выполняй заказы, чтобы заработать монеты.</div></div>
 </section>
 <section id="game" class="screen">
@@ -582,7 +582,7 @@ $('cars').addEventListener('click', e=>{
 });
 let garageTouchX=0;$('cars').addEventListener('touchstart',e=>{garageTouchX=e.changedTouches[0].clientX;},{passive:true});$('cars').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-garageTouchX;if(Math.abs(dx)>45)moveGarage(dx<0?1:-1);},{passive:true});
 $('cars').addEventListener('click',e=>{const sell=e.target.closest('[data-sell-car]');if(sell){e.stopPropagation();askSellCar(Number(sell.dataset.sellCar));return;}const up=e.target.closest('[data-upgrade-car]');if(up){e.stopPropagation();openUpgrader(Number(up.dataset.upgradeCar));}});
-$('play').addEventListener('click',()=>{showScreen('game');startGame()});
+$('play').addEventListener('click',()=>{showScreen('game');startGame('drift')}); $('trafficPlay').addEventListener('click',()=>{showScreen('game');startGame('traffic')});
 $('garageBtn').addEventListener('click',()=>{renderGarage();showScreen('garage')});
 $('casesBtn').addEventListener('click',()=>showScreen('cases'));
 $('albumBtn').addEventListener('click',()=>showScreen('album'));
@@ -643,11 +643,16 @@ window.addEventListener('keyup',e=>{
 });
 const car={x:0,y:0,angle:-Math.PI/2,vx:0,vy:0,score:0,drift:0,combo:1};
 let particles=[];
-async function startGame(){
+let raceMode='drift',trafficCars=[];
+const trafficColors=['#e74f67','#e5e9f2','#45a7d8','#f2a640','#9a7bdb','#54c49a','#d7dce5'];
+function spawnTraffic(x){const lane=Math.floor(Math.random()*4),oncoming=lane===0||lane===3;return {x,y:[-112,-38,38,112][lane],angle:oncoming?Math.PI:0,speed:oncoming?145+Math.random()*75:75+Math.random()*65,color:trafficColors[Math.floor(Math.random()*trafficColors.length)],passed:false};}
+async function startGame(mode='drift'){
  try{const session=await api('/api/race/start');raceToken=session.token;}
  catch(e){toast(e.message);return;}
- resize();Object.keys(input).forEach(k=>input[k]=false);
+ resize();raceMode=mode;Object.keys(input).forEach(k=>input[k]=false);
  car.x=0;car.y=0;car.angle=0;car.vx=0;car.vy=0;car.score=0;car.drift=0;car.combo=1;
+ trafficCars=mode==='traffic'?Array.from({length:12},(_,i)=>spawnTraffic(650+i*300)):[];
+ $('score').parentElement.querySelector('.hudlabel').textContent=mode==='traffic'?'OVERTAKES':'SCORE';
  particles=[];paused=false;running=true;last=performance.now();roundStart=last;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 $('pause').addEventListener('click',()=>{
@@ -656,6 +661,17 @@ $('pause').addEventListener('click',()=>{
  else pauseStart=performance.now();
 });
 const TRACK={halfW:2500,halfH:1650,margin:110};
+function drawTrafficRoad(){
+ if(raceMode!=='traffic')return;
+ ctx.save();ctx.translate(W/2-car.x,H/2-car.y);ctx.scale(.90,.90);
+ ctx.fillStyle='#242a33';ctx.fillRect(-2400,-190,4800,380);
+ ctx.fillStyle='#343d49';ctx.fillRect(-2400,-184,4800,368);
+ ctx.strokeStyle='#e8edf477';ctx.lineWidth=5;ctx.setLineDash([46,38]);
+ for(const y of [-76,0,76]){ctx.beginPath();ctx.moveTo(-2400,y);ctx.lineTo(2400,y);ctx.stroke();}
+ ctx.setLineDash([]);ctx.strokeStyle='#f4d36a';ctx.lineWidth=7;
+ for(const y of [-190,190]){ctx.beginPath();ctx.moveTo(-2400,y);ctx.lineTo(2400,y);ctx.stroke();}
+ ctx.restore();
+}
 function drawGround(){
  ctx.fillStyle='#14251f';ctx.fillRect(0,0,W,H);
  ctx.save();ctx.translate(W/2-car.x,H/2-car.y);ctx.scale(.90,.90);
@@ -738,6 +754,15 @@ function drawCar(x,y,angle,color,scale=1,index=selected){
  }
  ctx.restore();
 }
+function updateTraffic(dt){
+ for(const v of trafficCars){
+  v.x+=Math.cos(v.angle)*v.speed*dt;
+  const dx=v.x-car.x,dy=v.y-car.y,dist=Math.hypot(dx,dy);
+  if(dist<58){car.score=Math.max(0,car.score);endGame();return;}
+  if(!v.passed&&Math.abs(dx)<125&&Math.abs(dy)<92&&dist>58){v.passed=true;car.score+=Math.round(100+Math.hypot(car.vx,car.vy)*.45);}
+  if(v.x<car.x-850){Object.assign(v,spawnTraffic(car.x+1250+Math.random()*1000));}
+ }
+}
 function update(dt){
  const spec=cars[selected],dx=Math.cos(car.angle),dy=Math.sin(car.angle);
  const forward=car.vx*dx+car.vy*dy;
@@ -764,8 +789,10 @@ function update(dt){
  if(car.x< -edgeX){car.x=-edgeX;car.vx=Math.abs(car.vx)*.48;}
  if(car.y>edgeY){car.y=edgeY;car.vy=-Math.abs(car.vy)*.48;}
  if(car.y< -edgeY){car.y=-edgeY;car.vy=Math.abs(car.vy)*.48;}
+ if(raceMode==='traffic')updateTraffic(dt);
+ if(!running)return;
  const slip=Math.abs(sideX)+Math.abs(sideY);
- if(speed>55&&slip>18&&steer!==0){
+ if(raceMode==='drift'&&speed>55&&slip>18&&steer!==0){
    car.score+=Math.floor(slip*dt*spec.speed);car.drift+=dt;
    if(Math.random()<.45)particles.push({x:car.x,y:car.y,a:Math.random()*6.28,life:.45});
  }else car.drift=Math.max(0,car.drift-dt*1.5);
@@ -773,7 +800,8 @@ function update(dt){
  $('score').textContent=Math.floor(car.score);$('speed').textContent=Math.round(speed*.62);
 }
 function render(){
- drawGround();
+ drawGround();drawTrafficRoad();
+ if(raceMode==='traffic')trafficCars.forEach(v=>drawCar(W/2+(v.x-car.x),H/2+(v.y-car.y),v.angle,v.color,.92,selected));
  const sx=W/2,sy=H/2;
  particles.forEach(p=>{
    ctx.fillStyle=`rgba(210,220,220,${p.life*0.45})`;ctx.beginPath();ctx.arc(W/2+(p.x-car.x)+Math.cos(p.a)*10,H/2+(p.y-car.y)+Math.sin(p.a)*10,8*(1-p.life*.5),0,Math.PI*2);ctx.fill();
@@ -785,16 +813,16 @@ let roundStart=0,pauseStart=0;
 function loop(t){
  if(!running||paused)return;
  const dt=Math.min((t-last)/1000,.033);last=t;
- update(dt);render();raf=requestAnimationFrame(loop);
+ update(dt);if(!running)return;render();raf=requestAnimationFrame(loop);
 }
 async function endGame(){
  running=false;cancelAnimationFrame(raf);
- $('finalScore').textContent=Math.floor(car.score)+' pts';
+ $('finalScore').textContent=Math.floor(car.score)+(raceMode==='traffic'?' обгонов/очков':' pts');
  try{const r=await api('/api/race/finish',{token:raceToken,score:Math.floor(car.score)});raceToken=null;toast('Заезд завершён: +'+r.reward+' 🪙');}
  catch(e){raceToken=null;toast(e.message);}
  $('result').classList.add('show');
 }
-$('again').addEventListener('click',()=>{$('result').classList.remove('show');startGame()});
+$('again').addEventListener('click',()=>{$('result').classList.remove('show');startGame(raceMode)});
 $('toMenu').addEventListener('click',()=>{$('result').classList.remove('show');running=false;showScreen('home')});
 initOnline();
 })();
