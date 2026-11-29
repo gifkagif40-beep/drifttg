@@ -41,7 +41,7 @@ h1{font-size:clamp(42px,12vw,76px);line-height:.9;margin:12px 0 8px;font-weight:
 .car-card{background:#202c37;border:1px solid #3b4a57;border-radius:15px;padding:12px;text-align:left;min-height:145px}
 .car-card.selected{border:2px solid var(--lime);padding:11px}
 .car-art{height:154px;display:grid;place-items:center}
-.car-name{font-weight:900;font-size:14px}.car-meta{color:#9eacb8;font-size:11px;margin-top:3px}
+.car-name{font-weight:900;font-size:14px}.car-meta{color:#aebbd0;font-size:10px;line-height:1.55;margin-top:5px;overflow-wrap:anywhere}
 .card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:9px}
 .select-tag{font-size:10px;color:var(--lime);font-weight:900}
 .back{margin-top:5px}
@@ -278,7 +278,7 @@ let best = 0;
 let selected = 0;
 const carNames=["Toyota Supra A80","Toyota GR Supra","Toyota AE86","Toyota GT86","Toyota GR86","Toyota GR Yaris","Toyota Chaser JZX100","Toyota Mark II JZX90","Toyota Cresta JZX100","Toyota Crown Athlete","Toyota MR2 SW20","Toyota Celica GT-Four","Toyota Altezza","Toyota Aristo V300","Toyota Soarer Z30","Nissan Skyline GT-R R32","Nissan Skyline GT-R R33","Nissan Skyline GT-R R34","Nissan GT-R R35","Nissan Silvia S13","Nissan Silvia S14","Nissan Silvia S15","Nissan 180SX","Nissan 240SX","Nissan 350Z","Nissan 370Z","Nissan Z RZ34","Nissan 300ZX Z32","Nissan Fairlady Z S30","Nissan Stagea 260RS","Mazda RX-7 FC","Mazda RX-7 FD","Mazda RX-8","Mazda MX-5 NA","Mazda MX-5 NB","Mazda MX-5 ND","Mazda MX-3","Mazda 323 GTX","Mazda 6 MPS","Mazda Cosmo","Honda Civic Type R EK9","Honda Civic Type R EP3","Honda Civic Type R FD2","Honda Civic Type R FK8","Honda Civic Type R FL5","Honda Integra Type R DC2","Honda Integra Type R DC5","Honda S2000","Honda NSX NA1","Honda NSX NC1","Honda Prelude BB6","Honda CR-X","Honda Accord Euro R","Honda City Turbo II","Honda Beat","Subaru Impreza WRX STI GC8","Subaru Impreza WRX STI GD","Subaru WRX STI VA","Subaru BRZ","Subaru Legacy B4","Subaru SVX","Mitsubishi Lancer Evolution III","Mitsubishi Lancer Evolution VI","Mitsubishi Lancer Evolution VIII","Mitsubishi Lancer Evolution IX","Mitsubishi Lancer Evolution X","Mitsubishi Eclipse GSX","Mitsubishi 3000GT VR-4","Mitsubishi Galant VR-4","BMW M3 E30","BMW M3 E36","BMW M3 E46","BMW M3 E92","BMW M3 F80","BMW M3 G80","BMW M4 F82","BMW M4 G82","BMW M5 E39","BMW M5 F90","BMW M2 F87","BMW M2 G87","BMW 1M Coupe","BMW Z4 M Coupe","BMW 850CSi","Mercedes-Benz 190E Evo II","Mercedes-Benz C 63 AMG W204","Mercedes-AMG C 63 S W205","Mercedes-AMG GT R","Mercedes-Benz CLK 63 AMG Black Series","Mercedes-Benz E 55 AMG","Mercedes-Benz SLS AMG","Mercedes-AMG A 45 S","Mercedes-Benz SL 500 R129","Mercedes-Benz 500E","Audi RS2 Avant","Audi RS4 B5","Audi RS4 B7","Audi RS6 C6","Audi RS6 C8","Audi R8 V10","Audi TT RS","Audi Quattro S1","Audi S3 8L","Audi RS3 8Y","Porsche 911 Carrera RS 2.7","Porsche 911 Turbo 930","Porsche 911 GT3 997","Porsche 911 GT3 992","Porsche 911 GT2 RS","Porsche Cayman GT4","Porsche 718 Spyder","Porsche 944 Turbo","Porsche 928 GTS","Porsche 918 Spyder","Chevrolet Corvette C4 ZR-1","Chevrolet Corvette C6 Z06","Chevrolet Corvette C7 ZR1","Chevrolet Corvette C8 Z06","Chevrolet Camaro Z/28","Chevrolet Camaro SS","Chevrolet Camaro ZL1","Chevrolet Chevelle SS 454","Chevrolet Camaro IROC-Z","Chevrolet Corvette Grand Sport","Ford Mustang Boss 302","Ford Mustang Shelby GT500","Ford Mustang Mach 1","Ford Mustang Dark Horse","Ford Focus RS Mk2","Ford Focus RS Mk3","Ford Escort RS Cosworth","Ford Sierra RS Cosworth","Ford GT 2005","Ford GT 2017","Dodge Charger R/T 1969","Dodge Challenger SRT Hellcat","Dodge Viper GTS","Dodge Viper ACR","Dodge Charger SRT Hellcat","Dodge Challenger Demon 170","Ferrari F40","Ferrari 458 Italia","Ferrari 488 Pista","Ferrari 812 Superfast","Lamborghini Gallardo","Lamborghini Huracan STO","Lamborghini Aventador SVJ","McLaren 720S","Bugatti Veyron 16.4","Bugatti Chiron"];
 const carColors=['#c8ff4d','#5bd6ff','#ff665e','#b18aff','#ffc857','#e6e9ef','#ff7ab6','#79e0a1','#f28c38','#a7b5c8'];
-const cars=carNames.map((name,i)=>({name,color:carColors[i%carColors.length],speed:1+((i*7)%23)/100,grip:.82+((i*11)%28)/100,price:0,tag:i>=140?'LEGENDARY':i>=115?'EPIC':i>=75?'RARE':'STREET',rarity:i>=140?'ЛЕГЕНДАРНАЯ':i>=115?'ЭПИЧЕСКАЯ':i>=75?'РЕДКАЯ':'ОБЫЧНАЯ'}));
+const cars=carNames.map((name,i)=>({name,color:carColors[i%carColors.length],speed:1+((i*7)%23)/100,grip:.82+((i*11)%28)/100,accel:.82+((i*13)%31)/100,handling:.78+((i*17)%39)/100,braking:.88+((i*19)%29)/100,price:0,tag:i>=140?'LEGENDARY':i>=115?'EPIC':i>=75?'RARE':'STREET',rarity:i>=140?'ЛЕГЕНДАРНАЯ':i>=115?'ЭПИЧЕСКАЯ':i>=75?'РЕДКАЯ':'ОБЫЧНАЯ'}));
 let owned = [0];
 function save() {
  $('coins').textContent=money;
@@ -528,7 +528,7 @@ function renderGarage() {
   if(!list.length){$('cars').innerHTML='<div class="muted">У тебя пока нет машин. Открой кейс!</div>';$('garageCount').textContent='0 / 0';$('garagePrev').disabled=true;$('garageNext').disabled=true;return;}
   let pos=list.indexOf(selected);if(pos<0)pos=0;garageIndex=Math.max(0,Math.min(garageIndex,list.length-1));if(!list.includes(selected))garageIndex=pos;
   const i=list[garageIndex],c=cars[i],active=selected===i;
-  $('cars').innerHTML=`<div class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color,i)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · SPEED ${Math.round(c.speed*100)}% · GRIP ${Math.round(c.grip*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':'НАЖМИ, ЧТОБЫ ВЫБРАТЬ'}</span><span>${garageIndex+1}/${list.length}</span></div><div class="garage-actions"><button data-upgrade-car="${i}">АПГРЕЙД</button><button class="sell-car" data-sell-car="${i}">ПРОДАТЬ · ${carSellValue(i).toLocaleString("ru-RU")} 🪙</button></div></div>`;
+  $('cars').innerHTML=`<div class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color,i)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · MAX ${Math.round(c.speed*100)}% · ACCEL ${Math.round(c.accel*100)}% · TURN ${Math.round(c.handling*100)}% · GRIP ${Math.round(c.grip*100)}% · BRAKE ${Math.round(c.braking*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':'НАЖМИ, ЧТОБЫ ВЫБРАТЬ'}</span><span>${garageIndex+1}/${list.length}</span></div><div class="garage-actions"><button data-upgrade-car="${i}">АПГРЕЙД</button><button class="sell-car" data-sell-car="${i}">ПРОДАТЬ · ${carSellValue(i).toLocaleString("ru-RU")} 🪙</button></div></div>`;
   $('garageCount').textContent=(garageIndex+1)+' / '+list.length;$('garagePrev').disabled=list.length<2;$('garageNext').disabled=list.length<2;
 }
 function moveGarage(dir){const list=owned.filter(i=>cars[i]);if(!list.length)return;garageIndex=(garageIndex+dir+list.length)%list.length;renderGarage();}
@@ -662,28 +662,50 @@ function drawGround(){
  ctx.restore();
 }
 const driftCarImages={};
+function drawCarFallback(color,index){
+ const p=carProfile(index),w=Math.max(29,Math.min(43,p.w)),nose=Math.max(19,Math.min(35,p.nose)),tail=Math.max(24,Math.min(41,p.tail));
+ // Native Canvas body is always drawn first, so Telegram WebView image restrictions cannot hide the car.
+ ctx.fillStyle='#080b10';ctx.strokeStyle='#05070a';ctx.lineWidth=2;
+ ctx.beginPath();
+ ctx.moveTo(-nose*.38,48);ctx.quadraticCurveTo(-nose*.62,44,-w*.43,34);
+ ctx.lineTo(-w*.5,-29);ctx.quadraticCurveTo(-w*.49,-42,-tail*.34,-49);
+ ctx.quadraticCurveTo(0,-53,tail*.34,-49);ctx.quadraticCurveTo(w*.49,-42,w*.5,-29);
+ ctx.lineTo(w*.43,34);ctx.quadraticCurveTo(nose*.62,44,nose*.38,48);
+ ctx.quadraticCurveTo(0,53,-nose*.38,48);ctx.closePath();
+ ctx.fillStyle=color;ctx.fill();ctx.stroke();
+ // Individual fenders and wheels.
+ ctx.fillStyle='#090b0f';
+ for(const y of [-27,22]){ctx.fillRect(-w*.59,y,5,14);ctx.fillRect(w*.59-5,y,5,14);}
+ ctx.fillStyle='#66717d';ctx.fillRect(-w*.56,-24,2,8);ctx.fillRect(w*.49,-24,2,8);
+ // Glass, roof and hood lines.
+ ctx.fillStyle='#182633';ctx.strokeStyle='#090e15';ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(-w*.29,28);ctx.lineTo(-p.roofW*.43,11);ctx.lineTo(-p.roofW*.42,-25);ctx.quadraticCurveTo(0,-31,p.roofW*.42,-25);ctx.lineTo(p.roofW*.43,11);ctx.lineTo(w*.29,28);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#31495b';ctx.fillRect(-p.roofW*.34,-19,p.roofW*.68,2);
+ ctx.strokeStyle='#ffffff55';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-w*.32,34);ctx.lineTo(0,40);ctx.lineTo(w*.32,34);ctx.stroke();
+ ctx.strokeStyle='#ffffff66';ctx.beginPath();ctx.moveTo(-w*.34,-34);ctx.lineTo(w*.34,-34);ctx.stroke();
+ // Headlights and rear lamps.
+ ctx.fillStyle='#fff0c4';ctx.fillRect(-nose*.34,43,5,3);ctx.fillRect(nose*.34-5,43,5,3);
+ ctx.fillStyle='#ff493f';ctx.fillRect(-tail*.34,-47,7,3);ctx.fillRect(tail*.34-7,-47,7,3);
+ if(p.spoiler){ctx.fillStyle='#11151b';ctx.fillRect(-w*.57,-49,w*1.14,3);ctx.fillRect(-w*.4,-46,3,5);ctx.fillRect(w*.37,-46,3,5);}
+}
 function drawCar(x,y,angle,color,scale=1,index=selected){
  const key=index+'_'+color;
  let img=driftCarImages[key];
  if(!img){
-  img=new Image();
-  driftCarImages[key]=img;
+  img=new Image();driftCarImages[key]=img;
   const svg=carSVG(color,index);
-  // Blob URLs avoid Telegram WebView restrictions on data: image sources.
-  const blobUrl=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
-  img.onload=()=>URL.revokeObjectURL(blobUrl);
-  img.onerror=()=>{console.error('Drift car SVG failed to load',index);URL.revokeObjectURL(blobUrl);delete driftCarImages[key];};
-  img.src=blobUrl;
+  try{
+   const blobUrl=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+   img.onload=()=>URL.revokeObjectURL(blobUrl);
+   img.onerror=()=>{URL.revokeObjectURL(blobUrl);delete driftCarImages[key];};
+   img.src=blobUrl;
+  }catch(e){delete driftCarImages[key];img=null;}
  }
- ctx.save();
- ctx.translate(x,y);
- // Physics angle points along (cos(angle), sin(angle)); the SVG nose is at its lower edge.
- // Rotate the shared garage artwork so the nose follows the actual direction of travel.
- ctx.rotate(angle-Math.PI/2);
- ctx.scale(scale,scale);
- ctx.fillStyle='#0007';
- ctx.beginPath();ctx.ellipse(0,2,24,43,0,0,Math.PI*2);ctx.fill();
- if(img.complete&&img.naturalWidth){
+ ctx.save();ctx.translate(x,y);
+ ctx.rotate(angle-Math.PI/2);ctx.scale(scale,scale);
+ ctx.fillStyle='#0008';ctx.beginPath();ctx.ellipse(0,2,24,43,0,0,Math.PI*2);ctx.fill();
+ drawCarFallback(color,index);
+ if(img&&img.complete&&img.naturalWidth){
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(img,-22,-55,44,110);
  }
@@ -692,10 +714,10 @@ function drawCar(x,y,angle,color,scale=1,index=selected){
 function update(dt){
  const spec=cars[selected],dx=Math.cos(car.angle),dy=Math.sin(car.angle);
  const forward=car.vx*dx+car.vy*dy;
- if(input.gas){car.vx+=dx*250*spec.speed*dt;car.vy+=dy*250*spec.speed*dt}
- if(input.brake){car.vx-=dx*190*dt;car.vy-=dy*190*dt}
+ if(input.gas){car.vx+=dx*250*spec.accel*dt;car.vy+=dy*250*spec.accel*dt}
+ if(input.brake){car.vx-=dx*190*spec.braking*dt;car.vy-=dy*190*spec.braking*dt}
  const steer=(input.right?1:0)-(input.left?1:0),speed=Math.hypot(car.vx,car.vy);
- if(speed>8)car.angle+=steer*dt*(1.2+Math.min(speed/100,2.4))*(forward>=0?1:-1);
+ if(speed>8)car.angle+=steer*dt*(1.2+Math.min(speed/100,2.4))*spec.handling*(forward>=0?1:-1);
  const fx=Math.cos(car.angle),fy=Math.sin(car.angle);
  const fwd=car.vx*fx+car.vy*fy;
  const sideX=car.vx-fx*fwd,sideY=car.vy-fy*fwd;
