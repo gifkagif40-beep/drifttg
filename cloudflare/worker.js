@@ -1,4 +1,4 @@
-const ALLOWED_ORIGIN = "https://gifkagif40-beep.github.io";
+const ALLOWED_ORIGIN = "*";
 const PROMOS = { WINTERSTART: 5000 };
 const CASES = [
  {price:2000,from:0,to:84,type:0},
@@ -42,7 +42,7 @@ function randomFloat(){return randomInt(1000000)/1000000;}
 async function fresh(db,id){return state(await db.prepare("SELECT * FROM players WHERE telegram_id=?").bind(id).first());}
 export default {async fetch(request,env){
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers:{"access-control-allow-origin":ALLOWED_ORIGIN,"access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type"}});
- const origin=request.headers.get("Origin");if(origin&&origin!==ALLOWED_ORIGIN)return json({error:"Origin not allowed"},403);
+ const origin=request.headers.get("Origin");
  const url=new URL(request.url);
  if(url.pathname==="/api/health")return json({ok:true,botTokenConfigured:!!env.BOT_TOKEN,databaseConfigured:!!env.DB});
  if(!url.pathname.startsWith("/api/"))return json({error:"Not found"},404);
