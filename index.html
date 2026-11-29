@@ -202,7 +202,7 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
     <path d="M36 64 48 57 48 77 36 84Z" fill="#111820"/><path d="M160 35 175 43 175 61 160 53Z" fill="#111820"/>
   </svg>
   <div class="sub">Садись за руль, проходи повороты боком и набирай очки за длинные заносы.</div>
-  <div class="home-actions"><button class="primary" id="goJourney">В ПУТЬ</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="albumBtn">АЛЬБОМ</button><button class="secondary" id="upgradeBtn">АПГРЕЙДЕР</button><button class="secondary" id="leaderboardBtn">🏆 ТОП ИГРОКОВ</button></div>
+  <div class="home-actions"><button class="primary" id="goJourney">В ПУТЬ</button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="casesBtn">КЕЙСЫ</button><button class="secondary" id="albumBtn">АЛЬБОМ</button><button class="secondary" id="upgradeBtn" disabled title="Временно отключён">АПГРЕЙДЕР · СКОРО</button><button class="secondary" id="leaderboardBtn">🏆 ТОП ИГРОКОВ</button></div>
   <div class="economy-panel"><div class="economy-title">БОНУСЫ И ЗАРАБОТОК</div><div class="economy-actions"><button class="primary" id="dailyClaim">🎁 ЕЖЕДНЕВНЫЙ БОНУС</button><button class="secondary" id="jobClaim">🔧 ВЗЯТЬ ЗАКАЗ</button></div><div class="economy-note" id="economyStatus">Заходи каждый день за бонусом и выполняй заказы, чтобы заработать монеты.</div></div>
 </section>
 <div id="modeSelect" class="mode-select" aria-hidden="true">
@@ -227,7 +227,7 @@ header{box-sizing:border-box;left:0;right:0;width:100%;padding:0 12px;gap:8px}
     <div class="pedals"><button class="pedal brake" data-control="brake">BRAKE</button><button class="pedal" data-control="gas">GAS<br>▲</button></div>
   </div>
 </section>
-<section id="upgrader" class="screen"><h2 class="section-title">АПГРЕЙДЕР</h2><div class="muted">Выбери машину и шанс. Сервер проверит попытку и сохранит улучшенные характеристики. При неудаче машина останется у тебя.</div><div class="upgrade-wheel-wrap"><div class="wheel-pointer"></div><div id="upgradeWheel"><div class="wheel-center">UPGRADE</div></div></div><div class="upgrade-panel"><label class="muted" for="upgradeCar">ТВОЯ МАШИНА</label><select id="upgradeCar"></select><div class="muted">ВЕРОЯТНОСТЬ УСПЕХА</div><div class="chance-row"><button data-chance="25">25%</button><button data-chance="50" class="active">50%</button><button data-chance="75">75%</button></div><div style="display:flex;align-items:center;gap:12px;margin:12px 0"><input id="chanceSlider" type="range" min="1" max="100" step="1" value="50" style="flex:1;accent-color:var(--lime)"><input id="chanceNumber" type="number" min="1" max="100" step="1" value="50" style="width:72px;padding:9px 5px;text-align:center;border-radius:8px;border:1px solid #536575;background:#111a22;color:white;font-weight:900"><b style="color:var(--lime)">%</b></div><div class="muted" style="font-size:11px">Стоимость попытки зависит от редкости машины.</div><div class="muted" id="upgradeCost">Цена попытки: 150 🪙</div><button class="primary" id="spinUpgrade" style="width:100%;margin-top:12px">УЛУЧШИТЬ МАШИНУ</button><div id="upgradeResult" aria-live="polite"></div></div><button class="secondary back" id="upgradeBack">← НАЗАД</button></section>
+<section id="upgrader" class="screen"><h2 class="section-title">АПГРЕЙДЕР</h2><div class="muted">Апгрейдер временно отключён. Вернёмся к его настройке позже.</div><div class="upgrade-wheel-wrap"><div class="wheel-pointer"></div><div id="upgradeWheel"><div class="wheel-center">UPGRADE</div></div></div><div class="upgrade-panel"><label class="muted" for="upgradeCar">ТВОЯ МАШИНА</label><select id="upgradeCar"></select><div class="muted">ВЕРОЯТНОСТЬ УСПЕХА</div><div class="chance-row"><button data-chance="25">25%</button><button data-chance="50" class="active">50%</button><button data-chance="75">75%</button></div><div style="display:flex;align-items:center;gap:12px;margin:12px 0"><input id="chanceSlider" type="range" min="1" max="100" step="1" value="50" style="flex:1;accent-color:var(--lime)"><input id="chanceNumber" type="number" min="1" max="100" step="1" value="50" style="width:72px;padding:9px 5px;text-align:center;border-radius:8px;border:1px solid #536575;background:#111a22;color:white;font-weight:900"><b style="color:var(--lime)">%</b></div><div class="muted" style="font-size:11px">Стоимость попытки зависит от редкости машины.</div><div class="muted" id="upgradeCost">Цена попытки: 150 🪙</div><button class="primary" id="spinUpgrade" style="width:100%;margin-top:12px">УЛУЧШИТЬ МАШИНУ</button><div id="upgradeResult" aria-live="polite"></div></div><button class="secondary back" id="upgradeBack">← НАЗАД</button></section>
 <section id="garage" class="screen">
   <h2 class="section-title">ТВОЙ ГАРАЖ</h2><div class="muted">Выбери машину для следующего заезда.</div>
   <div class="cars" id="cars"></div><div class="garage-nav"><button id="garagePrev">◀</button><span class="garage-count" id="garageCount">0 / 0</span><button id="garageNext">▶</button></div><button class="secondary back" id="backHome">← НАЗАД</button>
@@ -295,6 +295,7 @@ async function renderLeaderboard(){
 
 const screens = ['home','game','garage','cases','upgrader','album','leaderboard'];
 function showScreen(name) {
+  if (name === 'upgrader') { toast('Апгрейдер временно отключён. Вернёмся к нему позже.'); name = 'home'; }
   screens.forEach(s => $(s).classList.toggle('active', s === name));
   if (name === 'game') resize();
   if (name === 'cases') renderCases();
@@ -516,6 +517,7 @@ $('sellConfirm').addEventListener('click',e=>{
 
 let upgradeChance=50,upgradeBusy=false;
 function openUpgrader(i){
+ toast('Апгрейдер временно отключён. Вернёмся к нему позже.');return;
  const list=owned.map(id=>'<option value="'+id+'" '+(id===i?'selected':'')+'>'+cars[id].name+'</option>').join('');
  $('upgradeCar').innerHTML=list||'<option value="">Нет машин</option>';
  $('upgradeResult').textContent='';updateUpgradeCost();showScreen('upgrader');
@@ -580,7 +582,7 @@ function renderGarage() {
   if(!list.length){$('cars').innerHTML='<div class="muted">У тебя пока нет машин. Открой кейс!</div>';$('garageCount').textContent='0 / 0';$('garagePrev').disabled=true;$('garageNext').disabled=true;return;}
   let pos=list.indexOf(selected);if(pos<0)pos=0;garageIndex=Math.max(0,Math.min(garageIndex,list.length-1));if(!list.includes(selected))garageIndex=pos;
   const i=list[garageIndex],c=cars[i],active=selected===i;
-  $('cars').innerHTML=`<div class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color,i)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · MAX ${Math.round(c.speed*100)}% · ACCEL ${Math.round(c.accel*100)}% · TURN ${Math.round(c.handling*100)}% · GRIP ${Math.round(c.grip*100)}% · BRAKE ${Math.round(c.braking*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':'НАЖМИ, ЧТОБЫ ВЫБРАТЬ'}</span><span>${garageIndex+1}/${list.length}</span></div><div class="garage-actions"><button data-upgrade-car="${i}">АПГРЕЙД</button><button class="sell-car" data-sell-car="${i}">ПРОДАТЬ · ${carSellValue(i).toLocaleString("ru-RU")} 🪙</button></div></div>`;
+  $('cars').innerHTML=`<div class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color,i)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · MAX ${Math.round(c.speed*100)}% · ACCEL ${Math.round(c.accel*100)}% · TURN ${Math.round(c.handling*100)}% · GRIP ${Math.round(c.grip*100)}% · BRAKE ${Math.round(c.braking*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':'НАЖМИ, ЧТОБЫ ВЫБРАТЬ'}</span><span>${garageIndex+1}/${list.length}</span></div><div class="garage-actions"><button data-upgrade-car="${i}" disabled title="Временно отключён">СКОРО</button><button class="sell-car" data-sell-car="${i}">ПРОДАТЬ · ${carSellValue(i).toLocaleString("ru-RU")} 🪙</button></div></div>`;
   $('garageCount').textContent=(garageIndex+1)+' / '+list.length;$('garagePrev').disabled=list.length<2;$('garageNext').disabled=list.length<2;
 }
 function moveGarage(dir){const list=owned.filter(i=>cars[i]);if(!list.length)return;garageIndex=(garageIndex+dir+list.length)%list.length;renderGarage();}
