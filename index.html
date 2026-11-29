@@ -307,7 +307,19 @@ function applyServerState(st){
 }
 async function initOnline(){
  const gate=$('onlineGate');
- if(!tg||!tg.initData){gate.style.display='flex';$('onlineGateText').textContent='Открой WINTER RACE через Telegram-бота, чтобы играть и сохранять прогресс.';return;}
+ gate.style.display='flex';
+ $('onlineGateText').textContent='Подключаем Telegram и загружаем аккаунт...';
+ // Telegram иногда заполняет initData не в самый первый момент открытия Mini App.
+ let launchData='';
+ for(let attempt=0;attempt<20;attempt++){
+  launchData=window.Telegram?.WebApp?.initData||'';
+  if(launchData)break;
+  await new Promise(resolve=>setTimeout(resolve,150));
+ }
+ if(!launchData){
+  $('onlineGateText').textContent='Telegram не передал данные запуска. Закрой игру и открой её кнопкой «Играть» в личном чате бота (именно как Mini App). Обычная ссылка не подходит для входа.';
+  return;
+ }
  try{
   const r=await api('/api/state');
   applyServerState(r.state);
