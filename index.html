@@ -740,6 +740,8 @@ $('sellAccept').addEventListener('click',async()=>{
  try{
   await sellCar(i);
   if(!owned.includes(i))closeSellConfirm();
+ }catch(err){
+  toast('Не удалось продать: '+err.message);
  }finally{
   button.disabled=false;button.textContent='ПРОДАТЬ';
  }
