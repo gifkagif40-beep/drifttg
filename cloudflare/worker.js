@@ -79,6 +79,13 @@ export default {async fetch(request,env){
  }
  let p=await getPlayer(db,user);
 
+
+ if(url.pathname==="/api/notice/claim"&&request.method==="POST"){
+  if(id!=="6152805431")return json({ok:true,show:false});
+  await db.prepare("CREATE TABLE IF NOT EXISTS player_notices (telegram_id TEXT NOT NULL,notice_key TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(telegram_id,notice_key))").run();
+  const claim=await db.prepare("INSERT OR IGNORE INTO player_notices(telegram_id,notice_key) VALUES(?,?)").bind(id,"garage_gift_nov_2026").run();
+  return json({ok:true,show:Number(claim.meta?.changes||0)>0});
+ }
  if(url.pathname==="/api/state"&&(request.method==="GET"||request.method==="POST"))return json({ok:true,state:state(p)});
  if(url.pathname==="/api/profile"&&request.method==="POST"){
   const owned=JSON.parse(p.owned_json),requested=Math.max(0,Math.min(156,Math.floor(Number(body.selectedCar)||0)));
