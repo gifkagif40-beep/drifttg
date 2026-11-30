@@ -690,8 +690,12 @@ function carSVG(color,index=0){
 
 function carSellValue(i){const passValues={3:2500,11:2500,19:2500,27:2500,35:2500,43:2500,51:2500,59:2500,67:2500,75:2500,78:6000,84:6000,90:6000,96:6000,102:6000,108:6000,114:6000,120:6000,126:6000,132:6000,138:6000};if(passValues[i])return passValues[i];if(i===155)return 100000;if(i===156)return 350000;const c=cars[i];const base=c.rarity==='ЛЕГЕНДАРНАЯ'?18000:c.rarity==='ЭПИЧЕСКАЯ'?9000:c.rarity==='РЕДКАЯ'?4200:1800;return Math.floor(base*.85);}
 async function sellCar(i){
- try{const r=i>=155?await premiumApi('/api/battle-pass/sell',{carIndex:i}):await api('/api/sell',{carIndex:i});if(i>=155)await api('/api/state');garageIndex=Math.min(garageIndex,owned.length-1);renderGarage();toast('Государство купило машину за '+r.reward+' 🪙');}
- catch(e){toast(e.message);}
+ const r=i>=155?await premiumApi('/api/battle-pass/sell',{carIndex:i}):await api('/api/sell',{carIndex:i});
+ if(i>=155)await api('/api/state');
+ if(!r||!r.ok)throw new Error('Сервер не подтвердил продажу');
+ garageIndex=Math.min(garageIndex,Math.max(0,owned.length-1));
+ renderGarage();
+ toast('Государство купило машину за '+Number(r.reward||0).toLocaleString('ru-RU')+' 🪙');
 }
 let pendingSellCar=null;
 function askSellCar(i){
@@ -707,21 +711,38 @@ function closeSellConfirm(){
  pendingSellCar=null;
  $('sellConfirm').classList.remove('show');
 }
-// garageSellDelegation: delegated handler survives garage re-renders
-$('cars').addEventListener('click',e=>{
- const button=e.target.closest('[data-sell-car]');
- if(!button)return;
- e.preventDefault();
- e.stopPropagation();
- const index=Number(button.dataset.sellCar);
- if(Number.isInteger(index))askSellCar(index);
-});
+// Garage actions use document-level capture so nested card elements cannot swallow clicks.
+document.addEventListener('click',e=>{
+ const sellButton=e.target.closest('[data-sell-car]');
+ if(sellButton){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const index=Number(sellButton.getAttribute('data-sell-car'));
+  if(Number.isInteger(index))askSellCar(index);
+  return;
+ }
+ const card=e.target.closest('#cars [data-car]');
+ if(card){
+  if(e.target.closest('button'))return;
+  e.preventDefault();e.stopPropagation();
+  const index=Number(card.getAttribute('data-car'));
+  if(!Number.isInteger(index)||!owned.includes(index))return;
+  if(selected===index){toast('Эта машина уже выбрана');return;}
+  selected=index;
+  renderGarage();
+  api('/api/profile',{selectedCar:index}).then(()=>{renderGarage();toast('Выбрана: '+cars[index].name);}).catch(err=>{toast('Не удалось выбрать машину: '+err.message);});
+ }
+},true);
 $('sellCancel').addEventListener('click',closeSellConfirm);
-$('sellAccept').addEventListener('click',()=>{
+$('sellAccept').addEventListener('click',async()=>{
  if(pendingSellCar===null)return;
- const i=pendingSellCar;
- closeSellConfirm();
- sellCar(i);
+ const i=pendingSellCar,button=$('sellAccept');
+ button.disabled=true;button.textContent='ПРОДАЁМ...';
+ try{
+  await sellCar(i);
+  if(!owned.includes(i))closeSellConfirm();
+ }finally{
+  button.disabled=false;button.textContent='ПРОДАТЬ';
+ }
 });
 $('sellConfirm').addEventListener('click',e=>{
  if(e.target===$('sellConfirm'))closeSellConfirm();
