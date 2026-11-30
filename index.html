@@ -711,27 +711,19 @@ function closeSellConfirm(){
  pendingSellCar=null;
  $('sellConfirm').classList.remove('show');
 }
-// Garage actions use document-level capture so nested card elements cannot swallow clicks.
-document.addEventListener('click',e=>{
- const sellButton=e.target.closest('[data-sell-car]');
- if(sellButton){
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  const index=Number(sellButton.getAttribute('data-sell-car'));
-  if(Number.isInteger(index))askSellCar(index);
-  return;
+async function selectGarageCar(index){
+ if(!Number.isInteger(index)||!owned.includes(index))return;
+ if(selected===index){toast('Эта машина уже выбрана');return;}
+ const previous=selected;
+ selected=index;renderGarage();
+ try{
+  if(index>=155)await premiumApi('/api/battle-pass/profile',{selectedCar:index});
+  else await api('/api/profile',{selectedCar:index});
+  selected=index;renderGarage();toast('Выбрана: '+cars[index].name);
+ }catch(err){
+  selected=previous;renderGarage();toast('Не удалось выбрать машину: '+err.message);
  }
- const card=e.target.closest('#cars [data-car]');
- if(card){
-  if(e.target.closest('button'))return;
-  e.preventDefault();e.stopPropagation();
-  const index=Number(card.getAttribute('data-car'));
-  if(!Number.isInteger(index)||!owned.includes(index))return;
-  if(selected===index){toast('Эта машина уже выбрана');return;}
-  selected=index;
-  renderGarage();
-  api('/api/profile',{selectedCar:index}).then(()=>{renderGarage();toast('Выбрана: '+cars[index].name);}).catch(err=>{toast('Не удалось выбрать машину: '+err.message);});
- }
-},true);
+}
 $('sellCancel').addEventListener('click',closeSellConfirm);
 $('sellAccept').addEventListener('click',async()=>{
  if(pendingSellCar===null)return;
@@ -817,7 +809,11 @@ function renderGarage() {
   if(!list.length){$('cars').innerHTML='<div class="muted">У тебя пока нет машин. Открой кейс!</div>';$('garageCount').textContent='0 / 0';$('garagePrev').disabled=true;$('garageNext').disabled=true;return;}
   let pos=list.indexOf(selected);if(pos<0)pos=0;garageIndex=Math.max(0,Math.min(garageIndex,list.length-1));if(!list.includes(selected))garageIndex=pos;
   const i=list[garageIndex],c=cars[i],active=selected===i;
-  $('cars').innerHTML=`<div class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color,i)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · MAX ${Math.round(c.speed*100)}% · ACCEL ${Math.round(c.accel*100)}% · TURN ${Math.round(c.handling*100)}% · GRIP ${Math.round(c.grip*100)}% · BRAKE ${Math.round(c.braking*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':'НАЖМИ, ЧТОБЫ ВЫБРАТЬ'}</span><span>${garageIndex+1}/${list.length}</span></div><div class="garage-actions"><button data-upgrade-car="${i}" disabled title="Временно отключён">СКОРО</button><button class="sell-car" data-sell-car="${i}">ПРОДАТЬ · ${carSellValue(i).toLocaleString("ru-RU")} 🪙</button></div></div>`;
+  $('cars').innerHTML=`<div class="car-card ${active?'selected':''}" data-car="${i}"><div class="car-art">${carSVG(c.color,i)}</div><div class="car-name">${c.name}</div><div class="car-meta">${c.rarity} · MAX ${Math.round(c.speed*100)}% · ACCEL ${Math.round(c.accel*100)}% · TURN ${Math.round(c.handling*100)}% · GRIP ${Math.round(c.grip*100)}% · BRAKE ${Math.round(c.braking*100)}%</div><div class="card-bottom"><span class="select-tag">${active?'ВЫБРАНА':'НАЖМИ, ЧТОБЫ ВЫБРАТЬ'}</span><span>${garageIndex+1}/${list.length}</span></div><div class="garage-actions"><button data-upgrade-car="${i}" disabled title="Временно отключён">СКОРО</button><button class="sell-car" data-sell-car="${i}" type="button">ПРОДАТЬ · ${carSellValue(i).toLocaleString("ru-RU")} 🪙</button></div></div>`;
+  const card=$('cars').querySelector('[data-car]');
+  const sellButton=$('cars').querySelector('[data-sell-car]');
+  card.addEventListener('click',e=>{if(e.target.closest('button'))return;selectGarageCar(i);});
+  sellButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();askSellCar(i);});
   $('garageCount').textContent=(garageIndex+1)+' / '+list.length;$('garagePrev').disabled=list.length<2;$('garageNext').disabled=list.length<2;
 }
 function moveGarage(dir){const list=owned.filter(i=>cars[i]);if(!list.length)return;garageIndex=(garageIndex+dir+list.length)%list.length;renderGarage();}
