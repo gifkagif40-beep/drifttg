@@ -707,6 +707,15 @@ function closeSellConfirm(){
  pendingSellCar=null;
  $('sellConfirm').classList.remove('show');
 }
+// garageSellDelegation: delegated handler survives garage re-renders
+$('cars').addEventListener('click',e=>{
+ const button=e.target.closest('[data-sell-car]');
+ if(!button)return;
+ e.preventDefault();
+ e.stopPropagation();
+ const index=Number(button.dataset.sellCar);
+ if(Number.isInteger(index))askSellCar(index);
+});
 $('sellCancel').addEventListener('click',closeSellConfirm);
 $('sellAccept').addEventListener('click',()=>{
  if(pendingSellCar===null)return;
